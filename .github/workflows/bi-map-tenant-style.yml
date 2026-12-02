@@ -1,0 +1,37 @@
+name: BI Mapa - Filiais em Todas as Transportadoras
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'pages/bi.html'
+      - 'assets/js/bi-map.js'
+      - 'assets/js/tenant-page.js'
+      - 'pages/gnova/bi.html'
+      - 'pages/transvale/bi.html'
+      - 'pages/modelo01/bi.html'
+      - 'pages/modelo02/bi.html'
+      - 'worker/tests/bi-map-tenant-highlight.test.mjs'
+      - '.github/workflows/bi-map-tenant-style.yml'
+  pull_request:
+    paths:
+      - 'pages/bi.html'
+      - 'assets/js/bi-map.js'
+      - 'assets/js/tenant-page.js'
+      - 'pages/gnova/bi.html'
+      - 'pages/transvale/bi.html'
+      - 'pages/modelo01/bi.html'
+      - 'pages/modelo02/bi.html'
+      - 'worker/tests/bi-map-tenant-highlight.test.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Conferir destaque de filiais no BI de todos os tenants
+        run: node --test worker/tests/bi-map-tenant-highlight.test.mjs

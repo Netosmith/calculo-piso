@@ -5,14 +5,14 @@
 <header class="brand"><div class="logo" aria-hidden="true">◉</div><div><strong>Radar da Rodada</strong><small>ANÁLISE DE FUTEBOL</small></div><span class="date">Base atualizada · 7 dez 2026</span></header>
 <div class="main"><div class="head"><div><p class="kicker">PRÉ-JOGO</p><h1>Leitura da rodada</h1></div><label>Competição<select id="league"><option value="ALL" selected>Todos os campeonatos</option><option value="BRA">Brasileirão Série A</option><option value="ENG">Premier League</option><option value="ITA">Italian Serie A</option><option value="UCL">Liga dos Campeões</option><option value="LIB">Copa Libertadores</option><option value="CBR">Copa do Brasil</option><option value="UEL">UEFA Europa League</option><option value="LAL">LaLiga</option><option value="GER">Bundesliga</option><option value="FRA">Ligue 1</option><option value="POR">Liga Portugal</option><option value="UECL">UEFA Conference League</option><option value="BRB">Brasileirão Série B</option><option value="SUD">Copa Sul-Americana</option><option value="FIC">FIFA Intercontinental Cup</option><option value="ACLE">AFC Champions League Elite</option><option value="ACLT">AFC Champions League Two</option><option value="GCC">Campeonato dos Clubes do Golfo</option><option value="PLIC">Premier League International Cup Sub-21</option><option value="YTH">UEFA Youth League Sub-19</option></select></label></div>
 <nav aria-label="Seções"><button data-tab="radar">Radar</button><button data-tab="teams">Classificação / campanha</button><button data-tab="data">Dados e modelos</button></nav>
-<section id="radar"><div class="controls"><label>Jogos<select id="round"></select></label><label>Modelo de forma<select id="model"><option value="validated">Melhor no histórico recente</option><option value="consensus">Consenso de modelos</option><option value="balanced">Equilibrado</option><option value="recent">Peso nos recentes</option></select></label><label>Histórico por time<select id="window"><option>5</option><option selected>8</option><option>10</option></select></label><label>Ranking<select id="top"><option value="3">Top 3</option><option value="5">Top 5</option><option value="6">Top 6</option><option value="7">Top 7</option><option value="8">Top 8</option><option value="9">Top 9</option><option value="10">Top 10</option></select></label><label>Probabilidade mínima<select id="min"><option value="0">Todas</option><option value=".5">50%</option><option value=".6">60%</option><option value=".7">70%</option><option value=".8">80%</option></select></label></div><details id="datedetails"><summary>Calendário <span id="datecount">· todos os dias</span></summary><div class="chips" id="dates"></div><div class="actions"><button id="cleardates">Limpar dias</button></div><p class="hint">Marque um ou vários dias para listar os jogos e campeonatos dessas datas.</p></details>
+<section id="radar"><div class="controls"><label>Jogos<select id="round"></select></label><label>Modelo de forma<select id="model"><option value="validated">Adaptativo por competição (validado)</option><option value="fitted">Poisson ajustado por adversário</option><option value="consensus">Consenso de modelos</option><option value="balanced">Equilibrado</option><option value="recent">Peso nos recentes</option></select></label><label>Histórico por time<select id="window"><option>5</option><option selected>8</option><option>10</option></select></label><label>Ranking<select id="top"><option value="3">Top 3</option><option value="5">Top 5</option><option value="6">Top 6</option><option value="7">Top 7</option><option value="8">Top 8</option><option value="9">Top 9</option><option value="10">Top 10</option></select></label><label>Probabilidade mínima<select id="min"><option value="0">Todas</option><option value=".5">50%</option><option value=".6">60%</option><option value=".7">70%</option><option value=".8">80%</option></select></label></div><details id="datedetails"><summary>Calendário <span id="datecount">· todos os dias</span></summary><div class="chips" id="dates"></div><div class="actions"><button id="cleardates">Limpar dias</button></div><p class="hint">Marque um ou vários dias para listar os jogos e campeonatos dessas datas.</p></details>
 <div class="actions" aria-label="Atalhos da agenda"><button type="button" data-day="today">Hoje</button><button type="button" data-day="tomorrow">Amanhã</button><button type="button" data-day="all">Todos os dias</button><small>Use o calendário para marcar vários dias.</small></div>
 <details id="teamdetails"><summary>Escolher times <span id="teamcount"></span></summary><div class="chips" id="clubs"></div><button id="allclubs">Limpar seleção</button></details>
 <details open><summary>Opções para analisar</summary><div class="chips" id="markets"></div><div id="lines" class="controls"></div></details>
-<h2 id="rankhead">Ranking da rodada</h2><p class="hint">Top 3, 5, 6, 7, 8, 9 ou 10 entre os mercados escolhidos, ordenado pela menor estimativa dos modelos equilibrado e recente.</p><div id="ranking" aria-live="polite"></div><div class="opportunities"><h2>Melhores opções da agenda</h2><p class="hint">Busca automática entre vitória, dupla chance, gols e times marcam. Uma opção por partida. A coluna “conservadora” é a menor estimativa entre dois modelos, não uma garantia nem um limite estatístico.</p><div id="opportunities" aria-live="polite"></div><p class="hint">Maior chance de acerto não significa maior retorno. Compare a cotação da casa com a cotação justa e considere sua margem antes de decidir.</p></div><h2>Todos os jogos</h2><p class="hint">A agenda vem primeiro; resultados ainda não confirmados aparecem ao final. Jogos sem amostra suficiente continuam listados, sem estimativa.</p><div id="allfixtures"></div>
+<h2 id="rankhead">Ranking da rodada</h2><p class="hint">Top 3, 5, 6, 7, 8, 9 ou 10 entre os mercados escolhidos, ordenado pela menor estimativa dos modelos disponíveis. Dados antigos não entram no ranking automático.</p><div id="ranking" aria-live="polite"></div><div class="opportunities"><h2>Melhores opções da agenda</h2><p class="hint">Busca automática entre vitória, dupla chance, gols e times marcam. Uma opção por partida. A coluna “conservadora” é a menor estimativa entre os modelos disponíveis, não uma garantia nem um limite estatístico.</p><div id="opportunities" aria-live="polite"></div><p class="hint">Maior chance de acerto não significa maior retorno. Compare a cotação da casa com a cotação justa e considere sua margem antes de decidir.</p></div><h2>Todos os jogos</h2><p class="hint">A agenda vem primeiro; resultados ainda não confirmados aparecem ao final. Jogos sem amostra suficiente continuam listados, sem estimativa.</p><div id="allfixtures"></div>
 <div class="matchhead"><h2>Análise do confronto</h2><label>Jogo<select id="fixture"></select></label></div><div id="detail"></div></section>
 <section id="teams" hidden><h2>Campanha e forma na base</h2><p class="hint">A tabela mostra apenas os resultados registrados neste painel, não a classificação oficial de torneios eliminatórios. Clique em um clube para ver seus jogos e jogadores. V = vitória, E = empate, D = derrota, do jogo mais antigo ao mais recente.</p><div id="standings"></div><div id="teamprofile"></div></section>
-<section id="data" hidden><h2>Dados e modelos</h2><div id="coverage"></div><details open><summary>Como as estimativas são calculadas</summary><p>O modelo usa um ensemble calibrado: força de ataque e defesa ajustada pelo adversário, recorte recente, separação entre desempenho em casa e fora e correção de mando. As taxas recebem um prior da média da competição para reduzir exageros quando a amostra é pequena. As distribuições de gols são combinadas com a frequência histórica de vitória, empate e derrota da própria competição antes de gerar os mercados.</p><p>As melhores opções exibem a menor estimativa entre equilibrado e recente como leitura conservadora, sem transformá-la em intervalo de confiança. Faltas e escanteios usam frequências ajustadas à média da liga com seis jogos equivalentes; o intervalo de Wilson de 95% é apenas uma faixa da frequência histórica. Confrontos repetidos na amostra são contados uma vez.</p><p>O modelo não conhece escalações confirmadas, lesões, clima ou cotações. Pênaltis e artilharia usam fotografias anteriores, portanto opções de jogador requerem participação habitual. Probabilidade de acerto não é probabilidade de lucro: sem cotação e margem da casa, não é possível identificar valor esperado positivo. Em finais de campo neutro, o mando é removido; a Copa do Brasil usa a forma do Brasileirão e a Libertadores usa o recorte continental com resultados domésticos do Palmeiras. A base de copas é menor e os percentuais exigem cautela.</p></details>
+<section id="data" hidden><h2>Dados e modelos</h2><div id="coverage"></div><details open><summary>Como as estimativas são calculadas</summary><p>O modo adaptativo compara modelos por competição com jogos estritamente anteriores, usando Brier de resultado 1X2, mais de 2,5 gols e ambos marcam. O candidato Poisson regularizado ajusta ataque e defesa pela força dos adversários, estima mando e dependência de placares baixos, separa competições e usa decaimento temporal. Categorias de base recebem memória mais curta; copas e grupos recebem regularização maior. A troca de modelo exige pelo menos 20 jogos comparáveis e ganho no teste; onde o teste não sustentou a troca, permanece o modelo anterior. Dados antigos (mais de 45 dias desde o último jogo de uma equipe até a partida) não entram no ranking automático.</p><p>As melhores opções exibem a menor estimativa entre os modelos disponíveis como leitura conservadora, sem transformá-la em intervalo de confiança. Faltas e escanteios usam frequências ajustadas à média da liga com seis jogos equivalentes; o intervalo de Wilson de 95% é apenas uma faixa da frequência histórica. Confrontos repetidos na amostra são contados uma vez.</p><p>O modelo não conhece escalações confirmadas, lesões, clima ou cotações. Pênaltis e artilharia usam fotografias anteriores, portanto opções de jogador requerem participação habitual. Probabilidade de acerto não é probabilidade de lucro: sem cotação e margem da casa, não é possível identificar valor esperado positivo. Em finais de campo neutro, o mando é removido; a Copa do Brasil usa a forma do Brasileirão e a Libertadores usa o recorte continental com resultados domésticos do Palmeiras. A base de copas é menor e os percentuais exigem cautela.</p></details>
 <details><summary>Conferir o modelo em jogos anteriores</summary><p>O teste reproduz até 50 jogos encerrados usando somente partidas de datas anteriores. Mostra acerto do desfecho mais provável e Brier médio para 1X2. Quanto menor o Brier, melhor a qualidade das probabilidades nessa amostra. Não é validação de retorno financeiro.</p><button id="backtest">Calcular teste histórico</button><p id="testout" aria-live="polite"></p></details>
 <details open><summary>Atualizar jogos e próximas rodadas</summary><p id="csvlink"><a id="feedlink" target="_blank" rel="noopener">Baixar resultados do campeonato (CSV)</a></p><label id="csvlabel">Importar resultados do Football-Data<input id="csvupload" type="file" accept=".csv,text/csv"></label><p class="hint" id="csvhint">O arquivo atualiza os resultados finais que correspondem à agenda desta edição. Inclui escanteios e faltas quando a fonte fornece esses campos. Confira as linhas carregadas e clique em Aplicar atualização.</p><p>Insira ou cole jogos da competição selecionada, um por linha. Use os nomes da classificação e separe os campos com ponto e vírgula. Para agendar, deixe os gols vazios. Para registrar um resultado final, preencha os gols dos dois times. Escanteios e faltas são opcionais.</p><p class="format">Data AAAA-MM-DD ; rodada ; mandante ; visitante ; gols casa ; gols fora ; escanteios casa ; escanteios fora ; faltas casa ; faltas fora</p><label>Jogos para incluir ou atualizar<textarea id="inputrows" rows="3" placeholder="Cole as linhas aqui"></textarea></label><div class="actions"><button id="example">Montar linha de um jogo da agenda</button><button class="primary" id="apply">Aplicar atualização</button></div><p id="importstatus" role="status"></p></details>
 <details><summary>Fontes e datas de referência</summary><div id="sources"></div></details></section>
@@ -30,11 +30,11 @@ function table(rows,league,teams,order){
 const validationCache=new Map();
 function validatedMode(db,match,n){const key=match.lg+'|'+match.d+'|'+n;if(validationCache.has(key))return validationCache.get(key).mode;
  const sample=db.filter(m=>m.lg===match.lg&&m.g&&m.d<match.d).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,35),scores={balanced:0,recent:0};let count=0;
- for(const game of sample){const b=model(db,game,n,'balanced'),r=model(db,game,n,'recent');if(!b||!r)continue;const actual=game.g[0]>game.g[1]?0:game.g[0]===game.g[1]?1:2;for(const [name,v] of [['balanced',b],['recent',r]])scores[name]+=sum([v.h,v.e,v.a].map((p,i)=>(p-+(i===actual))**2));count++}
+ for(const game of sample){const b=legacyModel(db,game,n,'balanced'),r=legacyModel(db,game,n,'recent');if(!b||!r)continue;const actual=game.g[0]>game.g[1]?0:game.g[0]===game.g[1]?1:2;for(const [name,v] of [['balanced',b],['recent',r]])scores[name]+=sum([v.h,v.e,v.a].map((p,i)=>(p-+(i===actual))**2));count++}
  const mode=count>=20&&scores.recent+count*.005<scores.balanced?'recent':'balanced';validationCache.set(key,{mode,count,brier:count?[scores.balanced/count,scores.recent/count]:[]});return mode}
 function distribution(mu){const p=[Math.exp(-mu)];for(let i=1;i<16;i++)p.push(p[i-1]*mu/i);const total=sum(p);return p.map(x=>x/total)}
 function sampleStatus(db,match){const p=db.filter(m=>m.g&&m.d<match.d&&(m.lg===match.lg||(['CBR','LIB'].includes(match.lg)&&m.lg==='BRA')));return 'Histórico insuficiente: '+played(p,match.h).length+' / '+played(p,match.a).length+' jogos por time; '+p.length+' na base (mín. 3 por time e 20 na competição).'}
-function model(db,match,n,mode){
+function legacyModel(db,match,n,mode){
  if(mode==='validated')mode=validatedMode(db,match,n);
  const past=db.filter(m=>m.g&&m.d<match.d&&(m.lg===match.lg||(['CBR','LIB'].includes(match.lg)&&m.lg==='BRA'))).sort((a,b)=>b.d.localeCompare(a.d));
  const H=played(past,match.h).slice(0,n),A=played(past,match.a).slice(0,n);
@@ -92,7 +92,128 @@ function model(db,match,n,mode){
  for(const s of chosen.scores){if(s.i>s.j)h+=s.p;else if(s.j>s.i)a+=s.p;else e+=s.p;if(s.i&&s.j)both+=s.p}
  const scores=chosen.scores.slice().sort((x,y)=>y.p-x.p),range=(fn)=>[fn(base.scores),fn(recent.scores),fn(consensus.scores)];
  const calibrationWeight=clamp(.12+leaguePast.length/320,.12,.30);
- return {past,H,A,mu:chosen.mu,h,a,e,both,scores,range,mode,confidence:Math.min(1,Math.min(H.length,A.length)/8),calibrationWeight,calibrationNote:'força de mando + ataque/defesa ajustados por adversário + calibração histórica'}}
+ return {past,H,A,mu:chosen.mu,h,a,e,both,scores,range,mode,confidence:Math.min(1,Math.min(H.length,A.length)/8),calibrationWeight,calibrationNote:'mando + médias de ataque/defesa + ajuste histórico'}}
+
+const legacyGate=new Set(["BRA","GER","ACLE","ACLT","GCC","LIB","CBR","SUD","FIC","PLIC"]);
+
+const competitionProfiles={
+ BRA:[120,6,'liga nacional'],BRB:[120,7,'liga nacional'],ENG:[100,6,'liga nacional'],ITA:[110,6,'liga nacional'],LAL:[110,6,'liga nacional'],GER:[100,6,'liga nacional'],FRA:[100,6,'liga nacional'],POR:[110,7,'liga nacional'],
+ UCL:[150,8,'continental'],UEL:[150,8,'continental'],UECL:[150,9,'continental'],ACLE:[150,9,'continental regional'],ACLT:[150,10,'continental regional'],GCC:[120,10,'grupos regionais'],
+ LIB:[150,10,'eliminatória'],CBR:[120,10,'eliminatória'],SUD:[150,10,'eliminatória'],FIC:[150,12,'intercontinental'],PLIC:[60,10,'sub-21'],YTH:[60,10,'sub-19']
+};
+let adaptiveDb=null;const fitCache=new Map(),adaptiveCache=new Map(),forecastCache=new Map();
+function resetAdaptive(db){if(adaptiveDb!==db){adaptiveDb=db;fitCache.clear();adaptiveCache.clear();forecastCache.clear()}}
+function clampModel(x,a,b){return Math.max(a,Math.min(b,x))}
+function competitionPast(db,m){return db.filter(x=>x.g&&x.d<m.d&&x.lg===m.lg)}
+function fittedModel(db,m,n){
+ resetAdaptive(db);
+ let past=competitionPast(db,m).sort((a,b)=>b.d.localeCompare(a.d));
+ const [half,prior,type]=competitionProfiles[m.lg]||[120,8,'competição'];
+ if(['ACLE','ACLT','GCC','YTH'].includes(m.lg)){
+   const component=new Set([m.h]);let changed=true;
+   while(changed){changed=false;for(const x of past){if(component.has(x.h)||component.has(x.a)){for(const t of [x.h,x.a])if(!component.has(t)){component.add(t);changed=true}}}}
+   const regional=past.filter(x=>component.has(x.h)&&component.has(x.a));
+   if(component.has(m.a)&&regional.length>=20&&played(regional,m.h).length>=3&&played(regional,m.a).length>=3)past=regional;
+ }
+ const H=played(past,m.h).slice(0,n),A=played(past,m.a).slice(0,n);
+ if(past.length<20||Math.min(H.length,A.length)<3)return null;
+ const cutoff=past[0].d,ref=Date.parse(cutoff+'T00:00:00Z');
+ const key=[m.lg,cutoff,past.length,past[0].h,past[0].a,n].join('|');
+ let fit=fitCache.get(key);
+ if(!fit){
+   const teams=[...new Set(past.flatMap(x=>[x.h,x.a]))],idx=new Map(teams.map((t,i)=>[t,i]));
+   const games=past.map(x=>({i:idx.get(x.h),j:idx.get(x.a),h:x.g[0],a:x.g[1],neutral:!!x.neutral,w:Math.pow(.5,Math.max(0,(ref-Date.parse(x.d+'T00:00:00Z'))/86400000)/half)}));
+   const W=sum(games.map(x=>x.w)),homeGames=games.filter(x=>!x.neutral),wHome=sum(homeGames.map(x=>x.w));
+   let base=clampModel((sum(games.map(x=>x.w*(x.h+x.a)))+10*2.7)/(2*W+20),.45,2.6);
+   let home=clampModel((sum(homeGames.map(x=>x.w*x.h))+10*base)/(sum(homeGames.map(x=>x.w*x.a))+10*base),.75,1.65);
+   let atk=teams.map(()=>1),def=teams.map(()=>1);
+   // Alternating regularized Poisson rate updates: opponents are explicitly in each exposure.
+   for(let iter=0;iter<12;iter++){
+     const gf=teams.map(()=>prior*base),ge=teams.map(()=>prior*base),ga=teams.map(()=>prior*base),ae=teams.map(()=>prior*base);
+     for(const x of games){const bh=base*(x.neutral?1:Math.sqrt(home)),ba=base/(x.neutral?1:Math.sqrt(home));
+       gf[x.i]+=x.w*x.h;ge[x.i]+=x.w*bh*def[x.j];gf[x.j]+=x.w*x.a;ge[x.j]+=x.w*ba*def[x.i];
+       ga[x.i]+=x.w*x.a;ae[x.i]+=x.w*ba*atk[x.j];ga[x.j]+=x.w*x.h;ae[x.j]+=x.w*bh*atk[x.i];
+     }
+     atk=atk.map((v,i)=>.35*v+.65*clampModel(gf[i]/ge[i],.25,3.5));
+     def=def.map((v,i)=>.35*v+.65*clampModel(ga[i]/ae[i],.25,3.5));
+   }
+   // Estimate low-score dependence from earlier matches, with strong shrinkage.
+   let grad=0,info=25;
+   for(const x of games){const h=clampModel(base*(x.neutral?1:Math.sqrt(home))*atk[x.i]*def[x.j],.08,6),a=clampModel(base/(x.neutral?1:Math.sqrt(home))*atk[x.j]*def[x.i],.08,6);
+     const z=x.h===0&&x.a===0?-h*a:x.h===0&&x.a===1?h:x.h===1&&x.a===0?a:x.h===1&&x.a===1?-1:0;
+     grad+=x.w*z;info+=x.w*z*z;
+   }
+   fit={idx,atk,def,base,home,rho:clampModel(grad/info,-.12,.12),size:past.length,type};
+   if(fitCache.size>240)fitCache.clear();fitCache.set(key,fit);
+ }
+ const i=fit.idx.get(m.h),j=fit.idx.get(m.a);
+ if(i===undefined||j===undefined)return null;
+ const bh=fit.base*(m.neutral?1:Math.sqrt(fit.home)),ba=fit.base/(m.neutral?1:Math.sqrt(fit.home));
+ const mu=[clampModel(bh*fit.atk[i]*fit.def[j],.08,6),clampModel(ba*fit.atk[j]*fit.def[i],.08,6)];
+ const hp=distribution(mu[0]),ap=distribution(mu[1]),scores=[];let mass=0;
+ for(let x=0;x<hp.length;x++)for(let y=0;y<ap.length;y++){
+   const tau=x===0&&y===0?1-mu[0]*mu[1]*fit.rho:x===0&&y===1?1+mu[0]*fit.rho:x===1&&y===0?1+mu[1]*fit.rho:x===1&&y===1?1-fit.rho:1;
+   const p=hp[x]*ap[y]*Math.max(.05,tau);mass+=p;scores.push({i:x,j:y,p});
+ }
+ for(const x of scores)x.p/=mass;
+ return assembleModel({past,H,A,mu,scores,mode:'fitted',confidence:Math.min(1,Math.min(H.length,A.length)/8),calibrationNote:'Poisson regularizado · '+type+' · '+fit.size+' jogos'},scores,[scores]);
+}
+function assembleModel(base,scores,alternatives){
+ let h=0,e=0,a=0,both=0;for(const x of scores){if(x.i>x.j)h+=x.p;else if(x.i===x.j)e+=x.p;else a+=x.p;if(x.i>0&&x.j>0)both+=x.p}
+ return {...base,h,e,a,both,scores:scores.slice().sort((x,y)=>y.p-x.p),range:fn=>alternatives.map(fn)};
+}
+function mixModels(a,b,w){
+ if(!a)return b;if(!b)return a;
+ const bm=new Map(b.scores.map(x=>[x.i*16+x.j,x.p]));
+ const scores=a.scores.map(x=>({...x,p:(1-w)*x.p+w*(bm.get(x.i*16+x.j)||0)}));
+ return assembleModel({...a,mu:[(1-w)*a.mu[0]+w*b.mu[0],(1-w)*a.mu[1]+w*b.mu[1]],mode:'ensemble',calibrationNote:'ensemble · força adversária e forma'},scores,[a.scores,b.scores,scores]);
+}
+function metrics(v,g){
+ const actual=g.g[0]>g.g[1]?0:g.g[0]===g.g[1]?1:2,probs=[v.h,v.e,v.a],over=sum(v.scores.filter(x=>x.i+x.j>2.5).map(x=>x.p));
+ const bs=sum(probs.map((p,i)=>(p-+(i===actual))**2)),bg=(over-+(g.g[0]+g.g[1]>2.5))**2,bb=(v.both-+(g.g[0]>0&&g.g[1]>0))**2;
+ return {bs,bg,bb,loss:-Math.log(Math.max(1e-10,probs[actual])),hit:+(probs.indexOf(Math.max(...probs))===actual),score:(bs/2+bg+bb)/3};
+}
+function modelCandidates(db,m,n){
+ const old=legacyModel(db,m,n,'balanced'),recent=legacyModel(db,m,n,'recent'),fitted=fittedModel(db,m,n);
+ if(!old)return fitted?{fitted}:null;
+ const consensus=mixModels(old,recent,.4);
+ return {balanced:old,recent,consensus,...(fitted?{fitted,ensemble:mixModels(consensus,fitted,.5)}:{})};
+}
+function adaptivePolicy(db,m,n){
+ resetAdaptive(db);
+ const past=competitionPast(db,m).sort((a,b)=>b.d.localeCompare(a.d)),key=[m.lg,past[0]?.d||'',past.length,n].join('|');
+ if(adaptiveCache.has(key))return adaptiveCache.get(key);
+ const sample=past.slice(0,48).reverse(),names=['balanced','recent','consensus','fitted','ensemble'],totals=Object.fromEntries(names.map(k=>[k,0]));let count=0;
+ for(const g of sample){const c=modelCandidates(db,g,n);if(!c||!names.every(k=>c[k]))continue;count++;for(const k of names)totals[k]+=metrics(c[k],g).score}
+ let chosen='legacy';
+ if(count>=20){
+   const oldNames=names.slice(0,3).sort((a,b)=>totals[a]-totals[b]),newNames=names.slice(3).sort((a,b)=>totals[a]-totals[b]);
+   chosen=oldNames[0];if(totals[newNames[0]]/count+.002<totals[chosen]/count)chosen=newNames[0];
+ }
+ const policy={chosen,count,score:count?totals[chosen]/count:null};if(adaptiveCache.size>300)adaptiveCache.clear();adaptiveCache.set(key,policy);return policy;
+}
+function model(db,m,n,mode){
+ resetAdaptive(db);
+ const key=[id(m),m.d,!!m.neutral,n,mode].join('|');if(forecastCache.has(key))return forecastCache.get(key);
+ let v;
+ if(mode==='validated'){
+   let policy=adaptivePolicy(db,m,n);if(legacyGate.has(m.lg))policy={...policy,chosen:'legacy'};
+   if(policy.chosen==='legacy')v=legacyModel(db,m,n,'validated');
+   else {const candidates=modelCandidates(db,m,n);v=candidates?.[policy.chosen]||legacyModel(db,m,n,'validated');}
+   if(v)v={...v,calibrationNote:v.calibrationNote+' · '+(policy.count>=20?'validação '+policy.count+' jogos':'validação limitada')};
+ }else if(mode==='fitted')v=fittedModel(db,m,n);
+ else if(mode==='consensus'){const c=modelCandidates(db,m,n);v=c?.ensemble||c?.consensus||null;}
+ else v=legacyModel(db,m,n,mode);
+ if(v){
+   const candidates=modelCandidates(db,m,n),available=candidates?Object.values(candidates):[];
+   const dist=[v.scores,...available.map(x=>x.scores)];
+   const last=[v.H[0]?.d,v.A[0]?.d].filter(Boolean).sort()[0];
+   const age=last?Math.max(0,(Date.parse(m.d+'T00:00:00Z')-Date.parse(last+'T00:00:00Z'))/86400000):Infinity;
+   const asOf=competitionPast(db,m).map(x=>x.d).sort().at(-1);
+   v={...v,range:fn=>dist.map(fn),age,stale:age>45,calibrationNote:v.calibrationNote+(age>45?' · histórico antigo':Math.min(v.H.length,v.A.length)<6?' · amostra curta':'')};
+ }
+ if(forecastCache.size>180)forecastCache.clear();forecastCache.set(key,v);return v;
+}
 function marketRows(data,m,v,cfg,chosen){
  if(!v)return [];const out=[];const add=(key,label,p,note,team,low=p)=>{if(cfg.on.includes(key)&&Number.isFinite(p))out.push({key,label,p,low:Math.min(p,low),note,team})};
  const probability=fn=>sum(v.scores.filter(fn).map(x=>x.p)),conservative=fn=>Math.min(...v.range(ss=>sum(ss.filter(fn).map(x=>x.p))));
@@ -126,8 +247,8 @@ function marketRows(data,m,v,cfg,chosen){
  const rate=(x,i)=>(x[i]+5*baseline)/(x[2]+5);const intensity=(rate(ph,0)+rate(pa,1)+rate(pa,0)+rate(ph,1))/2,p0=Math.exp(-intensity);
  add('pen',cfg.pen?'Pelo menos um pênalti':'Nenhum pênalti',cfg.pen?1-p0:p0,'Base de 24/11 · '+ph[2]+' / '+pa[2]+' jogos')}
  return out.sort((a,b)=>b.low-a.low||b.p-a.p)}
-function rank(data,rows,fixtures,cfg,selected){let ranked=[];for(const m of fixtures){if((m.d<today()||started(m))||selected.length&&!selected.includes(m.h)&&!selected.includes(m.a))continue;const v=model(rows,m,cfg.n,cfg.mode),options=marketRows(data,m,v,cfg,selected).filter(x=>x.p>=cfg.min);if(options.length)ranked.push({m,v,o:options[0]})}return ranked.sort((a,b)=>b.o.low-a.o.low||b.o.p-a.o.p||a.m.d.localeCompare(b.m.d)).slice(0,cfg.top)}
-function opportunities(data,rows,fixtures,cfg,selected){const pool=[];for(const m of fixtures){if(m.d<today()||started(m))continue;const v=model(rows,m,cfg.n,cfg.mode);if(!v)continue;const candidates=[];const probe=(keys,patch={})=>{const c={...cfg,...patch,on:keys};candidates.push(...marketRows(data,m,v,c,selected))};
+function rank(data,rows,fixtures,cfg,selected){let ranked=[];for(const m of fixtures){if((m.d<today()||started(m))||selected.length&&!selected.includes(m.h)&&!selected.includes(m.a))continue;const v=model(rows,m,cfg.n,cfg.mode);if(!v||v.stale)continue;const options=marketRows(data,m,v,cfg,selected).filter(x=>x.p>=cfg.min);if(options.length)ranked.push({m,v,o:options[0]})}return ranked.sort((a,b)=>b.o.low-a.o.low||b.o.p-a.o.p||a.m.d.localeCompare(b.m.d)).slice(0,cfg.top)}
+function opportunities(data,rows,fixtures,cfg,selected){const pool=[];for(const m of fixtures){if(m.d<today()||started(m))continue;const v=model(rows,m,cfg.n,cfg.mode);if(!v||v.stale)continue;const candidates=[];const probe=(keys,patch={})=>{const c={...cfg,...patch,on:keys};candidates.push(...marketRows(data,m,v,c,selected))};
  probe(['win','dc','teamg','both']);for(const cut of [1.5,2.5,3.5])for(const over of [true,false])probe(['g'],{g:{cut,over}});
  for(const key of ['c','f'])if(cfg.on.includes(key))probe([key]);
  for(const o of candidates.filter(x=>x.p>=.55&&x.low>=.5))pool.push({m,v,o})}
@@ -168,7 +289,7 @@ function renderDetail(){const m=fixtureSet.find(x=>id(x)===focusId);if(!m){q('de
  const full=marketRows(data,m,v,cfg,selected),team=(t,xs,j)=>{const side=v.mu[j],standing=stand.findIndex(s=>s.t===t)+1;return '<div><h3>'+esc(t)+'</h3><small>'+(['BRA','ENG','ITA','GER','FRA','POR','BRB'].includes(lg)?standing+'º na classificação · ':'Campanha no recorte · ')+xs.length+' jogos na amostra</small><p>'+form(xs,t)+'</p>'+stats([['Gols feitos / jogo',num(sum(xs.map(m=>m.g[m.h===t?0:1]))/xs.length)],['Sofridos / jogo',num(sum(xs.map(m=>m.g[m.h===t?1:0]))/xs.length)]])+'<details><summary>Jogos anteriores</summary>'+history(t,xs)+'</details><details><summary>Jogadores e participação</summary>'+strikers(t,side)+'<small>*Estimativa se o atleta tiver participação habitual. Artilharia da base inicial.</small></details></div>'};
  const gamesPast=m.d<today()?' · Data já passada, resultado pendente de atualização':'';
  let source=[m,...v.H,...v.A].filter(x=>x.src);source=[...new Set(source)];
- q('detail').innerHTML='<div class="vs"><p class="kicker">'+fixtureLabel(m)+' · '+esc((leagueLabel(m.lg)+' · '+roundName(m.lg,m.r)).toUpperCase())+(m.neutral?' · CAMPO NEUTRO':'')+esc(gamesPast)+'</p><h2>'+esc(m.h)+' × '+esc(m.a)+'</h2>'+stats([[m.h+' vence',pct(v.h)],['Empate',pct(v.e)],[m.a+' vence',pct(v.a)]])+'<p>Gols projetados por equipe <b>'+num(v.mu[0])+' × '+num(v.mu[1])+'</b></p>'+(m.neutral?'<p class="hint">Jogo único em campo neutro. Previsão para os 90 minutos e acréscimos; prorrogação e disputa de pênaltis não entram no cálculo.</p>':'')+'<p>Placares mais prováveis · '+v.scores.slice(0,3).map(s=>'<b>'+s.i+' × '+s.j+'</b> ('+pct(s.p)+')').join(' · ')+'</p><div class="cols">'+team(m.h,v.H,0)+team(m.a,v.A,1)+'</div><h3>Opções selecionadas</h3>'+(full.length?tbl(['Ocorrência','Estimativa','Conservadora','Cotação justa*','Cotação da casa','Retorno estimado**','Base'],full.map(o=>[esc(o.label),pct(o.p),pct(o.low),num(1/o.p),'<input class="odd" type="number" min="1.01" max="1000" step="0.01" inputmode="decimal" aria-label="Cotação decimal para '+esc(o.label)+'" data-p="'+o.p+'" placeholder="Ex.: 1,80">','<span class="ev">—</span>',esc(o.note)])):'<p>Sem opção com dados suficientes.</p>')+'<p class="hint">*Cotação justa = 1 ÷ probabilidade estimada, sem margem da casa. Uma cotação acima dela não garante lucro. **Retorno estimado = probabilidade × cotação − 1, antes de impostos, limites e erros do modelo.</p>'+(['c','f'].some(k=>cfg.on.includes(k)&&!full.some(o=>o.key===k))?'<p class="hint">Há estatísticas sem cobertura suficiente. São necessários dois jogos por time, cinco distintos no confronto e dez na liga.</p>':'')+(!['BRA','ENG'].includes(lg)&&cfg.on.some(k=>['pen','player'].includes(k))?'<p class="hint">Sem dados individuais ou de pênaltis específicos desta competição; estas opções não recebem porcentagem.</p>':'')+'<details><summary>Confrontos diretos na base</summary>'+history(m.h,v.past.filter(x=>(x.h===m.h&&x.a===m.a)||(x.h===m.a&&x.a===m.h)).slice(0,5))+'</details>'+(source.length?'<details><summary>Fichas com estatísticas</summary>'+source.map(s=>'<p><a target="_blank" rel="noopener" href="'+esc(s.src)+'">'+esc(fmt(s.d)+' · '+s.h+' × '+s.a)+'</a></p>').join('')+'</details>':'')+'</div>'}
+ q('detail').innerHTML='<div class="vs"><p class="kicker">'+fixtureLabel(m)+' · '+esc((leagueLabel(m.lg)+' · '+roundName(m.lg,m.r)).toUpperCase())+(m.neutral?' · CAMPO NEUTRO':'')+esc(gamesPast)+'</p><h2>'+esc(m.h)+' × '+esc(m.a)+'</h2>'+stats([[m.h+' vence',pct(v.h)],['Empate',pct(v.e)],[m.a+' vence',pct(v.a)]])+(v.stale?'<p class="hint">Histórico desatualizado: '+Math.round(v.age)+' dias desde o último jogo da equipe com menor atualização. Estimativa fora do ranking automático.</p>':'')+'<p>Gols projetados por equipe <b>'+num(v.mu[0])+' × '+num(v.mu[1])+'</b></p>'+(m.neutral?'<p class="hint">Jogo único em campo neutro. Previsão para os 90 minutos e acréscimos; prorrogação e disputa de pênaltis não entram no cálculo.</p>':'')+'<p>Placares mais prováveis · '+v.scores.slice(0,3).map(s=>'<b>'+s.i+' × '+s.j+'</b> ('+pct(s.p)+')').join(' · ')+'</p><div class="cols">'+team(m.h,v.H,0)+team(m.a,v.A,1)+'</div><h3>Opções selecionadas</h3>'+(full.length?tbl(['Ocorrência','Estimativa','Conservadora','Cotação justa*','Cotação da casa','Retorno estimado**','Base'],full.map(o=>[esc(o.label),pct(o.p),pct(o.low),num(1/o.p),'<input class="odd" type="number" min="1.01" max="1000" step="0.01" inputmode="decimal" aria-label="Cotação decimal para '+esc(o.label)+'" data-p="'+o.p+'" placeholder="Ex.: 1,80">','<span class="ev">—</span>',esc(o.note)])):'<p>Sem opção com dados suficientes.</p>')+'<p class="hint">*Cotação justa = 1 ÷ probabilidade estimada, sem margem da casa. Uma cotação acima dela não garante lucro. **Retorno estimado = probabilidade × cotação − 1, antes de impostos, limites e erros do modelo.</p>'+(['c','f'].some(k=>cfg.on.includes(k)&&!full.some(o=>o.key===k))?'<p class="hint">Há estatísticas sem cobertura suficiente. São necessários dois jogos por time, cinco distintos no confronto e dez na liga.</p>':'')+(!['BRA','ENG'].includes(lg)&&cfg.on.some(k=>['pen','player'].includes(k))?'<p class="hint">Sem dados individuais ou de pênaltis específicos desta competição; estas opções não recebem porcentagem.</p>':'')+'<details><summary>Confrontos diretos na base</summary>'+history(m.h,v.past.filter(x=>(x.h===m.h&&x.a===m.a)||(x.h===m.a&&x.a===m.h)).slice(0,5))+'</details>'+(source.length?'<details><summary>Fichas com estatísticas</summary>'+source.map(s=>'<p><a target="_blank" rel="noopener" href="'+esc(s.src)+'">'+esc(fmt(s.d)+' · '+s.h+' × '+s.a)+'</a></p>').join('')+'</details>':'')+'</div>'}
 function renderTeams(){const recentRows=(lg==='CBR'?rows.filter(m=>m.lg==='BRA'):leagueRows).filter(m=>m.g).sort((a,b)=>b.d.localeCompare(a.d));q('standings').innerHTML=tbl(['#','Clube','Pts','J','V','E','D','GP','GC','Últimos 5'],stand.map((s,i)=>[i+1,'<button class="link" data-team="'+esc(s.t)+'">'+esc(s.t)+'</button>',s.p,s.j,s.w,s.e,s.l,s.gf,s.ga,form(played(recentRows,s.t),s.t)]));const hs=played(recentRows,profile);q('teamprofile').innerHTML='<h2>'+esc(profile)+'</h2>'+strikers(profile,null)+'<h3>Últimos '+Math.min(cfg.n,hs.length)+' jogos</h3>'+history(profile,hs.slice(0,cfg.n))}
 function renderData(){
  const domestic=['BRA','ENG'].includes(lg),done=leagueRows.filter(x=>x.g),latest=done.map(x=>x.d).sort().at(-1);
@@ -211,7 +332,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
  if(b.id==='cleardates'){selectedDates=[];rebuild()}
  if(b.id==='example'){const m=leagueRows.filter(x=>!x.g).sort((a,b)=>a.d.localeCompare(b.d))[0];if(m)q('inputrows').value=[m.d,m.r,m.h,m.a,'',''].join(';');else q('importstatus').textContent='Agenda vazia. Use os campos do modelo acima.'}
  if(b.id==='apply')saveRows();
- if(b.id==='backtest'){const past=leagueRows.filter(m=>m.g).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,50),modes=['consensus','balanced','recent'],result={};for(const mode of modes){let hits=0,total=0,brier=0,expected=0;for(const m of past){const v=model(rows,m,cfg.n,mode);if(!v)continue;const probs=[v.h,v.e,v.a],actual=m.g[0]>m.g[1]?0:m.g[0]===m.g[1]?1:2;hits+=+(probs.indexOf(Math.max(...probs))===actual);brier+=sum(probs.map((p,i)=>(p-+(i===actual))**2));expected+=Math.max(...probs);total++}result[mode]={hits,total,brier:total?brier/total:0,expected:total?expected/total:0}}const names={consensus:'Consenso',balanced:'Equilibrado',recent:'Recentes'};q('testout').innerHTML=result.consensus.total?'<strong>Teste histórico 1X2</strong>'+tbl(['Modelo','Jogos','Acertos','Brier médio','Chance média do favorito'],modes.map(mode=>{const x=result[mode];return [names[mode],x.total,x.hits+' ('+pct(x.hits/x.total)+')',num(x.brier),pct(x.expected)]}))+'<small>Os três modelos usam apenas jogos anteriores à data de cada partida. Escolha pelo Brier menor, considerando o tamanho da amostra; este teste não inclui cotação.</small>':'Amostra insuficiente.'}});
+ if(b.id==='backtest'){const past=leagueRows.filter(m=>m.g).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,50),modes=['validated','fitted','consensus','balanced','recent'],result={};for(const mode of modes){let hits=0,total=0,brier=0,expected=0;for(const m of past){const v=model(rows,m,cfg.n,mode);if(!v)continue;const probs=[v.h,v.e,v.a],actual=m.g[0]>m.g[1]?0:m.g[0]===m.g[1]?1:2;hits+=+(probs.indexOf(Math.max(...probs))===actual);brier+=sum(probs.map((p,i)=>(p-+(i===actual))**2));expected+=Math.max(...probs);total++}result[mode]={hits,total,brier:total?brier/total:0,expected:total?expected/total:0}}const names={validated:'Adaptativo',fitted:'Poisson ajustado',consensus:'Consenso',balanced:'Equilibrado',recent:'Recentes'};q('testout').innerHTML=result.consensus.total?'<strong>Teste histórico 1X2</strong>'+tbl(['Modelo','Jogos','Acertos','Brier médio','Chance média do favorito'],modes.map(mode=>{const x=result[mode];return [names[mode],x.total,x.hits+' ('+pct(x.hits/x.total)+')',num(x.brier),pct(x.expected)]}))+'<small>Os modelos usam apenas jogos anteriores à data de cada partida. Escolha pelo Brier menor, considerando o tamanho da amostra; este teste não inclui cotação.</small>':'Amostra insuficiente.'}});
 root.addEventListener('input',e=>{if(!e.target.classList.contains('odd'))return;const input=e.target,odd=Number(input.value),p=Number(input.dataset.p),out=input.closest('tr').querySelector('.ev');out.textContent=Number.isFinite(odd)&&odd>=1.01&&odd<=1000?pct(p*odd-1):'—';out.style.color=odd>=1.01&&p*odd>1?'#176747':'#872d23'});
 root.addEventListener('change',e=>{const t=e.target;if(t.id==='league'){lg=t.value;focusId='';selected=[];selectedDates=[];profile='';q('inputrows').value='';q('importstatus').textContent='';rebuild();return}
  if(t.classList.contains('club')){selected=all('.club:checked').map(x=>x.value);q('teamcount').textContent=selected.length?'· '+selected.length+' selecionado(s)':'· todos';focusId=''}

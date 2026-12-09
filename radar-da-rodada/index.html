@@ -1,7 +1,27 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Análises de jogos de todos os campeonatos disponíveis, forma, classificação e probabilidades por confronto."><title>Radar da Rodada · Análise de jogos</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>body{margin:0;padding:16px;background:#eaf1eb}#radar-da-rodada{max-width:1100px;margin:auto}@media(max-width:500px){body{padding:0}}</style></head><body><style>
 #radar-rodada{--ink:#102b26;--soft:#edf3ef;--line:#cfdad2;--forest:#113e33;--lime:#c4ec69;background:#f8faf6;color:var(--ink);font:16px/1.48 "DM Sans",system-ui,sans-serif;border:1px solid var(--line);border-radius:15px;overflow:hidden;text-align:left;color-scheme:light}
 #radar-rodada *{box-sizing:border-box}#radar-rodada [hidden]{display:none!important}#radar-rodada .brand{background:var(--forest);color:white;display:flex;align-items:center;gap:12px;padding:18px clamp(14px,4vw,36px)}#radar-rodada .brand strong{font-size:21px;letter-spacing:-1px}#radar-rodada .brand small{display:block;font-size:10px;letter-spacing:2px;color:#def2da}#radar-rodada .logo{background:var(--lime);color:var(--forest);border-radius:50%;height:42px;width:42px;display:grid;place-items:center;font-size:33px;line-height:1}#radar-rodada .date{margin-left:auto;color:#e5eedf;font-size:13px}#radar-rodada .main{padding:clamp(12px,3vw,30px)}#radar-rodada .head,#radar-rodada .matchhead,#radar-rodada .actions{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap}#radar-rodada .kicker{letter-spacing:1.5px;font-size:12px;font-weight:750;color:#4a7255;margin:0}#radar-rodada h1,#radar-rodada h2,#radar-rodada h3{color:var(--ink);line-height:1.16;letter-spacing:-.04em}#radar-rodada h1{font-size:clamp(29px,6vw,47px);margin:3px 0 12px}#radar-rodada h2{font-size:25px;margin:24px 0 8px}#radar-rodada h3{font-size:18px;margin:16px 0 7px}#radar-rodada nav{display:flex;gap:6px;border-bottom:1px solid var(--line);margin:12px 0 18px;padding-bottom:8px;flex-wrap:wrap}#radar-rodada button,#radar-rodada select,#radar-rodada textarea{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:8px;background:white;padding:8px 10px;max-width:100%}#radar-rodada button{cursor:pointer;font-size:14px;font-weight:650}#radar-rodada button:hover{border-color:#518069}#radar-rodada button[aria-pressed=true],#radar-rodada .primary{background:var(--forest);color:white}#radar-rodada button:focus-visible,#radar-rodada summary:focus-visible,#radar-rodada select:focus-visible,#radar-rodada input:focus-visible{outline:3px solid #34897a;outline-offset:2px}#radar-rodada label{display:grid;gap:4px;font-size:14px;font-weight:600}#radar-rodada .controls{display:flex;gap:10px 14px;flex-wrap:wrap}#radar-rodada .controls label{flex:1 1 110px}#radar-rodada details{border-bottom:1px solid var(--line);padding:11px 0}#radar-rodada summary{cursor:pointer;font-weight:700}#radar-rodada .chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}#radar-rodada label.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:20px;padding:6px 11px;background:white;cursor:pointer}#radar-rodada .chip:has(:checked){background:#e8f3d5;border-color:#91b076}#radar-rodada input{accent-color:var(--forest)}#radar-rodada p{margin:7px 0 12px}#radar-rodada .hint,#radar-rodada small{color:#4e665b;font-size:14px}#radar-rodada .pick{width:100%;display:grid;grid-template-columns:28px 1fr auto;align-items:center;text-align:left;gap:12px;padding:12px 14px;margin:7px 0;background:white}#radar-rodada .pick:first-child{background:#edf4e1}#radar-rodada .pick small,#radar-rodada .pick strong{display:block}#radar-rodada .pick .num{font-size:23px;color:#1d623f;white-space:nowrap}#radar-rodada .pick .idx{font:600 14px monospace;color:#526e5c}#radar-rodada .stats{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}#radar-rodada .stat{flex:1 1 115px;background:var(--soft);padding:9px 12px;border-radius:8px}#radar-rodada .stat strong{display:block;font-size:21px}#radar-rodada .stat small{display:block}#radar-rodada .vs{border-top:3px solid var(--forest);margin:12px 0;padding-top:6px}#radar-rodada table{width:100%;border-collapse:collapse;font-size:14px}#radar-rodada th,#radar-rodada td{text-align:left;border-bottom:1px solid var(--line);padding:7px 5px}#radar-rodada th{color:#496254}#radar-rodada .scroll{overflow-x:auto}#radar-rodada .form{white-space:nowrap}#radar-rodada .tag{display:inline-grid;place-items:center;border-radius:4px;font-size:12px;font-weight:700;margin:1px;width:19px;height:21px;background:#e2e9e6}#radar-rodada .tag.V{color:#175f3b;background:#d8eedf}#radar-rodada .tag.D{color:#872d23;background:#f6e2da}#radar-rodada .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}#radar-rodada .format{font:14px/1.5 monospace;background:var(--soft);padding:10px;border-radius:6px}#radar-rodada .actions{justify-content:flex-start;margin-top:8px}#radar-rodada footer{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:#506457}#radar-rodada a{color:#176747}#radar-rodada .link{border:0;background:transparent;padding:4px 0;text-align:left;text-decoration:underline;text-underline-offset:3px}#radar-rodada .empty{padding:14px;background:var(--soft);border-radius:8px}#radar-rodada select{min-width:0;width:100%}@media(max-width:500px){#radar-rodada .date{font-size:11px;max-width:85px}#radar-rodada .matchhead>label{width:100%}#radar-rodada .pick{gap:6px;padding:10px 8px;grid-template-columns:18px 1fr auto}#radar-rodada .pick .num{font-size:19px}#radar-rodada .controls label{flex-basis:40%}}
-#radar-rodada .opportunities{background:#eaf3e5;border:1px solid #b7d0a9;border-radius:12px;padding:14px;margin:18px 0}#radar-rodada .opportunities h2{margin:0 0 5px}#radar-rodada #allfixtures .pick{grid-template-columns:minmax(76px,125px) minmax(0,1fr) auto}#radar-rodada #allfixtures .idx{white-space:normal;overflow-wrap:anywhere;font-size:12px}#radar-rodada .pick .sub{display:block;font-size:13px;color:#456554}#radar-rodada .odds{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:12px 0}#radar-rodada .odds input{max-width:120px;font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px}#radar-rodada .odds label{display:grid;gap:4px}</style><div id="radar-rodada" lang="pt-BR">
+#radar-rodada .opportunities{background:#eaf3e5;border:1px solid #b7d0a9;border-radius:12px;padding:14px;margin:18px 0}#radar-rodada .opportunities h2{margin:0 0 5px}#radar-rodada #allfixtures .pick{grid-template-columns:minmax(76px,125px) minmax(0,1fr) auto}#radar-rodada #allfixtures .idx{white-space:normal;overflow-wrap:anywhere;font-size:12px}#radar-rodada .pick .sub{display:block;font-size:13px;color:#456554}#radar-rodada .odds{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:12px 0}#radar-rodada .odds input{max-width:120px;font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px}#radar-rodada .odds label{display:grid;gap:4px}
+#radar-rodada .sheet-controls{margin-top:10px}
+#radar-rodada .sheet-controls label{flex:1 1 155px}
+#radar-rodada #prepared-sheet{scroll-margin:16px}
+#radar-rodada .market-search{display:flex;flex-wrap:wrap;gap:8px 14px;margin:10px 0}
+#radar-rodada .market-search label{flex:1 1 180px}
+#radar-rodada .market-search input,#radar-rodada .radar-odd{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:8px;background:white;padding:8px;max-width:100%}
+#radar-rodada .radar-odd{width:112px}
+#radar-rodada .radar-odd[aria-invalid=true]{border-color:#9a3c2d}
+#radar-rodada button:disabled{opacity:.55;cursor:default}
+#radar-rodada .side-label{display:block;margin-bottom:3px;color:#4a7255;font-size:12px;font-weight:750}
+#radar-rodada .sheet-picks{padding:0;list-style:none}
+#radar-rodada .sheet-picks li{background:white;border:1px solid var(--line);border-radius:8px;padding:10px;margin:6px 0;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+#radar-rodada .sheet-info{flex:1 1 285px}
+#radar-rodada .sheet-info strong,#radar-rodada .sheet-info small{display:block}
+#radar-rodada .sheet-manual{margin:0}
+#radar-rodada .sheet-stat-label{font-size:13px}
+#radar-rodada .market-table td{vertical-align:middle}
+#radar-rodada .market-table button{white-space:nowrap}
+#radar-rodada .market-table .ev{white-space:nowrap}
+</style><div id="radar-rodada" lang="pt-BR">
 <header class="brand"><div class="logo" aria-hidden="true">◉</div><div><strong>Radar da Rodada</strong><small>ANÁLISE DE FUTEBOL</small></div><span class="date">Base atualizada · 8 dez 2026</span></header>
 <div class="main"><div class="head"><div><p class="kicker">PRÉ-JOGO</p><h1>Leitura da rodada</h1></div><label>Competição<select id="league"><option value="ALL" selected>Todos os campeonatos</option><option value="BRA">Brasileirão Série A</option><option value="ENG">Premier League</option><option value="ITA">Italian Serie A</option><option value="UCL">Liga dos Campeões</option><option value="LIB">Copa Libertadores</option><option value="CBR">Copa do Brasil</option><option value="UEL">UEFA Europa League</option><option value="LAL">LaLiga</option><option value="GER">Bundesliga</option><option value="FRA">Ligue 1</option><option value="POR">Liga Portugal</option><option value="UECL">UEFA Conference League</option><option value="BRB">Brasileirão Série B</option><option value="SUD">Copa Sul-Americana</option><option value="FIC">FIFA Intercontinental Cup</option><option value="ACLE">AFC Champions League Elite</option><option value="ACLT">AFC Champions League Two</option><option value="GCC">Campeonato dos Clubes do Golfo</option><option value="PLIC">Premier League International Cup Sub-21</option><option value="YTH">UEFA Youth League Sub-19</option></select></label></div>
 <nav aria-label="Seções"><button data-tab="radar">Radar</button><button data-tab="teams">Classificação / campanha</button><button data-tab="data">Dados e modelos</button></nav>
@@ -9,7 +29,25 @@
 <div class="actions" aria-label="Atalhos da agenda"><button type="button" data-day="today">Hoje</button><button type="button" data-day="tomorrow">Amanhã</button><button type="button" data-day="all">Todos os dias</button><small>Use o calendário para marcar vários dias.</small></div>
 <details id="teamdetails"><summary>Escolher times <span id="teamcount"></span></summary><div class="chips" id="clubs"></div><button id="allclubs">Limpar seleção</button></details>
 <details open><summary>Opções para analisar</summary><div class="chips" id="markets"></div><div id="lines" class="controls"></div></details>
-<h2 id="rankhead">Ranking da rodada</h2><p class="hint">Top 3, 5, 6, 7, 8, 9 ou 10 entre os mercados escolhidos, ordenado pela menor estimativa dos modelos disponíveis. Dados antigos não entram no ranking automático.</p><div id="ranking" aria-live="polite"></div><div class="opportunities"><h2>Melhores opções da agenda</h2><p class="hint">Busca automática entre vitória, dupla chance, gols e times marcam. Uma opção por partida. A coluna “conservadora” é a menor estimativa entre os modelos disponíveis, não uma garantia nem um limite estatístico.</p><div id="opportunities" aria-live="polite"></div><p class="hint">Maior chance de acerto não significa maior retorno. Compare a cotação da casa com a cotação justa e considere sua margem antes de decidir.</p></div><h2>Todos os jogos</h2><p class="hint">A agenda vem primeiro; resultados ainda não confirmados aparecem ao final. Jogos sem amostra suficiente continuam listados, sem estimativa.</p><div id="allfixtures"></div>
+<h2 id="rankhead">Ranking da rodada</h2><p class="hint">Top 3, 5, 6, 7, 8, 9 ou 10 entre os mercados escolhidos, ordenado pela menor estimativa dos modelos disponíveis. Dados antigos não entram no ranking automático.</p><div id="ranking" aria-live="polite"></div><div class="opportunities"><h2>Melhores opções da agenda</h2><p class="hint">Busca automática entre vitória, dupla chance, gols e times marcam. Uma opção por partida. A coluna “conservadora” é a menor estimativa entre os modelos disponíveis, não uma garantia nem um limite estatístico.</p><div id="opportunities" aria-live="polite"></div><p class="hint">Maior chance de acerto não significa maior retorno. Compare a cotação da casa com a cotação justa e considere sua margem antes de decidir.</p></div><section id="prepared-sheet" class="opportunities" aria-labelledby="sheet-title">
+  <h2 id="sheet-title">Ficha pronta de futebol</h2>
+  <p class="hint">Uma opção por partida, ordenada pela probabilidade conservadora. Usa a competição, a rodada, os times e as datas selecionadas.</p>
+  <div class="controls sheet-controls">
+    <label>Quantidade de jogos<select id="sheet-size"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
+    <label>Mercados da ficha<select id="sheet-scope"><option value="auto">Melhor opção por jogo</option><option value="selected">Somente os mercados marcados</option></select></label>
+    <label>Período da ficha<select id="sheet-period"><option value="today">Hoje ou datas marcadas</option><option value="agenda">Agenda dos filtros</option></select></label>
+  </div>
+  <div class="actions"><button type="button" class="primary" id="sheet-generate">Gerar ficha</button><button type="button" id="sheet-copy" disabled>Copiar ficha</button><button type="button" id="sheet-clear" disabled>Limpar ficha</button></div>
+  <p id="sheet-status" class="hint" role="status"></p>
+  <div id="sheet-list"><p class="hint">Gere uma ficha ou adicione uma opção na análise de um confronto.</p></div>
+  <div id="sheet-summary"></div>
+  <details><summary>Cotações, fontes e cálculo da ficha</summary>
+    <p class="hint">Informe a odd decimal de cada seleção. Ela fica salva neste navegador e pode ser atualizada quando a cotação mudar. A odd justa é 1 ÷ probabilidade do Radar. A odd mínima pela conservadora usa a menor estimativa dos modelos disponíveis.</p>
+    <p class="hint">A chance conjunta multiplica as probabilidades individuais como aproximação sob independência. É preciso acertar todas as seleções. Se os resultados forem relacionados, a chance real pode ser diferente.</p>
+    <p class="hint">A agenda do ProSporte é uma referência complementar para futebol. Fonte, horário, mando e situação do confronto devem ser conferidos antes de comparar opções.</p>
+    <p><a href="https://prosporte.online/?browse=football" target="_blank" rel="noopener noreferrer">Consultar Futebol no ProSporte</a></p>
+  </details>
+</section><h2>Todos os jogos</h2><p class="hint">A agenda vem primeiro; resultados ainda não confirmados aparecem ao final. Jogos sem amostra suficiente continuam listados, sem estimativa.</p><div id="allfixtures"></div>
 <div class="matchhead"><h2>Análise do confronto</h2><label>Jogo<select id="fixture"></select></label></div><div id="detail"></div></section>
 <section id="teams" hidden><h2>Campanha e forma na base</h2><p class="hint">A tabela mostra apenas os resultados registrados neste painel, não a classificação oficial de torneios eliminatórios. Clique em um clube para ver seus jogos e jogadores. V = vitória, E = empate, D = derrota, do jogo mais antigo ao mais recente.</p><div id="standings"></div><div id="teamprofile"></div></section>
 <section id="data" hidden><h2>Dados e modelos</h2><div id="coverage"></div><details><summary>Cobertura por competição e atualização</summary><div id="coverageaudit"></div></details><details open><summary>Como as estimativas são calculadas</summary><p>O modo adaptativo compara modelos por competição com jogos estritamente anteriores, usando Brier de resultado 1X2, mais de 2,5 gols e ambos marcam. O candidato Poisson regularizado ajusta ataque e defesa pela força dos adversários, estima mando e dependência de placares baixos, separa competições e usa decaimento temporal. Categorias de base recebem memória mais curta; copas e grupos recebem regularização maior. A troca de modelo exige pelo menos 20 jogos comparáveis e ganho no teste; onde o teste não sustentou a troca, permanece o modelo anterior para previsões futuras até acumular 30 novos resultados e permitir nova avaliação. O teste histórico reproduz a seleção adaptativa sem a trava de implantação, para evitar aplicar retrospectivamente uma decisão tomada após os jogos. Dados antigos (mais de 45 dias desde o último jogo de uma equipe até a partida) não entram no ranking automático.</p><p>As melhores opções exibem a menor estimativa entre os modelos disponíveis como leitura conservadora, sem transformá-la em intervalo de confiança. Faltas e escanteios usam frequências ajustadas à média da liga com seis jogos equivalentes; o intervalo de Wilson de 95% é apenas uma faixa da frequência histórica. Confrontos repetidos na amostra são contados uma vez.</p><p>O modelo não conhece escalações confirmadas, lesões, clima ou cotações. Pênaltis e artilharia usam fotografias anteriores, portanto opções de jogador requerem participação habitual. Probabilidade de acerto não é probabilidade de lucro: sem cotação e margem da casa, não é possível identificar valor esperado positivo. Em finais de campo neutro, o mando é removido; a Copa do Brasil usa a forma do Brasileirão e a Libertadores usa o recorte continental com resultados domésticos do Palmeiras. A base de copas é menor e os percentuais exigem cautela.</p></details>
@@ -286,12 +324,313 @@ function renderRadar(){const round=q('round').value;fixtureSet=leagueRows.filter
  if(forecasts.length&&forecasts.length<cfg.top)q('ranking').insertAdjacentHTML('beforeend','<small>'+forecasts.length+' confronto(s) elegível(is) para o filtro.</small>');
  q('allfixtures').innerHTML=fixtureSet.length?fixtureSet.map(m=>{const v=model(rows,m,cfg.n,cfg.mode),opts=marketRows(data,m,v,cfg,selected),best=opts[0];return '<button class="pick" data-pick="'+esc(id(m))+'"><span class="idx">'+esc((lg==='ALL'?leagueLabel(m.lg)+' · ':'')+roundName(m.lg,m.r))+'</span><span><strong>'+esc(m.h)+' × '+esc(m.a)+'</strong><small>'+fixtureLabel(m)+' · '+((m.d<today()||started(m))?'Resultado pendente de atualização':best?esc(best.label)+(v.stale?' · fora do ranking (histórico antigo)':''):v?'Nenhum mercado selecionado disponível':esc(sampleStatus(rows,m)))+'</small></span><span class="num">'+((m.d<today()||started(m))?'—':best?pct(best.p):'—')+'</span></button>'}).join(''):'<p class="empty">Nenhum confronto pendente nesta seleção.</p>';q('allfixtures').insertAdjacentHTML('beforeend',fixtureSet.length?'<p class="hint">'+fixtureSet.length+' confrontos listados. Clique para abrir todas as opções escolhidas para o jogo.</p>':'');
  if(!fixtureSet.some(m=>id(m)===focusId))focusId=forecasts[0]?id(forecasts[0].m):fixtureSet[0]?id(fixtureSet[0]):'';
- q('fixture').innerHTML=fixtureSet.map(m=>opt(id(m),fixtureLabel(m)+' · '+m.h+' × '+m.a)).join('');q('fixture').value=focusId;renderDetail()}
-function renderDetail(){const m=fixtureSet.find(x=>id(x)===focusId);if(!m){q('detail').textContent='Selecione uma rodada com confrontos.';return}if(m.d<today()||started(m)){q('detail').innerHTML='<div class="vs"><p class="kicker">'+fixtureLabel(m)+' · '+esc(leagueLabel(m.lg))+'</p><h2>'+esc(m.h)+' × '+esc(m.a)+'</h2><p class="hint">Horário do jogo já passou. O resultado final ainda não foi confirmado nesta atualização; aguardando verificação oficial. Este confronto não entra nas recomendações pré-jogo.</p></div>';return}const v=model(rows,m,cfg.n,cfg.mode);if(!v){q('detail').textContent=sampleStatus(rows,m);return}
- const full=marketRows(data,m,v,cfg,selected),team=(t,xs,j)=>{const side=v.mu[j],standing=stand.findIndex(s=>s.t===t)+1;return '<div><h3>'+esc(t)+'</h3><small>'+(['BRA','ENG','ITA','GER','FRA','POR','BRB'].includes(lg)?standing+'º na classificação · ':'Campanha no recorte · ')+xs.length+' jogos na amostra</small><p>'+form(xs,t)+'</p>'+stats([['Gols feitos / jogo',num(sum(xs.map(m=>m.g[m.h===t?0:1]))/xs.length)],['Sofridos / jogo',num(sum(xs.map(m=>m.g[m.h===t?1:0]))/xs.length)]])+'<details><summary>Jogos anteriores</summary>'+history(t,xs)+'</details><details><summary>Jogadores e participação</summary>'+strikers(t,side)+'<small>*Estimativa se o atleta tiver participação habitual. Artilharia da base inicial.</small></details></div>'};
- const gamesPast=m.d<today()?' · Data já passada, resultado pendente de atualização':'';
- let source=[m,...v.H,...v.A].filter(x=>x.src);source=[...new Set(source)];
- q('detail').innerHTML='<div class="vs"><p class="kicker">'+fixtureLabel(m)+' · '+esc((leagueLabel(m.lg)+' · '+roundName(m.lg,m.r)).toUpperCase())+(m.neutral?' · CAMPO NEUTRO':'')+esc(gamesPast)+'</p><h2>'+esc(m.h)+' × '+esc(m.a)+'</h2>'+stats([[m.h+' vence',pct(v.h)],['Empate',pct(v.e)],[m.a+' vence',pct(v.a)]])+(v.stale?'<p class="hint">Histórico desatualizado: '+Math.round(v.age)+' dias desde o último jogo da equipe com menor atualização. Estimativa fora do ranking automático.</p>':'')+'<p>Gols projetados por equipe <b>'+num(v.mu[0])+' × '+num(v.mu[1])+'</b></p>'+(m.neutral?'<p class="hint">Jogo único em campo neutro. Previsão para os 90 minutos e acréscimos; prorrogação e disputa de pênaltis não entram no cálculo.</p>':'')+'<p>Placares mais prováveis · '+v.scores.slice(0,3).map(s=>'<b>'+s.i+' × '+s.j+'</b> ('+pct(s.p)+')').join(' · ')+'</p><div class="cols">'+team(m.h,v.H,0)+team(m.a,v.A,1)+'</div><h3>Opções selecionadas</h3>'+(full.length?tbl(['Ocorrência','Estimativa','Conservadora','Cotação justa*','Cotação da casa','Retorno estimado**','Base'],full.map(o=>[esc(o.label),pct(o.p),pct(o.low),num(1/o.p),'<input class="odd" type="number" min="1.01" max="1000" step="0.01" inputmode="decimal" aria-label="Cotação decimal para '+esc(o.label)+'" data-p="'+o.p+'" placeholder="Ex.: 1,80">','<span class="ev">—</span>',esc(o.note)])):'<p>Sem opção com dados suficientes.</p>')+'<p class="hint">*Cotação justa = 1 ÷ probabilidade estimada, sem margem da casa. Uma cotação acima dela não garante lucro. **Retorno estimado = probabilidade × cotação − 1, antes de impostos, limites e erros do modelo.</p>'+(['c','f'].some(k=>cfg.on.includes(k)&&!full.some(o=>o.key===k))?'<p class="hint">Há estatísticas sem cobertura suficiente. São necessários dois jogos por time, cinco distintos no confronto e dez na liga.</p>':'')+(!['BRA','ENG'].includes(lg)&&cfg.on.some(k=>['pen','player'].includes(k))?'<p class="hint">Sem dados individuais ou de pênaltis específicos desta competição; estas opções não recebem porcentagem.</p>':'')+'<details><summary>Confrontos diretos na base</summary>'+history(m.h,v.past.filter(x=>(x.h===m.h&&x.a===m.a)||(x.h===m.a&&x.a===m.h)).slice(0,5))+'</details>'+(source.length?'<details><summary>Fichas com estatísticas</summary>'+source.map(s=>'<p><a target="_blank" rel="noopener" href="'+esc(s.src)+'">'+esc(fmt(s.d)+' · '+s.h+' × '+s.a)+'</a></p>').join('')+'</details>':'')+'</div>'}
+ q('fixture').innerHTML=fixtureSet.map(m=>opt(id(m),fixtureLabel(m)+' · '+m.h+' × '+m.a)).join('');q('fixture').value=focusId;renderDetail();renderSheet()}
+const marketGroups = {
+  result: ['win','draw','dc','score'],
+  goals: ['g','teamg','both'],
+  events: ['c','f','pen'],
+  players: ['player']
+};
+const marketSearchKey = value => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const sheetKey = (match, option) => JSON.stringify([id(match), match.d, option.key, option.label]);
+const oddsStore = 'radar-da-rodada-odds-v1';
+const oddsBook = new Map();
+try {
+  const saved = JSON.parse(localStorage.getItem(oddsStore) || '[]');
+  for (const [key, value] of saved) if (typeof key === 'string' && parseSheetOdd(value)) oddsBook.set(key, value);
+} catch {}
+let sheetItems = [];
+let activeMarkets = [];
+let displayedMarketRows = [];
+let detailMarketState = {match:'', group:'selected', search:''};
+
+function parseSheetOdd(value) {
+  const decimal = String(value ?? '').trim();
+  if (!/^\d+(?:[.,]\d+)?$/.test(decimal)) return null;
+  const number = Number(decimal.replace(',','.'));
+  return Number.isFinite(number) && number >= 1.01 && number <= 1000 ? number : null;
+}
+
+function canAddToSheet(match, forecast, currentDay = today()) {
+  return !match.g && match.d >= currentDay && !match.provisional &&
+    Number.isFinite(Date.parse(match.kickoffUtc)) && !started(match) && !!forecast && !forecast.stale;
+}
+
+function availableMarkets(match, forecast, useSelected) {
+  if (useSelected) return marketRows(data, rows, forecast, cfg, selected);
+  const output = marketRows(data, rows, forecast, {
+    ...cfg, on: ['win','draw','dc','score','teamg','both','c','f','pen','player']
+  }, selected);
+  for (const cut of [1.5,2.5,3.5]) {
+    for (const over of [true,false]) {
+      output.push(...marketRows(data, rows, forecast, {...cfg,on:['g'],g:{cut,over}}, selected));
+    }
+  }
+  return output.sort((a,b) => b.low-a.low || b.p-a.p);
+}
+
+function oddInput(match, option) {
+  const key = sheetKey(match, option);
+  return '<input class="radar-odd" inputmode="decimal" maxlength="10" placeholder="Ex. 1,80" aria-label="Odd da casa para ' +
+    esc(option.label) + ' em ' + esc(match.h+' × '+match.a) + '" data-odd-key="' + esc(key) +
+    '" data-probability="' + option.p + '" value="' + esc(oddsBook.get(key) || '') + '">';
+}
+
+function updateOdd(input) {
+  const value = input.value.trim();
+  const number = parseSheetOdd(value);
+  const key = input.dataset.oddKey;
+  if (number) oddsBook.set(key, value);
+  else oddsBook.delete(key);
+  try { localStorage.setItem(oddsStore, JSON.stringify([...oddsBook].slice(-500))); } catch {}
+  for (const peer of all('.radar-odd')) {
+    if (peer.dataset.oddKey !== key) continue;
+    if (peer !== input) peer.value = value;
+    peer.setAttribute('aria-invalid', String(!!value && !number));
+    const cell = peer.closest('tr')?.querySelector('.ev');
+    if (cell) cell.textContent = number ? signedPercent(Number(peer.dataset.probability)*number-1) : '—';
+  }
+  renderSheetSummary();
+}
+
+function signedPercent(value) {
+  return (value > 0 ? '+' : '') + pct(value);
+}
+
+function showJointProbability(value) {
+  return value > 0 && value < .001 ? '<0,1%' : pct(value);
+}
+
+function sheetTotals() {
+  return {
+    estimate: sheetItems.reduce((value,{o}) => value*o.p, 1),
+    conservative: sheetItems.reduce((value,{o}) => value*o.low, 1),
+    odds: sheetItems.map(({m,o}) => parseSheetOdd(oddsBook.get(sheetKey(m,o))))
+  };
+}
+
+function renderSheetSummary() {
+  if (sheetItems.length < 2) {
+    q('sheet-summary').textContent = '';
+    return;
+  }
+  const {estimate, conservative, odds} = sheetTotals();
+  const filled = odds.filter(Boolean).length;
+  const combined = filled === sheetItems.length ? odds.reduce((a,b) => a*b,1) : null;
+  q('sheet-summary').innerHTML = stats([
+    ['Chance conjunta estimada', showJointProbability(estimate)],
+    ['Chance conjunta conservadora', showJointProbability(conservative)],
+    ['Odd combinada informada', combined ? num(combined) : filled+' de '+sheetItems.length+' odds']
+  ]) + '<p class="hint">Chance de acertar todas as opções, calculada supondo independência entre partidas.</p>';
+}
+
+function renderSheet() {
+  const expired = sheetItems.length;
+  sheetItems = sheetItems.filter(({m}) => {
+    const live = rows.find(x => id(x) === id(m) && x.d === m.d);
+    return live && !live.g && live.kickoffUtc === m.kickoffUtc && !started(live) && live.d >= today();
+  });
+  if (expired !== sheetItems.length) q('sheet-status').textContent = 'Confrontos iniciados ou com horário alterado saíram da ficha.';
+  q('sheet-copy').disabled = sheetItems.length < 2;
+  q('sheet-clear').disabled = !sheetItems.length;
+  q('sheet-list').innerHTML = sheetItems.length
+    ? '<ol class="sheet-picks">' + sheetItems.map(({m,o},i) =>
+      '<li><div class="sheet-info"><small>'+esc(leagueLabel(m.lg)+' · '+sheetDate(m))+'</small><strong>'+
+      esc(m.h+' × '+m.a)+'</strong><span>'+esc(o.label)+'</span><small>Estimativa '+pct(o.p)+
+      ' · conservadora '+pct(o.low)+' · odd justa '+num(1/o.p)+'</small><small>'+esc(o.note)+
+      '</small></div><label class="sheet-manual">Odd da casa'+oddInput(m,o)+'</label><button type="button" data-sheet-remove="'+i+
+      '" aria-label="Remover '+esc(m.h+' × '+m.a)+'">Remover</button></li>'
+    ).join('')+'</ol>'
+    : '<p class="hint">Gere uma ficha ou adicione uma opção na análise de um confronto.</p>';
+  renderSheetSummary();
+}
+
+function sheetDate(match) {
+  const date = new Date(match.kickoffUtc);
+  return Number.isFinite(date.valueOf()) ? new Intl.DateTimeFormat('pt-BR',{
+    timeZone:'America/Sao_Paulo', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'
+  }).format(date) : fmt(match.d);
+}
+
+function generateSheet() {
+  const requested = Number(q('sheet-size').value);
+  const useSelected = q('sheet-scope').value === 'selected';
+  const currentDay = today();
+  const onlyToday = q('sheet-period').value === 'today' && !selectedDates.length;
+  const pool = [];
+  for (const m of fixtureSet) {
+    if ((onlyToday && m.d !== currentDay) || !m.kickoffUtc || m.provisional || started(m) || m.d < currentDay) continue;
+    const forecast = model(rows,m,cfg.n,cfg.mode);
+    if (!canAddToSheet(m,forecast,currentDay)) continue;
+    const candidates = availableMarkets(m,forecast,useSelected).filter(o => {
+      const inCore = ['win','draw','dc','g','teamg','both'].includes(o.key);
+      return (useSelected || inCore) && o.p >= Math.max(.55,cfg.min) && o.low >= .5;
+    });
+    if (candidates.length) pool.push({m,o:candidates[0]});
+  }
+  pool.sort((a,b) => b.o.low-a.o.low || b.o.p-a.o.p || Date.parse(a.m.kickoffUtc)-Date.parse(b.m.kickoffUtc));
+  sheetItems = pool.length >= 2 ? pool.slice(0,requested) : [];
+  const count = sheetItems.length;
+  q('sheet-status').textContent = count === requested
+    ? 'Ficha com '+count+' jogos selecionados.'
+    : count >= 2 ? 'Há '+count+' jogos elegíveis para os filtros atuais. Você solicitou '+requested+'.'
+    : 'Foram encontrados '+pool.length+' jogos elegíveis. A ficha precisa de pelo menos dois com horário confirmado e amostra suficiente.';
+  renderSheet();
+}
+
+function renderMarketList() {
+  if (!q('match-market-list')) return;
+  const marketGroup = detailMarketState.group;
+  const search = marketSearchKey(detailMarketState.search.trim());
+  displayedMarketRows = activeMarkets.filter(({o}) =>
+    (marketGroup === 'all' || marketGroup === 'selected' || marketGroups[marketGroup]?.includes(o.key)) &&
+    (!search || marketSearchKey(o.label+' '+nameMap[o.key]).includes(search)));
+  q('match-market-list').innerHTML = displayedMarketRows.length
+    ? '<div class="market-table">'+tbl(['Opção','Probabilidade','Conservadora','Odd justa','Odd da casa','Retorno estimado','Base','Ficha pronta'],
+      displayedMarketRows.map(({m,o,allowed},i) => {
+        const odd = parseSheetOdd(oddsBook.get(sheetKey(m,o)));
+        return [esc(o.label),pct(o.p),pct(o.low),num(1/o.p),oddInput(m,o),
+          '<span class="ev">'+(odd ? signedPercent(o.p*odd-1) : '—')+'</span>',esc(o.note),
+          allowed ? '<button type="button" data-sheet-add="'+i+'" aria-label="Adicionar '+esc(o.label)+' à ficha">Adicionar</button>' : '—'];
+      }))+'</div>'
+    : '<p class="hint">Nenhuma opção com amostra suficiente para este filtro.</p>';
+}
+
+function setMatchMarketRows() {
+  const m = fixtureSet.find(x => id(x) === focusId);
+  if (!m || m.d < today() || started(m)) return;
+  const forecast = model(rows,m,cfg.n,cfg.mode);
+  activeMarkets = (forecast ? availableMarkets(m,forecast,detailMarketState.group === 'selected') : [])
+    .map(o => ({m,o,allowed:canAddToSheet(m,forecast)}));
+  renderMarketList();
+}
+
+async function copySheet() {
+  const count = sheetItems.length;
+  renderSheet();
+  if (sheetItems.length !== count || count < 2) return;
+  const {estimate, conservative, odds} = sheetTotals();
+  const lines = sheetItems.map(({m,o},i) => (i+1)+'. '+m.h+' × '+m.a+' | '+sheetDate(m)+' | '+o.label+
+    ' | Radar '+pct(o.p)+' | conservadora '+pct(o.low)+' | odd '+(odds[i] ? num(odds[i]) : 'a informar'));
+  const summary = ['Chance conjunta aproximada: '+showJointProbability(estimate)+
+    ' | conservadora: '+showJointProbability(conservative)+'. Supõe independência.'];
+  if (odds.every(Boolean)) summary.push('Odd combinada informada: '+num(odds.reduce((a,b) => a*b,1)));
+  const output = ['Radar da Rodada · Ficha de '+count+' jogos',...lines,...summary].join('\n');
+  try {
+    await navigator.clipboard.writeText(output);
+    q('sheet-status').textContent = 'Ficha copiada.';
+  } catch {
+    q('sheet-status').textContent = 'A cópia automática está indisponível. Selecione o texto abaixo para copiar.';
+    const field = document.createElement('textarea');
+    field.readOnly = true;
+    field.setAttribute('aria-label','Texto da ficha pronta');
+    field.value = output;
+    q('sheet-summary').append(field);
+    field.focus();
+    field.select();
+  }
+}
+
+function matchSideHeading(match) {
+  const sides = match.neutral ? ['Equipe 1','Equipe 2'] : ['Casa · Mandante','Fora · Visitante'];
+  return '<div class="cols match-sides"><h2><small class="side-label">'+sides[0]+'</small>'+esc(match.h)+
+    '</h2><h2><small class="side-label">'+sides[1]+'</small>'+esc(match.a)+'</h2></div>';
+}
+
+root.addEventListener('click', e => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  if (button.id === 'sheet-generate') generateSheet();
+  if (button.id === 'sheet-copy') copySheet();
+  if (button.id === 'sheet-clear') {
+    sheetItems = [];
+    q('sheet-status').textContent = 'Ficha limpa.';
+    renderSheet();
+  }
+  if (button.hasAttribute('data-sheet-remove')) {
+    sheetItems.splice(Number(button.dataset.sheetRemove),1);
+    q('sheet-status').textContent = 'Seleção removida.';
+    renderSheet();
+  }
+  if (!button.hasAttribute('data-sheet-add')) return;
+  const choice = displayedMarketRows[Number(button.dataset.sheetAdd)];
+  if (!choice?.allowed || started(choice.m) || choice.m.d < today()) return;
+  const index = sheetItems.findIndex(({m}) => id(m) === id(choice.m) && m.d === choice.m.d);
+  const message = q('match-market-status');
+  if (index < 0 && sheetItems.length >= 10) {
+    message.textContent = 'A ficha já tem dez jogos. Remova um jogo para adicionar outro.';
+    return;
+  }
+  if (index < 0) sheetItems.push(choice);
+  else sheetItems[index] = choice;
+  message.textContent = index < 0 ? 'Opção adicionada à ficha.' : 'Opção deste jogo substituída na ficha.';
+  q('sheet-status').textContent = sheetItems.length+' de 10 jogos na ficha.';
+  renderSheet();
+});
+root.addEventListener('input', e => {
+  if (e.target.classList.contains('radar-odd')) updateOdd(e.target);
+  if (e.target.id === 'match-market-search') {
+    detailMarketState.search = e.target.value;
+    renderMarketList();
+  }
+});
+root.addEventListener('change', e => {
+  if (e.target.id === 'match-market-group') {
+    detailMarketState.group = e.target.value;
+    setMatchMarketRows();
+  }
+});
+
+function renderDetail(){
+  const m=fixtureSet.find(x=>id(x)===focusId);
+  if(!m){q('detail').textContent='Selecione uma rodada com confrontos.';return;}
+  const baseHeading='<p class="kicker">'+(lg==='ALL'?'':esc(leagueLabel(m.lg))+' · ')+fixtureLabel(m)+' · '+
+    esc(roundName(m.lg,m.r))+(m.neutral?' · Campo neutro':'')+'</p>'+matchSideHeading(m);
+  if(m.d<today()||started(m)){
+    q('detail').innerHTML='<div class="vs">'+baseHeading+'<p class="hint">Resultado final pendente de verificação oficial.</p></div>';
+    return;
+  }
+  const v=model(rows,m,cfg.n,cfg.mode);
+  if(!v){
+    q('detail').innerHTML='<div class="vs">'+baseHeading+'<p class="hint">'+esc(sampleStatus(rows,m))+'</p></div>';
+    return;
+  }
+  const team=(t,xs,j)=>{
+    const side=v.mu[j],standing=stand.findIndex(s=>s.t===t)+1;
+    const position=standing&&['BRA','ENG','ITA','LAL','GER','FRA','POR','BRB'].includes(lg)
+      ? standing+'º na classificação · ' : 'Campanha no recorte · ';
+    return '<div><h3>'+esc(t)+'</h3><small>'+position+xs.length+' jogos na amostra</small><p>'+form(xs,t)+'</p>'+
+      stats([['Gols feitos / jogo',num(sum(xs.map(game=>game.g[game.h===t?0:1]))/xs.length)],
+        ['Sofridos / jogo',num(sum(xs.map(game=>game.g[game.h===t?1:0]))/xs.length)]])+
+      '<details><summary>Jogos anteriores</summary>'+history(t,xs)+'</details>'+
+      '<details><summary>Jogadores e participação</summary>'+strikers(t,side)+
+      '<small>*Estimativa se o atleta tiver participação habitual. Artilharia da base inicial.</small></details></div>';
+  };
+  const source=[...new Set([m,...v.H,...v.A].filter(game=>game.src))];
+  const matchKey=id(m)+'|'+m.d;
+  if(detailMarketState.match!==matchKey) detailMarketState={match:matchKey,group:'selected',search:''};
+  const groups=opts([['selected','Mercados marcados no Radar'],['all','Todas as opções disponíveis'],
+    ['result','Resultado e placar'],['goals','Gols'],['events','Escanteios, faltas e pênaltis'],['players','Jogadores']]);
+  const sheetHint=!canAddToSheet(m,v)
+    ? '<p class="hint">Para entrar na ficha, a partida precisa de data e horário confirmados e histórico recente suficiente.</p>' : '';
+  q('detail').innerHTML='<div class="vs">'+baseHeading+stats([[m.h+' vence',pct(v.h)],['Empate',pct(v.e)],[m.a+' vence',pct(v.a)]])+
+    (v.stale?'<p class="hint">Histórico desatualizado: '+Math.round(v.age)+' dias desde o último jogo da equipe com menor atualização.</p>':'')+
+    '<p>Gols projetados por equipe <b>'+num(v.mu[0])+' × '+num(v.mu[1])+'</b></p>'+
+    '<p class="hint">Projeções para 90 minutos e acréscimos.'+(m.neutral?' O modelo usa campo neutro.':'')+'</p>'+
+    '<p>Placares mais prováveis · '+v.scores.slice(0,3).map(s=>'<b>'+s.i+' × '+s.j+'</b> ('+pct(s.p)+')').join(' · ')+'</p>'+
+    '<div class="cols">'+team(m.h,v.H,0)+team(m.a,v.A,1)+'</div>'+
+    '<h3>Mercados e odds</h3><div class="market-search"><label>Grupo de opções<select id="match-market-group">'+groups+
+      '</select></label><label>Buscar opção<input type="search" id="match-market-search" placeholder="Ex. escanteios ou empate"></label></div>'+
+    '<div id="match-market-list"></div><p id="match-market-status" class="hint" role="status"></p>'+
+    '<p><a href="#prepared-sheet">Ver ficha pronta</a></p>'+sheetHint+
+    '<p class="hint">Odd justa = 1 ÷ probabilidade. Retorno estimado = probabilidade × odd da casa − 1. As odds inseridas são referências informadas pelo usuário. Sem amostra suficiente, o mercado fica sem estimativa.</p>'+
+    '<details><summary>Confrontos diretos na base</summary>'+history(m.h,v.past.filter(x=>(x.h===m.h&&x.a===m.a)||(x.h===m.a&&x.a===m.h)).slice(0,5))+'</details>'+
+    (source.length?'<details><summary>Fichas com estatísticas</summary>'+source.map(s=>'<p><a target="_blank" rel="noopener" href="'+
+      esc(s.src)+'">'+esc(fmt(s.d)+' · '+s.h+' × '+s.a)+'</a></p>').join('')+'</details>':'')+'</div>';
+  q('match-market-group').value=detailMarketState.group;
+  q('match-market-search').value=detailMarketState.search;
+  setMatchMarketRows();
+}
 function renderTeams(){const recentRows=(lg==='CBR'?rows.filter(m=>m.lg==='BRA'):leagueRows).filter(m=>m.g).sort((a,b)=>b.d.localeCompare(a.d));q('standings').innerHTML=tbl(['#','Clube','Pts','J','V','E','D','GP','GC','Últimos 5'],stand.map((s,i)=>[i+1,'<button class="link" data-team="'+esc(s.t)+'">'+esc(s.t)+'</button>',s.p,s.j,s.w,s.e,s.l,s.gf,s.ga,form(played(recentRows,s.t),s.t)]));const hs=played(recentRows,profile);q('teamprofile').innerHTML='<h2>'+esc(profile)+'</h2>'+strikers(profile,null)+'<h3>Últimos '+Math.min(cfg.n,hs.length)+' jogos</h3>'+history(profile,hs.slice(0,cfg.n))}
 function renderData(){
  const domestic=['BRA','ENG'].includes(lg),done=leagueRows.filter(x=>x.g),latest=done.map(x=>x.d).sort().at(-1);
@@ -336,8 +675,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
  if(b.id==='example'){const m=leagueRows.filter(x=>!x.g).sort((a,b)=>a.d.localeCompare(b.d))[0];if(m)q('inputrows').value=[m.d,m.r,m.h,m.a,'',''].join(';');else q('importstatus').textContent='Agenda vazia. Use os campos do modelo acima.'}
  if(b.id==='apply')saveRows();
  if(b.id==='backtest'){const past=leagueRows.filter(m=>m.g&&m.d<=today()).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,50),modes=['original','validated','fitted','consensus','balanced','recent'],result=Object.fromEntries(modes.map(k=>[k,{hits:0,total:0,bs:0,bg:0,bb:0,loss:0}]));let comparable=0;for(const m of past){const vv=modes.map(mode=>model(rows,m,cfg.n,mode));if(vv.some(v=>!v))continue;comparable++;for(let i=0;i<modes.length;i++){const z=metrics(vv[i],m),x=result[modes[i]];x.hits+=z.hit;x.total++;for(const k of ['bs','bg','bb','loss'])x[k]+=z[k]}}const names={original:'Anterior',validated:'Adaptativo',fitted:'Poisson ajustado',consensus:'Consenso',balanced:'Equilibrado',recent:'Recentes'};q('testout').innerHTML=comparable?'<strong>Teste histórico · '+comparable+' jogos comparáveis</strong>'+tbl(['Modelo','Acerto 1X2','Brier 1X2','Brier +2,5 gols','Brier ambos marcam','Log loss 1X2'],modes.map(mode=>{const x=result[mode];return [names[mode],pct(x.hits/x.total), (x.bs/x.total).toFixed(3),(x.bg/x.total).toFixed(3),(x.bb/x.total).toFixed(3),(x.loss/x.total).toFixed(3)]}))+'<small>Menor Brier e log loss são melhores. Simulação histórica sem a trava posterior de implantação. Não é teste independente de retorno financeiro.</small>':'Amostra comum insuficiente para comparar todos os modelos.'}});
-root.addEventListener('input',e=>{if(!e.target.classList.contains('odd'))return;const input=e.target,odd=Number(input.value),p=Number(input.dataset.p),out=input.closest('tr').querySelector('.ev');out.textContent=Number.isFinite(odd)&&odd>=1.01&&odd<=1000?pct(p*odd-1):'—';out.style.color=odd>=1.01&&p*odd>1?'#176747':'#872d23'});
-root.addEventListener('change',e=>{const t=e.target;if(t.id==='league'){lg=t.value;focusId='';selected=[];selectedDates=[];profile='';q('inputrows').value='';q('importstatus').textContent='';rebuild();return}
+root.addEventListener('change',e=>{const t=e.target;if(t.id.startsWith('sheet-')||t.id.startsWith('match-market-')||t.classList.contains('radar-odd'))return;if(t.id==='league'){lg=t.value;focusId='';selected=[];selectedDates=[];profile='';q('inputrows').value='';q('importstatus').textContent='';rebuild();return}
  if(t.classList.contains('club')){selected=all('.club:checked').map(x=>x.value);q('teamcount').textContent=selected.length?'· '+selected.length+' selecionado(s)':'· todos';focusId=''}
  if(t.classList.contains('datechip')){selectedDates=all('.datechip:checked').map(x=>x.value);q('datecount').textContent=selectedDates.length?'· '+selectedDates.length+' dia(s)':'· todos os dias';focusId=''}
  if(t.classList.contains('market')){cfg.on=all('.market:checked').map(x=>x.value);lines()}

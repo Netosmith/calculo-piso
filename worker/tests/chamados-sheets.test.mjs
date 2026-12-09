@@ -51,9 +51,9 @@ test("Apps Script preserva upload e download existentes e organiza onze abas",()
 
 test("agência e demais campos bancários preservam texto, hífens e zeros iniciais no Apps Script",()=>{
  const script=read("docs/CHAMADOS_PEDIDOS_SHEETS_APPS_SCRIPT.gs");
- assert.ok(script.includes('name==="PAGAMENTOS"?"getDisplayValues":"getValues"'));
- assert.ok(script.includes('if(name==="PAGAMENTOS"){'));
- const bank=script.slice(script.indexOf('if(name==="PAGAMENTOS"){'),script.indexOf('}else if(previous)sheet.getRange'));
+ assert.ok(script.includes('(name==="PAGAMENTOS"||name==="CHAMADOS_COMPLEMENTOS")?"getDisplayValues":"getValues"'));
+ assert.ok(script.includes('if(name==="PAGAMENTOS"||name==="CHAMADOS_COMPLEMENTOS"){'));
+ const bank=script.slice(script.indexOf('if(name==="PAGAMENTOS"||name==="CHAMADOS_COMPLEMENTOS"){'),script.indexOf('}else if(previous)sheet.getRange'));
  assert.ok(bank.includes('target.setNumberFormat("@");'));
  assert.ok(bank.includes('target.setValues([row]);'));
  assert.ok(bank.indexOf('target.setNumberFormat("@");')<bank.indexOf('target.setValues([row]);'));
@@ -77,4 +77,41 @@ test("início do zero é explícito, exige planilha completamente vazia e preser
  assert.ok(admin.includes('pedSheetsStartEmpty'));
  assert.ok(admin.includes('await api("iniciar-vazio","POST"'));
  assert.ok(page.includes('3B. Iniciar base vazia'));
+});
+
+test("Google Sheets antigo não recebe um chamado novo sem suporte de persistência",async()=>{
+ const {sheetsGateway}=await import("../src/services/chamados-sheets.js");
+ const previous=globalThis.fetch,calls=[];
+ try{
+  globalThis.fetch=async (url,init)=>{
+   const request=JSON.parse(init.body);calls.push(request.action);
+   return Response.json({ok:true,anexosEmFila:true});
+  };
+  const request=new Request("https://api.portalfrete.net.br/v1/abertura-pedidos",{method:"POST",body:JSON.stringify({tipoSolicitacao:"GR"})});
+  const res=await sheetsGateway(request,{id:"teste-01",user:"QA"},"solicitante",{solicitar:true},false,[],
+   {url:"https://example.invalid",chave:"fixture",pasta:"fixture"},{sheetId:"fixture"},raw=>raw);
+  assert.equal(res.status,409);assert.deepEqual(calls,["chamados.capabilities"]);
+ }finally{globalThis.fetch=previous;}
+});
+
+test("Apps Script persiste e recupera complementos sem misturar dados no quadro público",()=>{
+ const check=new VmScript(read("docs/CHAMADOS_PEDIDOS_SHEETS_APPS_SCRIPT.gs")+`
+ var stored={};
+ cmEnsureComplements_=function(){};
+ cmPut_=function(ss,name,row){stored[name]=row;};
+ cmGet_=function(ss,name){return stored[name]||null;};
+ cmUploadState_=function(){return null;};
+ cmUpdateDetails_(null,"ABC",{},{
+   placaEstadia:"ABC1D23",localEstadia:"Pátio",periodoEstadia:"Dia 9",valorEstadia:"320,50",descricaoEstadia:"Privado"
+ });
+ var fixture={ID:"ABC",TIPO:"PAGAMENTO_ESTADIA",TRANSPORTADORA:"teste-01"};
+ JSON.stringify([cmTicket_(null,fixture),cmBoardTicket_(null,fixture),cmPublicTicket_(fixture),cmOperation_(null,{action:"chamados.capabilities"})]);
+ `);
+ const [own,board,publicRow,cap]=JSON.parse(check.runInNewContext({}));
+ assert.equal(own.dadosEspecificos.valorEstadia,"320,50");
+ assert.equal(own.dadosEspecificos.descricaoEstadia,"Privado");
+ assert.equal(board.dadosEspecificos.placaEstadia,"ABC1D23");
+ assert.equal(board.dadosEspecificos.valorEstadia,undefined);
+ assert.deepEqual(publicRow.dadosEspecificos,{});
+ assert.equal(cap.novosTiposChamados,true);
 });

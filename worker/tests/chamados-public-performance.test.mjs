@@ -20,7 +20,7 @@ test("D1 mostra status públicos da mesma empresa e protege rascunhos e privados
  assert.ok(c.includes("flags.publico=flags.solicitar"));
  assert.ok(c.includes("solicitacoesHabilitadas:flags.publico"));
  assert.ok(c.includes("(status<>'RASCUNHO' OR solicitante_id=?)"));
- assert.ok(c.includes('if(!privateAccess)return success({chamado:publicTicket(row),anexos:[],mensagens:[],historico:[]'));
+ assert.match(c,/if\(!privateAccess\)\{\s*const publicRow=publicTicket\(row\);[\s\S]*?chamado:publicRow,anexos:\[\],mensagens:\[\],historico:\[\]/);
  assert.ok(c.includes("const publicTicket=row=>"));
  const slice=c.slice(c.indexOf("const publicTicket=row=>"),c.indexOf("const hist=(db"));
  assert.ok(!slice.includes("cpfCnpjPagamento"));
@@ -50,8 +50,8 @@ test("protocolo priorizado e UI não aguarda o histórico para renderizar a fila
  const controller=read("worker/src/controllers/abertura-pedidos.js");
  const sheets=read("worker/src/services/chamados-sheets.js");
  assert.doesNotThrow(()=>new Script(client));
- assert.ok(client.includes('enviarAgora:true'));
- assert.ok(client.includes('anexosPrevistos:documents.length'));
+ assert.ok(client.includes('enviarAgora:direct'));
+ assert.ok(client.includes('anexosPrevistos:direct?documents.length:0'));
  assert.ok(client.includes('void runUploadJob(fresh.id)'));
  assert.ok(client.includes('result.chamado.status==="FILA"'));
  assert.ok(!client.includes('await Promise.all([refresh(),fetchHistoric(true)])'));

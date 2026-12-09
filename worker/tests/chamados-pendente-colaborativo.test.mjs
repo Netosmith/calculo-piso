@@ -27,7 +27,7 @@ test("Reenvio devolve o protocolo original à FILA, libera executor e audita que
 });
 test("Anexos, chat e dados podem ser corrigidos pela equipe somente em PENDENTE",()=>{
  assert.ok(sheets.includes('(ctx.view==="solicitante"&&ticket.STATUS==="PENDENTE")'));
- assert.ok(sheets.includes('(ticket.STATUS==="PENDENTE"||(owner&&ticket.STATUS==="RASCUNHO"))'));
+ assert.ok(sheets.includes('(ticket.STATUS==="PENDENTE"||(owner&&ticket.STATUS==="RASCUNHO")||queueUpload)'));
  assert.ok(sheets.includes('!admin&&!owner&&!isMine&&!(ctx.view==="solicitante"&&ticket.STATUS==="PENDENTE")'));
  assert.ok(d1.includes('const pendingEditor=!execView&&row.status==="PENDENTE"'));
  assert.ok(d1.includes('(row.status==="RASCUNHO"&&!owner)||execView'));

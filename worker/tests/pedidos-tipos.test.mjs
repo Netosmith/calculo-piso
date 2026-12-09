@@ -3,13 +3,14 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {DatabaseSync} from "node:sqlite";
 import {Script} from "node:vm";
-import {normalizedFields,TIPOS_SOLICITACAO} from "../src/controllers/abertura-pedidos.js";
+import {normalizedFields,TIPOS_SOLICITACAO,storedKind} from "../src/controllers/abertura-pedidos.js";
+import {PEDIDOS_EXEC_KINDS,PEDIDOS_EXEC_LEGACY_KINDS} from "../src/services/pedidos-exec-access.js";
 
 const read=path=>readFileSync(new URL("../../"+path,import.meta.url),"utf8");
 
-test("Seis tipos têm validações próprias e a abertura padrão não muda",()=>{
+test("Nove tipos têm validações próprias e a abertura padrão não muda",()=>{
  assert.deepEqual(Object.keys(TIPOS_SOLICITACAO),[
-  "PEDIDO","CORRECAO_PEDIDO","CTE_COMPLEMENTAR","CARTA_CORRECAO","PAGAMENTO","PAGAMENTO_GUIA"
+  "PEDIDO","CORRECAO_PEDIDO","CTE_COMPLEMENTAR","CARTA_CORRECAO","PAGAMENTO","PAGAMENTO_GUIA","GR","PAGAMENTO_ESTADIA","DIVERSOS"
  ]);
  assert.throws(()=>normalizedFields({tipoSolicitacao:"PEDIDO"}),/Campo obrigatório/);
  assert.equal(normalizedFields({tipoSolicitacao:"CORRECAO_PEDIDO",
@@ -125,7 +126,7 @@ test("Tela tem seletor padrão Pedido e campos distintos com IDs únicos",()=>{
  assert.ok(html.includes('id="pedidoOriginalFields"'));
  assert.ok(exec.includes('id="tnDetailTipo"'));
  assert.ok(js.includes('form.elements.tipoSolicitacao.value=formKind'));
- assert.ok(js.includes('renderDocs(id,data.anexos||[],kind)'));
+ assert.ok(js.includes('renderDocs(id,currentDocs,kind)'));
  assert.doesNotThrow(()=>new Script(js));
  for(const page of [html,exec]){
   for(const id of ["pedidosHistoric","tnHistorySearch","tnHistoryType","tnHistoryMore",
@@ -151,4 +152,24 @@ test("API obriga liberação do cliente no CT-e e só exige número de sistema n
  assert.ok(api.includes('protocolo completo'));
  assert.ok(api.includes('excluido_em'));
  assert.ok(api.includes('hist(db,p,id,row.status,"Correção administrativa: "'));
+});
+
+test("GR, estadia e diversos: dados específicos, compatibilidade D1 e validação",()=>{
+ const a=normalizedFields({tipoSolicitacao:"GR",dadosEspecificos:{placaGr:"ABC-1D23",descricaoGr:"Solicito liberação.\nRota GO."}});
+ assert.deepEqual(a.dadosEspecificos,{placaGr:"ABC1D23",referenciaGr:"",descricaoGr:"Solicito liberação.\nRota GO."});
+ const dados={placaEstadia:"ABC1234",localEstadia:"Pátio de teste",periodoEstadia:"9/12, 08h às 14h",valorEstadia:"1.234,50"};
+ assert.equal(normalizedFields({tipoSolicitacao:"PAGAMENTO_ESTADIA",dadosEspecificos:dados}).dadosEspecificos.valorEstadia,"1234,50");
+ for(const valorEstadia of ["0","-1","10x","1.000.1","1e6"]){
+  assert.throws(()=>normalizedFields({tipoSolicitacao:"PAGAMENTO_ESTADIA",dadosEspecificos:{...dados,valorEstadia}}),/valor válido/);
+ }
+ assert.equal(normalizedFields({tipoSolicitacao:"DIVERSOS",dadosEspecificos:{assuntoDiversos:"Pátio",descricaoDiversos:"Teste"}}).dadosEspecificos.referenciaDiversos,"");
+ const requester=read("pages/solicitacao-pedidos.html"),execution=read("pages/execucao-pedidos.html"),admin=read("pages/super-admin.html");
+ for(const k of ["GR","PAGAMENTO_ESTADIA","DIVERSOS"]){
+  assert.deepEqual(storedKind(k),["PEDIDO",k]);
+  assert.ok(PEDIDOS_EXEC_KINDS.includes(k));assert.ok(!PEDIDOS_EXEC_LEGACY_KINDS.includes(k));
+  assert.ok(requester.includes('data-kind-fields="'+k+'"'));
+  assert.ok(requester.includes('<option value="'+k+'" disabled>'));
+  assert.ok(execution.includes('<option value="'+k+'">'));
+  assert.ok(admin.includes('data-ped-exec-kind="'+k+'"'));
+ }
 });

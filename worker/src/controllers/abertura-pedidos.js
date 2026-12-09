@@ -1,6 +1,6 @@
 import {profileAllowsModule} from "../services/profile-access.js";
 import {effectiveSolicRole} from "../services/solicitacoes-user-access.js";
-import {PEDIDOS_EXEC_KINDS,PEDIDOS_EXEC_LEGACY_KINDS,readPedidosExecAccess} from "../services/pedidos-exec-access.js";
+import {PEDIDOS_EXEC_KINDS,PEDIDOS_EXEC_LEGACY_KINDS,NOVOS_TIPOS_CHAMADOS,readPedidosExecAccess} from "../services/pedidos-exec-access.js";
 import {ALLOWED_ORIGINS} from "../config.js";
 import {errorResponse,success} from "../utils/response.js";
 import {tenantSession,hasTenantSessionCookie} from "../services/tenant-auth.js";
@@ -23,14 +23,18 @@ export const TIPOS_SOLICITACAO=Object.freeze({
  CTE_COMPLEMENTAR:"CT-e complementar",
  CARTA_CORRECAO:"Carta de correção",
  PAGAMENTO:"Solicitação de pagamento",
- PAGAMENTO_GUIA:"Pagamento de GUIA"
+ PAGAMENTO_GUIA:"Pagamento de GUIA",
+ GR:"Gerenciamento de Risco (GR)",PAGAMENTO_ESTADIA:"Pagamento de estadia",DIVERSOS:"Diversos"
 });
 const EXTRA_FIELDS=Object.freeze({
  CORRECAO_PEDIDO:[["numeroPedidoCorrecao",120],["textoCorrecao",1800]],
  CTE_COMPLEMENTAR:[["numeroCte",120],["descricaoComplemento",1800]],
  CARTA_CORRECAO:[["documentoTipo",8],["numeroDocumento",120],["textoCarta",1800]],
  PAGAMENTO:[["ctePagamento",120],["placaPagamento",40],["nomeBeneficiario",160],["cpfCnpjPagamento",24],["formaPagamento",20],["etapaPagamento",20],["pixPagamento",160],["bancoPagamento",120],["agenciaPagamento",40],["contaPagamento",60]],
- PAGAMENTO_GUIA:[["cteGuia",120],["nfGuia",120]]
+ PAGAMENTO_GUIA:[["cteGuia",120],["nfGuia",120]],
+ GR:[["placaGr",12],["referenciaGr",100,true],["descricaoGr",1800]],
+ PAGAMENTO_ESTADIA:[["placaEstadia",12],["localEstadia",140],["periodoEstadia",120],["valorEstadia",20],["referenciaEstadia",100,true],["descricaoEstadia",1800,true]],
+ DIVERSOS:[["assuntoDiversos",140],["descricaoDiversos",1800],["referenciaDiversos",100,true]]
 });
 
 
@@ -129,14 +133,28 @@ export function normalizedFields(b,requester=""){
  if(kind!=="PEDIDO"){
   const extras=b.dadosEspecificos;
   if(!extras||typeof extras!=="object"||Array.isArray(extras))throw Error("Dados específicos da solicitação não informados.");
-  for(const [key,max] of EXTRA_FIELDS[kind]){
+  for(const [key,max,optional] of EXTRA_FIELDS[kind]){
    const optionalPayment=kind==="PAGAMENTO"&&(
     (extras.formaPagamento==="DEPOSITO"&&key==="pixPagamento"));
+   if(optional&&String(extras[key]??"").trim()===""){result.dadosEspecificos[key]="";continue;}
    if(optionalPayment){result.dadosEspecificos[key]="";continue;}
-   const value=["textoCorrecao","descricaoComplemento","textoCarta"].includes(key)
+   const value=["textoCorrecao","descricaoComplemento","textoCarta","descricaoGr","descricaoEstadia","descricaoDiversos"].includes(key)
     ? cleanMultiline(extras[key],max) : clean(extras[key],max);
    if(!value)throw Error("Campo obrigatório ou inválido: "+key);
    result.dadosEspecificos[key]=kind==="PAGAMENTO"&&key==="formaPagamento"&&value==="PIX_IRION"?"PIX_IRIOM":value;
+  }
+  if(kind==="GR"||kind==="PAGAMENTO_ESTADIA"){
+   const placa=kind==="GR"?"placaGr":"placaEstadia";
+   const v=result.dadosEspecificos[placa].toUpperCase().replace(/[ -]/g,"");
+   if(!/^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/.test(v))throw Error("Informe uma placa brasileira válida.");
+   result.dadosEspecificos[placa]=v;
+  }
+  if(kind==="PAGAMENTO_ESTADIA"){
+   const raw=result.dadosEspecificos.valorEstadia;
+   if(!/^(?:\d{1,7}(?:[,.]\d{1,2})?|\d{1,3}(?:\.\d{3}){1,2},\d{1,2})$/.test(raw))throw Error("Informe um valor válido para a estadia.");
+   const n=Number(raw.includes(",")?raw.replaceAll(".","").replace(",","."):raw);
+   if(!Number.isFinite(n)||n<=0||n>9999999.99)throw Error("Informe um valor válido para a estadia.");
+   result.dadosEspecificos.valorEstadia=n.toFixed(2).replace(".",",");
   }
   if(kind==="PAGAMENTO"&&(!["PIX_IRIOM","DEPOSITO"].includes(result.dadosEspecificos.formaPagamento)||
     !["ADIANTAMENTO","SALDO","ADIANTAMENTO_E_SALDO"].includes(result.dadosEspecificos.etapaPagamento)))
@@ -147,6 +165,10 @@ export function normalizedFields(b,requester=""){
   if(kind==="CORRECAO_PEDIDO")result.numeroPedidoOC=result.dadosEspecificos.numeroPedidoCorrecao;
  }
  return result;
+}
+export const storedKind=kind=>["PAGAMENTO","PAGAMENTO_GUIA",...NOVOS_TIPOS_CHAMADOS].includes(kind)?["PEDIDO",kind]:[kind,""];
+function proofSlotFor(kind){
+ return kind==="PAGAMENTO_GUIA"?"comprovante_guia":(["PAGAMENTO","PAGAMENTO_ESTADIA"].includes(kind)?"comprovante_pagamento":null);
 }
 const effectiveKind=row=>row.categoria_chamado||row.tipo_solicitacao||"PEDIDO";
 const ticketView=x=>{
@@ -190,6 +212,7 @@ const executionBoardTicket=row=>{
   const keys={
    PAGAMENTO:["ctePagamento","placaPagamento","nomeBeneficiario"],
    PAGAMENTO_GUIA:["cteGuia","nfGuia"],
+   GR:["placaGr","referenciaGr"],PAGAMENTO_ESTADIA:["placaEstadia","referenciaEstadia"],DIVERSOS:["assuntoDiversos","referenciaDiversos"],
    CORRECAO_PEDIDO:["numeroPedidoCorrecao"],
    CTE_COMPLEMENTAR:["numeroCte"],
    CARTA_CORRECAO:["numeroDocumento"]
@@ -270,7 +293,7 @@ export async function aberturaPedidosController(req,env){
   if(googleSheets.mode==="sheets")
    return await sheetsGateway(req,p,view,flags,executor,kinds,conf,googleSheets,normalizedFields);
   if(path==="/capacidades"&&req.method==="GET")
-   return success({modo:"d1",movimentacaoLivre:true,salvarObservacao:true,anexosEmFila:true,anexosGrandes:true,limiteMB:20});
+   return success({modo:"d1",movimentacaoLivre:true,salvarObservacao:true,anexosEmFila:true,anexosGrandes:true,limiteMB:20,novosTiposChamados:true});
   if(path==="/historico"&&req.method==="GET"){
    // Consulta independente do quadro de 500 registros. Finalizados não expiram.
    // Somente o Super Admin acessa "todos" e os retirados da operação.
@@ -345,7 +368,7 @@ export async function aberturaPedidosController(req,env){
     const direct=b.enviarAgora===true&&(values.tipoSolicitacao!=="CTE_COMPLEMENTAR"||expected>0);
     const protocolo="PED-"+new Date().toISOString().slice(0,10).replaceAll("-","")+"-"+id.slice(0,8).toUpperCase();
     const columns=[...Object.values(COLUMNS),"tipo_solicitacao","categoria_chamado","dados_especificos_json"],keys=Object.keys(COLUMNS);
-    const params=[id,p.id,protocolo,p.user,...keys.map(k=>values[k]),(values.tipoSolicitacao==="PAGAMENTO"||values.tipoSolicitacao==="PAGAMENTO_GUIA"?"PEDIDO":values.tipoSolicitacao),(values.tipoSolicitacao==="PAGAMENTO"||values.tipoSolicitacao==="PAGAMENTO_GUIA"?values.tipoSolicitacao:""),JSON.stringify(values.dadosEspecificos)];
+    const params=[id,p.id,protocolo,p.user,...keys.map(k=>values[k]),...storedKind(values.tipoSolicitacao),JSON.stringify(values.dadosEspecificos)];
     const statements=[
      db.prepare("INSERT INTO portal_pedidos_tickets(id,tenant_id,protocolo,solicitante_id,"+
       columns.join(",")+") VALUES("+params.map(()=>"?").join(",")+")").bind(...params)
@@ -404,13 +427,13 @@ export async function aberturaPedidosController(req,env){
   if(action==="corrigir"&&req.method==="POST"){
    if(!p.ownerSupport)return err("Somente o Super Admin pode corrigir dados.",403);
    const body=await bodyJson(req,3000),campo=String(body.campo||"");
-   const motivo=clean(body.motivo,400),novo=String(body.valor??"").trim();
+   const motivo=clean(body.motivo,400);let novo=String(body.valor??"").trim();
    if(!motivo||motivo.length<8)return err("Informe o motivo da correção.",400);
    const normal=FIELDS.find(([name])=>name===campo);
    const extra=(EXTRA_FIELDS[effectiveKind(row)]||[]).find(([name])=>name===campo);
    if(!normal&&!extra&&campo!=="numeroPedidoSistema")return err("Campo indisponível para correção.",400);
    const max=normal?.[1]||extra?.[1]||120;
-   if(!novo||novo.length>max||/[\u0000-\u001f\u007f]/.test(novo))
+   if(!(extra&&NOVOS_TIPOS_CHAMADOS.includes(effectiveKind(row))?cleanMultiline(novo,max):clean(novo,max)))
     return err("Valor corrigido inválido.",400);
    if(campo==="formaPagamento"&&!["PIX_IRIOM","DEPOSITO"].includes(novo))return err("Forma de pagamento inválida.",400);
    if(campo==="etapaPagamento"&&!["ADIANTAMENTO","SALDO","ADIANTAMENTO_E_SALDO"].includes(novo))return err("Etapa de pagamento inválida.",400);
@@ -421,6 +444,10 @@ export async function aberturaPedidosController(req,env){
     if(campo==="formaPagamento"&&novo!==(data.formaPagamento==="PIX_IRION"?"PIX_IRIOM":data.formaPagamento))
      return err("Para mudar a forma de pagamento, crie um novo chamado ou solicite suporte técnico.",409);
     data[campo]=novo;
+    if(NOVOS_TIPOS_CHAMADOS.includes(effectiveKind(row))){
+     try{data=normalizedFields({tipoSolicitacao:effectiveKind(row),dadosEspecificos:data}).dadosEspecificos;novo=data[campo];}
+     catch(error){return err(error.message,400);}
+    }
     statement=db.prepare("UPDATE portal_pedidos_tickets SET dados_especificos_json=?,atualizado_em=CURRENT_TIMESTAMP WHERE id=? AND tenant_id=?")
      .bind(JSON.stringify(data),id,p.id);
    }else{
@@ -457,7 +484,7 @@ export async function aberturaPedidosController(req,env){
     const changed=await db.prepare("UPDATE portal_pedidos_tickets SET "+
       columns.map(c=>c+"=?").join(",")+
       ",atualizado_em=CURRENT_TIMESTAMP WHERE id=? AND tenant_id=? AND status IN ('RASCUNHO','PENDENTE') AND (status='PENDENTE' OR solicitante_id=?)")
-     .bind(...keys.map(k=>values[k]),(values.tipoSolicitacao==="PAGAMENTO"||values.tipoSolicitacao==="PAGAMENTO_GUIA"?"PEDIDO":values.tipoSolicitacao),(values.tipoSolicitacao==="PAGAMENTO"||values.tipoSolicitacao==="PAGAMENTO_GUIA"?values.tipoSolicitacao:""),JSON.stringify(values.dadosEspecificos),id,p.id,p.user).run();
+     .bind(...keys.map(k=>values[k]),...storedKind(values.tipoSolicitacao),JSON.stringify(values.dadosEspecificos),id,p.id,p.user).run();
     if(changed.meta?.changes!==1)return err("Chamado alterado por outra operação. Atualize a página.",409);
     if(row.status==="PENDENTE")
      await hist(db,p,id,"PENDENTE","Dados da pendência corrigidos por "+p.user).run();
@@ -496,9 +523,9 @@ export async function aberturaPedidosController(req,env){
      size<1||size>LARGE_FILE||!Number.isInteger(parts)||
      parts!==Math.ceil(size/CHUNK_BYTES)||parts>10)
     return err("Documento grande inválido. Limite: 20 MB.",400);
-   const proofSlot=effectiveKind(row)==="PAGAMENTO"?"comprovante_pagamento":
-    effectiveKind(row)==="PAGAMENTO_GUIA"?"comprovante_guia":null;
+   const proofSlot=proofSlotFor(effectiveKind(row));
    const proof=slot===proofSlot;
+   if((slot==="comprovante_pagamento"||slot==="comprovante_guia")&&!proof)return err("Comprovante não corresponde ao tipo do chamado.",403);
    const active=await uploadState(db,p,id);
    const queue=!execView&&owner&&row.status==="FILA"&&active&&active.estado!=="PRONTO";
    const allowed=proof?execView&&executor&&row.executor_id===p.user&&row.status==="FINALIZADO":
@@ -544,8 +571,7 @@ export async function aberturaPedidosController(req,env){
       b.base64.length>Math.ceil(MAX_FILE/3)*4+8||!/^[A-Za-z0-9+/]+={0,2}$/.test(b.base64))return err("Anexo inválido. Envie PDF, JPG, PNG ou WebP de até 6 MB.");
    const size=Math.floor(b.base64.length*3/4)-(b.base64.endsWith("==")?2:b.base64.endsWith("=")?1:0);
    if(!size||size>MAX_FILE)return err("Arquivo acima de 6 MB.",413);
-   const proofSlot=effectiveKind(row)==="PAGAMENTO"?"comprovante_pagamento":
-    effectiveKind(row)==="PAGAMENTO_GUIA"?"comprovante_guia":null;
+   const proofSlot=proofSlotFor(effectiveKind(row));
    const proof=proofSlot!==null&&b.slot===proofSlot;
    const activeUpload=await uploadState(db,p,id);
    const isQueueUpload=!execView&&owner&&row.status==="FILA"&&activeUpload&&activeUpload.estado!=="PRONTO";

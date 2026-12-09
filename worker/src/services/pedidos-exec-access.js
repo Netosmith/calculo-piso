@@ -2,8 +2,9 @@ import {errorResponse,success} from "../utils/response.js";
 
 // Subperfil de execução por usuário, segregado por transportadora.
 // Não amplia a matriz de módulos: execucao-pedidos deve continuar habilitado.
+export const NOVOS_TIPOS_CHAMADOS=Object.freeze(["GR","PAGAMENTO_ESTADIA","DIVERSOS"]);
 export const PEDIDOS_EXEC_KINDS=Object.freeze([
- "PEDIDO","CORRECAO_PEDIDO","CTE_COMPLEMENTAR","CARTA_CORRECAO","PAGAMENTO","PAGAMENTO_GUIA"
+ "PEDIDO","CORRECAO_PEDIDO","CTE_COMPLEMENTAR","CARTA_CORRECAO","PAGAMENTO","PAGAMENTO_GUIA",...NOVOS_TIPOS_CHAMADOS
 ]);
 export const PEDIDOS_EXEC_LEGACY_KINDS=Object.freeze(PEDIDOS_EXEC_KINDS.slice(0,4));
 const VALID_TENANT=/^(?:nova-frota|[a-z][a-z0-9-]{2,48})$/;

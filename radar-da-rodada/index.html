@@ -357,13 +357,13 @@ function canAddToSheet(match, forecast, currentDay = today()) {
 }
 
 function availableMarkets(match, forecast, useSelected) {
-  if (useSelected) return marketRows(data, rows, forecast, cfg, selected);
-  const output = marketRows(data, rows, forecast, {
+  if (useSelected) return marketRows(data, match, forecast, cfg, selected);
+  const output = marketRows(data, match, forecast, {
     ...cfg, on: ['win','draw','dc','score','teamg','both','c','f','pen','player']
   }, selected);
   for (const cut of [1.5,2.5,3.5]) {
     for (const over of [true,false]) {
-      output.push(...marketRows(data, rows, forecast, {...cfg,on:['g'],g:{cut,over}}, selected));
+      output.push(...marketRows(data, match, forecast, {...cfg,on:['g'],g:{cut,over}}, selected));
     }
   }
   return output.sort((a,b) => b.low-a.low || b.p-a.p);

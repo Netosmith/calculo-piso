@@ -164,7 +164,7 @@ test("Página pública só solicita localização com interação e não acompan
  assert.match(page,/navigator\.geolocation\.getCurrentPosition/);
  assert.doesNotMatch(page,/watchPosition|capture="|getUserMedia|INICIAR VIAGEM/i);
  assert.match(page,/consent:true,purpose:"ponto-descarga-v1"/);
- assert.match(page,/Não há rastreamento contínuo/i);
+ assert.match(page,/enviar um único ponto de validação/i);
 });
 test("Central tem gerador, mapa e Google Maps separados do rastreamento",()=>{
  const page=readFileSync(new URL("../../pages/monitoramento.html",import.meta.url),"utf8");
@@ -172,7 +172,7 @@ test("Central tem gerador, mapa e Google Maps separados do rastreamento",()=>{
  assert.match(page,/id="spotList"/);
  assert.match(page,/id="spotMapDetails"/);
  assert.match(page,/id="spotLinkValue"/);
- assert.match(page,/localizacao-pontual\.html/);
+ assert.match(page,/new URL\("\/pages\/validacao\.html",location\.origin\)/);
  assert.match(page,/function syncSpotMarkers\(\)/);
  assert.match(page,/function focusSpot\(id\)/);
  assert.match(page,/google\.com\/maps\?q=/);

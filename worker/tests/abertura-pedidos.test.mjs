@@ -68,7 +68,7 @@ test("Finalizar requer numero de pedido no sistema e impedir finalizacao sem o c
  assert.ok(page.includes('name="numeroPedidoSistema"'));
  assert.ok(page.includes('id="pedSystemNumberValue"'));
  assert.ok(page.includes('id="tnMine"'));
- assert.ok(js.includes('numeroPedidoSistema:f.elements.numeroPedidoSistema.value.trim()'));
+ assert.ok(js.includes('numeroPedidoSistema:numeroPedidoSistema.trim()'));
  assert.ok(js.includes('$("pedSystemNumberValue").textContent=row.numeroPedidoSistema||""'));
 });
 

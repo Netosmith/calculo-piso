@@ -4,7 +4,8 @@ const $=id=>document.getElementById(id);
 const execution=document.body.dataset.pedidosVisao==="execucao";
 const API="https://api.portalfrete.net.br/v1/abertura-pedidos";
 const uploadJobs=new Map();
-let immediateQueueCapable=false,largeFilesCapable=false;
+let immediateQueueCapable=false,largeFilesCapable=false,novosTiposCapable=false;
+const NOVOS_TIPOS=new Set(["GR","PAGAMENTO_ESTADIA","DIVERSOS"]);
 const STATES=[["FILA","Fila","#227cde"],["ANDAMENTO","Em andamento","#15a16e"],["PENDENTE","Pendente","#e8a01b"],["FINALIZADO","Finalizado (hoje)","#168a57"]];
 const SLOTS={nota:"Nota",nota_coleta:"Nota de coleta",liberacao:"Liberação",rota_pedagio:"Print da rota de pedágio",tabela_antt:"Print da tabela ANTT",comprovante_pagamento:"Comprovante de pagamento",comprovante_guia:"Comprovante de GUIA"};
 const FIELDS=["email","nomeSolicitante","telefoneWhats","unidadeEmbarque","numeroPedidoOC","nfeManifestada","tomadorCnpj","coletaIe","entregaCnpj","entregaIe","freteEmpresa","freteMotorista","adiantamentoPct","icms","produto","especie","tag","obs","coordenadasColeta","coordenadasEntrega"];
@@ -15,25 +16,33 @@ const KINDS={
  CTE_COMPLEMENTAR:{title:"CT-e complementar",short:"CT-e complementar",hint:"Informe o CT-e, descreva o complemento e anexe a liberação do cliente."},
  CARTA_CORRECAO:{title:"Carta de correção",short:"Carta de correção",hint:"Selecione CT-e ou MDF-e e escreva o texto da carta."},
  PAGAMENTO:{title:"Solicitação de pagamento",short:"Pagamento",hint:"Informe o CT-e, beneficiário e os dados para PIX IRIOM ou depósito."},
- PAGAMENTO_GUIA:{title:"Pagamento de GUIA",short:"GUIA",hint:"Informe o CT-e e a NF. O comprovante será anexado pela execução após finalizar."}
+ PAGAMENTO_GUIA:{title:"Pagamento de GUIA",short:"GUIA",hint:"Informe o CT-e e a NF. O comprovante será anexado pela execução após finalizar."},
+ GR:{title:"Gerenciamento de Risco (GR)",short:"GR",hint:"Informe a placa e descreva a análise ou liberação necessária."},
+ PAGAMENTO_ESTADIA:{title:"Pagamento de estadia",short:"Estadia",hint:"Informe a placa, o local, o período e o valor. Este chamado não dispara um pagamento."},
+ DIVERSOS:{title:"Diversos",short:"Diversos",hint:"Use para assuntos que não se encaixam nos outros tipos."}
 };
 const EXTRA_LABELS={
  numeroPedidoCorrecao:"Número do pedido",textoCorrecao:"Solicitação de correção",
  numeroCte:"Número do CT-e",descricaoComplemento:"Complemento solicitado",
  documentoTipo:"Tipo de documento",numeroDocumento:"Número do documento",textoCarta:"Texto da carta",
- ctePagamento:"CT-e",placaPagamento:"Placa",nomeBeneficiario:"Nome",cpfCnpjPagamento:"CPF/CNPJ",formaPagamento:"Forma de pagamento",etapaPagamento:"Adiantamento / Saldo",pixPagamento:"PIX",bancoPagamento:"Banco",agenciaPagamento:"Agência",contaPagamento:"Conta",cteGuia:"CT-e",nfGuia:"NF"
+ ctePagamento:"CT-e",placaPagamento:"Placa",nomeBeneficiario:"Nome",cpfCnpjPagamento:"CPF/CNPJ",formaPagamento:"Forma de pagamento",etapaPagamento:"Adiantamento / Saldo",pixPagamento:"PIX",bancoPagamento:"Banco",agenciaPagamento:"Agência",contaPagamento:"Conta",cteGuia:"CT-e",nfGuia:"NF",
+ placaGr:"Placa",referenciaGr:"Referência da viagem",descricaoGr:"Solicitação ao GR",
+ placaEstadia:"Placa",localEstadia:"Local da estadia",periodoEstadia:"Período",valorEstadia:"Valor solicitado (R$)",referenciaEstadia:"Referência",descricaoEstadia:"Observações",
+ assuntoDiversos:"Assunto",descricaoDiversos:"Descrição",referenciaDiversos:"Referência"
 };
 const EXTRA_FIELDS={
  CORRECAO_PEDIDO:["numeroPedidoCorrecao","textoCorrecao"],
  CTE_COMPLEMENTAR:["numeroCte","descricaoComplemento"],
  CARTA_CORRECAO:["documentoTipo","numeroDocumento","textoCarta"],
  PAGAMENTO:["ctePagamento","placaPagamento","nomeBeneficiario","cpfCnpjPagamento","formaPagamento","etapaPagamento","pixPagamento","bancoPagamento","agenciaPagamento","contaPagamento"],
- PAGAMENTO_GUIA:["cteGuia","nfGuia"]
+ PAGAMENTO_GUIA:["cteGuia","nfGuia"],
+ GR:["placaGr","referenciaGr","descricaoGr"],PAGAMENTO_ESTADIA:["placaEstadia","localEstadia","periodoEstadia","valorEstadia","referenciaEstadia","descricaoEstadia"],DIVERSOS:["assuntoDiversos","descricaoDiversos","referenciaDiversos"]
 };
 const kindOf=p=>Object.hasOwn(KINDS,p?.tipoSolicitacao)?p.tipoSolicitacao:"PEDIDO";
 const kindTitle=p=>KINDS[kindOf(p)].title;
+const proofSlotFor=kind=>kind==="PAGAMENTO_GUIA"?"comprovante_guia":(["PAGAMENTO","PAGAMENTO_ESTADIA"].includes(kind)?"comprovante_pagamento":null);
 const kindRef=p=>p?.dadosEspecificos?.numeroPedidoCorrecao||
- p?.dadosEspecificos?.numeroCte||p?.dadosEspecificos?.numeroDocumento||p?.dadosEspecificos?.ctePagamento||p?.dadosEspecificos?.cteGuia||p?.numeroPedidoOC||"";
+ p?.dadosEspecificos?.numeroCte||p?.dadosEspecificos?.numeroDocumento||p?.dadosEspecificos?.ctePagamento||p?.dadosEspecificos?.cteGuia||p?.dadosEspecificos?.placaGr||p?.dadosEspecificos?.placaEstadia||p?.dadosEspecificos?.assuntoDiversos||p?.numeroPedidoOC||"";
 function agencyLooksLikeDate(value){
  const v=String(value||"").trim();
  return /^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2}\s+\d{4}/i.test(v)||
@@ -540,6 +549,11 @@ function setKind(kind,{syncPicker=true}={}){
  $("pedidoExtraFields").hidden=formKind==="PEDIDO";
  const complement=formKind==="CTE_COMPLEMENTAR";
  $("pedidoComplementDoc").hidden=!complement;
+ const supporting=$("pedidoNovaCategoriaDoc");
+ if(supporting){
+  supporting.hidden=!NOVOS_TIPOS.has(formKind);
+  supporting.querySelector("input").disabled=supporting.hidden;
+ }
  for(const input of $("pedidoOriginalFields").querySelectorAll("input,textarea,select"))
   input.disabled=formKind!=="PEDIDO";
  for(const input of $("pedidoOriginalDocs").querySelectorAll("input"))
@@ -560,7 +574,7 @@ function setKind(kind,{syncPicker=true}={}){
  $("pedFormHint").textContent=KINDS[formKind].hint;
  $("pedDocumentsTitle").hidden=formKind!=="PEDIDO";
  const privacy=form.querySelector(".cad-privacy");
- if(privacy)privacy.hidden=!(formKind==="PEDIDO"||complement);
+ if(privacy)privacy.hidden=!(formKind==="PEDIDO"||complement||NOVOS_TIPOS.has(formKind));
  $("tnEnviar").textContent="Enviar "+(formKind==="PEDIDO"?"pedido":"solicitação");
  $("tnFormDialog").dataset.kind=formKind;
  if(selector){
@@ -634,6 +648,7 @@ async function upload(id,slot,file,onPart,record){
 }
 async function submitForm(e){
  e.preventDefault();if(busy)return;
+ if(NOVOS_TIPOS.has(formKind)&&!novosTiposCapable){inform("Os tipos novos dependem da atualização da integração desta transportadora.",true);return;}
  const form=$("tnForm"),button=$("tnEnviar"),progress=$("tnFormProgress");
  const payload={tipoSolicitacao:formKind};
  for(const field of FIELDS)payload[field]=String(form.elements[field].value||"").trim();
@@ -920,7 +935,7 @@ async function openDetail(id){
   if(serial!==detailSerial)return;
   const row=data.chamado;selected=row;
   const kind=kindOf(row),extras=row.dadosEspecificos||{};
-  const payment=["PAGAMENTO","PAGAMENTO_GUIA"].includes(kind),proofSlot=kind==="PAGAMENTO"?"comprovante_pagamento":"comprovante_guia";
+  const proofSlot=proofSlotFor(kind),payment=Boolean(proofSlot);
   const hasProof=(data.anexos||[]).some(doc=>doc.slot===proofSlot);
   $("tnDetailProtocol").textContent=kindTitle(row).toUpperCase()+" "+number(row);
   $("tnDetailTitle").textContent=kind==="PEDIDO"?
@@ -1050,9 +1065,9 @@ async function action(path,data,message){
  finally{actionBusy=false;$("tnAssumir").disabled=false;}
 }
 async function extraProof(){
- if(!selected||!["PAGAMENTO","PAGAMENTO_GUIA"].includes(kindOf(selected))||selected.status!=="FINALIZADO")return;
+ if(!selected||selected.status!=="FINALIZADO")return;
+ const slot=proofSlotFor(kindOf(selected));if(!slot)return;
  const file=$("pedProofFile").files[0];if(!file)return inform("Selecione o comprovante.",true);
- const slot=kindOf(selected)==="PAGAMENTO"?"comprovante_pagamento":"comprovante_guia";
  try{await upload(selected.id,slot,file);await openDetail(selected.id);inform("Comprovante anexado com sucesso.");}
  catch(e){inform(e.message,true);}
 }
@@ -1089,6 +1104,10 @@ async function checkUploadCapabilities(){
   const support=await request("/capacidades");
   immediateQueueCapable=support.anexosEmFila===true;
   largeFilesCapable=support.anexosGrandes===true;
+  novosTiposCapable=support.novosTiposChamados===true;
+  for(const option of $("tnKindSelect")?.options||[])if(NOVOS_TIPOS.has(option.value))option.disabled=!novosTiposCapable;
+  const wait=$("tnNewKindsNote");
+  if(wait)wait.hidden=novosTiposCapable;
   if(!immediateQueueCapable)
    inform("A entrada imediata na FILA com anexos está aguardando a atualização da implantação do Apps Script. Os chamados continuam no envio seguro tradicional por enquanto.");
  }catch(error){
@@ -1140,9 +1159,9 @@ async function boot(){
   if(!canCreate)inform("Criação indisponível. Confirme as permissões e o armazenamento no Super Admin.",true);
   if($("tnAutoStatus"))$("tnAutoStatus").textContent="Atualização automática a cada "+(autoEvery/1000)+" segundos";
   startAutoRefresh();
-  await refresh();
   if(execution)void checkMoveCapabilities();
   else void checkUploadCapabilities();
+  await refresh();
   if(!execution){
    const deepLink=new URL(window.location.href);
    const pendingId=deepLink.searchParams.get("corrigir");

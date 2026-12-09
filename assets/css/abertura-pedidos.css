@@ -538,3 +538,7 @@ body.pedidos-app .tn-upload-detail-status{
  line-height:1.55;border-radius:9px;
 }
 body.pedidos-app #tnUploadRetry{margin:8px 0 12px}
+
+body.pedidos-app :is(.pedido-tipo-badge,.pedido-category-ticket)[data-kind="GR"]{--pedido-accent:#0e6278;--pedido-bg:#dff7fc}
+body.pedidos-app :is(.pedido-tipo-badge,.pedido-category-ticket)[data-kind="PAGAMENTO_ESTADIA"]{--pedido-accent:#915407;--pedido-bg:#fff0d8}
+body.pedidos-app :is(.pedido-tipo-badge,.pedido-category-ticket)[data-kind="DIVERSOS"]{--pedido-accent:#475569;--pedido-bg:#e8edf3}

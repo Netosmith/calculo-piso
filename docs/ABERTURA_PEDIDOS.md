@@ -55,3 +55,12 @@ No **Super Admin > Perfis e Acessos > Perfil: Pedido Execução**, vincule o log
 
 ### D1, migração compatível com registros existentes
 A migração `worker/migrations/super-admin/0010_chamados_financeiro.sql` adiciona `categoria_chamado` em `portal_pedidos_tickets` e `tipo_anexo` em `portal_pedidos_docs`, sem recriar tabelas, para respeitar os CHECKs históricos da migração 0009. Para as categorias financeiras, a coluna `tipo_solicitacao` mantém o valor de compatibilidade `PEDIDO` e `categoria_chamado` guarda a categoria efetiva. Para comprovantes financeiros, `slot` mantém `liberacao` e `tipo_anexo` identifica o comprovante efetivo. O Worker consulta e expõe os valores efetivos. O workflow `Deploy Portal Hotfix` aplica os novos campos uma única vez, antes de publicar o Worker.
+
+## Ampliação: GR, pagamento de estadia e diversos
+- **Gerenciamento de Risco (GR):** placa e descrição; referência da viagem opcional.
+- **Pagamento de estadia:** placa, local, período e valor; referência e observações opcionais. O executor responsável pode anexar o comprovante após finalizar. Não há transferência automática.
+- **Diversos:** assunto e descrição; referência opcional.
+
+Os três tipos usam o mesmo protocolo, quadro, histórico e regras de acesso. No **Super Admin → Perfis e Acessos → Pedido Execução**, confira se a equipe de cada empresa tem os novos tipos atribuídos. A solicitação de pagamento comum e o pagamento de guia não foram substituídos.
+
+Em D1 não há nova migração: as categorias usam a coluna já existente `categoria_chamado`. Nas empresas em modo Google Sheets, publique uma nova versão do arquivo `CHAMADOS_PEDIDOS_SHEETS_APPS_SCRIPT.gs` na implantação privada existente, sem trocar URL, ID de planilha, pasta nem segredos. Os tipos anteriores continuam funcionando sem essa publicação; os novos só permitem envio quando o script anunciar suporte. A aba `CHAMADOS_COMPLEMENTOS` será criada na primeira gravação de detalhes novos, preservando as abas anteriores.

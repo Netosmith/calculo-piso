@@ -1,3 +1,4 @@
+import {NOVOS_TIPOS_CHAMADOS} from "./pedidos-exec-access.js";
 import {errorResponse,success} from "../utils/response.js";
 
 /**
@@ -247,7 +248,7 @@ export async function sheetsGateway(request,p,view,flags,executor,kinds,conf,opt
     const result=await callScript(conf,p.id,options.sheetId,"capabilities",ctx);
     return success({modo:"sheets",movimentacaoLivre:result.mover===true,
      salvarObservacao:result.observacao===true,anexosEmFila:result.anexosEmFila===true,anexosGrandes:result.anexosGrandes===true,
-     limiteMB:result.anexosGrandes===true?20:6,versao:String(result.build||"desconhecida")});
+     limiteMB:result.anexosGrandes===true?20:6,novosTiposChamados:result.novosTiposChamados===true,versao:String(result.build||"desconhecida")});
    }catch(error){
     if(/Opera(?:ç|c)(?:ã|a)o (?:de chamados )?desconhecida|atualize a implantação do Apps Script/i.test(String(error?.message||"")))
      return success({modo:"sheets",movimentacaoLivre:false,salvarObservacao:false,
@@ -302,6 +303,10 @@ export async function sheetsGateway(request,p,view,flags,executor,kinds,conf,opt
     if(sub==="dados"){data={fields:normalizedFields(data,p.user)};}
    }
    else return errorResponse("Método não permitido.",405);
+  }
+  if(["create","updateDraft"].includes(action)&&NOVOS_TIPOS_CHAMADOS.includes(data.fields?.tipoSolicitacao)){
+   const capability=await callScript(conf,p.id,options.sheetId,"capabilities",ctx);
+   if(capability.novosTiposChamados!==true)return errorResponse("Atualize a implantação do Apps Script desta transportadora antes de abrir este tipo de chamado.",409);
   }
   if(view==="solicitante"&&request.method==="GET"&&(action==="list"||action==="get")){
    // Contexto privilegiado efêmero gerado apenas pelo Worker autenticado.

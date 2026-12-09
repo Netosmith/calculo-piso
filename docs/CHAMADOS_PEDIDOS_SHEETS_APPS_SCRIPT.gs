@@ -142,6 +142,7 @@ var CM_SPECS={
  PEDIDOS_DETALHES:["CHAMADO_ID","EMAIL","TELEFONE_WHATS","UNIDADE_EMBARQUE","NUMERO_PEDIDO_OC","NFE_MANIFESTADA","TOMADOR_CNPJ","COLETA_IE","ENTREGA_CNPJ","ENTREGA_IE","FRETE_EMPRESA","FRETE_MOTORISTA","ADIANTAMENTO_PCT","ICMS","PRODUTO","ESPECIE","TAG","OBS","COORDENADAS_COLETA","COORDENADAS_ENTREGA"],
  CORRECOES:["CHAMADO_ID","NUMERO_PEDIDO_CORRECAO","TEXTO_CORRECAO","NUMERO_CTE","DESCRICAO_COMPLEMENTO","DOCUMENTO_TIPO","NUMERO_DOCUMENTO","TEXTO_CARTA"],
  PAGAMENTOS:["CHAMADO_ID","CTE_PAGAMENTO","PLACA_PAGAMENTO","NOME_BENEFICIARIO","CPF_CNPJ_PAGAMENTO","FORMA_PAGAMENTO","ETAPA_PAGAMENTO","PIX_PAGAMENTO","BANCO_PAGAMENTO","AGENCIA_PAGAMENTO","CONTA_PAGAMENTO","CTE_GUIA","NF_GUIA"],
+ CHAMADOS_COMPLEMENTOS:["CHAMADO_ID","PLACA_GR","REFERENCIA_GR","DESCRICAO_GR","PLACA_ESTADIA","LOCAL_ESTADIA","PERIODO_ESTADIA","VALOR_ESTADIA","REFERENCIA_ESTADIA","DESCRICAO_ESTADIA","ASSUNTO_DIVERSOS","DESCRICAO_DIVERSOS","REFERENCIA_DIVERSOS"],
  ANEXOS:["ID","TRANSPORTADORA","CHAMADO_ID","TIPO_ANEXO","DRIVE_ID","NOME","MIME","BYTES","CRIADO_EM"],
  MENSAGENS:["ID","TRANSPORTADORA","CHAMADO_ID","AUTOR","TEXTO","CRIADO_EM"],
  HISTORICO:["ID","TRANSPORTADORA","CHAMADO_ID","AUTOR","STATUS","DESCRICAO","CRIADO_EM"],
@@ -170,6 +171,7 @@ var CM_FINANCEIRO={
  bancoPagamento:"BANCO_PAGAMENTO",agenciaPagamento:"AGENCIA_PAGAMENTO",contaPagamento:"CONTA_PAGAMENTO",
  cteGuia:"CTE_GUIA",nfGuia:"NF_GUIA"
 };
+var CM_COMPLEMENTOS={placaGr:"PLACA_GR",referenciaGr:"REFERENCIA_GR",descricaoGr:"DESCRICAO_GR",placaEstadia:"PLACA_ESTADIA",localEstadia:"LOCAL_ESTADIA",periodoEstadia:"PERIODO_ESTADIA",valorEstadia:"VALOR_ESTADIA",referenciaEstadia:"REFERENCIA_ESTADIA",descricaoEstadia:"DESCRICAO_ESTADIA",assuntoDiversos:"ASSUNTO_DIVERSOS",descricaoDiversos:"DESCRICAO_DIVERSOS",referenciaDiversos:"REFERENCIA_DIVERSOS"};
 function cmNow_(){return new Date().toISOString();}
 function cmId_(){return Utilities.getUuid();}
 function cmCell_(value){
@@ -202,6 +204,11 @@ function cmTab_(ss,name){
   throw new Error("Cabeçalho alterado na aba "+name+". Corrija antes de continuar.");
  return CM_TABS_[name]=tab;
 }
+function cmEnsureComplements_(ss){
+ var name="CHAMADOS_COMPLEMENTOS",keys=CM_SPECS[name],tab=ss.getSheetByName(name);
+ if(!tab){tab=ss.insertSheet(name);tab.getRange(1,1,1,keys.length).setValues([keys]);}
+ return cmTab_(ss,name);
+}
 function cmRows_(ss,name){
  if(CM_CACHE_[name])return CM_CACHE_[name];
  var sh=cmTab_(ss,name),keys=CM_SPECS[name],last=sh.getLastRow();
@@ -210,7 +217,7 @@ function cmRows_(ss,name){
  // agência "3282-4" em Date e pode remover zeros à esquerda de PIX/CPF.
  // getDisplayValues() preserva exatamente o texto mostrado no Sheets.
  var values=sh.getRange(2,1,last-1,keys.length)[
-  name==="PAGAMENTOS"?"getDisplayValues":"getValues"
+  (name==="PAGAMENTOS"||name==="CHAMADOS_COMPLEMENTOS")?"getDisplayValues":"getValues"
  ](),all=[];
  values.forEach(function(v,i){
   if(!v[0])return;
@@ -237,7 +244,7 @@ function cmPut_(ss,name,data,key){
   // Preserva outras colunas, inclusive edições manuais.
   return cmCell_(Object.prototype.hasOwnProperty.call(data,k)?data[k]:(previous?previous[k]:""));
  });
- if(name==="PAGAMENTOS"){
+ if(name==="PAGAMENTOS"||name==="CHAMADOS_COMPLEMENTOS"){
   // Formate ANTES de escrever, pois 3282-4 é interpretado como abril/3282.
   // Inclui novas linhas e atualizações, mesmo em outras transportadoras.
   var rowIndex=previous?previous.__row:sheet.getLastRow()+1;
@@ -332,6 +339,10 @@ function cmBoardTicket_(ss,main){
    {ctePagamento:cmRaw_(payment.CTE_PAGAMENTO),placaPagamento:cmRaw_(payment.PLACA_PAGAMENTO),
     nomeBeneficiario:cmRaw_(payment.NOME_BENEFICIARIO)}:
    {cteGuia:cmRaw_(payment.CTE_GUIA),nfGuia:cmRaw_(payment.NF_GUIA)};
+ }else if(["GR","PAGAMENTO_ESTADIA","DIVERSOS"].indexOf(kind)>=0){
+  var extra=cmGet_(ss,"CHAMADOS_COMPLEMENTOS","CHAMADO_ID",main.ID)||{};
+  var keys={GR:["placaGr","referenciaGr"],PAGAMENTO_ESTADIA:["placaEstadia","referenciaEstadia"],DIVERSOS:["assuntoDiversos","referenciaDiversos"]}[kind];
+  keys.forEach(function(key){out.dadosEspecificos[key]=cmRaw_(extra[CM_COMPLEMENTOS[key]]);});
  }else if(kind==="CORRECAO_PEDIDO"||kind==="CTE_COMPLEMENTAR"||kind==="CARTA_CORRECAO"){
   var correction=cmGet_(ss,"CORRECOES","CHAMADO_ID",main.ID)||{};
   out.dadosEspecificos={numeroPedidoCorrecao:cmRaw_(correction.NUMERO_PEDIDO_CORRECAO),
@@ -364,6 +375,12 @@ function cmTicket_(ss,main){
  Object.keys(CM_FINANCEIRO).forEach(function(k){
   if(payment[CM_FINANCEIRO[k]])out.dadosEspecificos[k]=cmRaw_(payment[CM_FINANCEIRO[k]]);
  });
+ if(["GR","PAGAMENTO_ESTADIA","DIVERSOS"].indexOf(out.tipoSolicitacao)>=0){
+  var supplement=cmGet_(ss,"CHAMADOS_COMPLEMENTOS","CHAMADO_ID",main.ID)||{};
+  Object.keys(CM_COMPLEMENTOS).forEach(function(k){
+   if(supplement[CM_COMPLEMENTOS[k]])out.dadosEspecificos[k]=cmRaw_(supplement[CM_COMPLEMENTOS[k]]);
+  });
+ }
  return out;
 }
 function cmUpdateDetails_(ss,id,fields,extras){
@@ -374,6 +391,9 @@ function cmUpdateDetails_(ss,id,fields,extras){
  if(Object.keys(details).length>1)cmPut_(ss,"PEDIDOS_DETALHES",details,"CHAMADO_ID");
  if(Object.keys(corrections).length>1)cmPut_(ss,"CORRECOES",corrections,"CHAMADO_ID");
  if(Object.keys(payment).length>1)cmPut_(ss,"PAGAMENTOS",payment,"CHAMADO_ID");
+ var supplement={CHAMADO_ID:id};
+ Object.keys(CM_COMPLEMENTOS).forEach(function(k){if(extras&&Object.prototype.hasOwnProperty.call(extras,k))supplement[CM_COMPLEMENTOS[k]]=cmRaw_(extras[k]);});
+ if(Object.keys(supplement).length>1){cmEnsureComplements_(ss);cmPut_(ss,"CHAMADOS_COMPLEMENTOS",supplement,"CHAMADO_ID");}
 }
 function cmHist_(ss,p,ticket,status,description){
  CM_UPLOAD_STATES_=null;
@@ -509,7 +529,7 @@ function cmChildDigest_(ss,p,name){
 function cmOperation_(ss,p){
  var op=p.action.replace(/^chamados\./,""),ctx=p.context||{},data=p.data||{};
  var user=cmRaw_(ctx.user),admin=ctx.superAdmin===true,executor=ctx.executor===true;
- if(op==="capabilities")return {schema:4,mover:true,observacao:true,anexosEmFila:true,anexosGrandes:true,limiteMB:20,build:"pdf-20mb-2026-11-22"};
+ if(op==="capabilities")return {schema:4,mover:true,observacao:true,anexosEmFila:true,anexosGrandes:true,limiteMB:20,novosTiposChamados:true,build:"chamados-gr-estadia-diversos-v1"};
  if(op==="health")return {schema:1,count:cmRows_(ss,"SOLICITACOES").filter(function(x){return x.TRANSPORTADORA===p.tenant;}).length,
   fingerprint:cmFingerprint_(ss,p),transportadora:p.tenant,
   anexos:cmChildDigest_(ss,p,"ANEXOS"),mensagens:cmChildDigest_(ss,p,"MENSAGENS"),
@@ -554,7 +574,9 @@ function cmOperation_(ss,p){
  }
  if(op==="create"){
   if(ctx.view!=="solicitante"||!ctx.solicitar)throw new Error("Solicitação não autorizada.");
-  var payload=data.fields||{},now=cmNow_(),id=cmId_(),number=cmSequence_(ss);
+  var payload=data.fields||{};
+  if(["GR","PAGAMENTO_ESTADIA","DIVERSOS"].indexOf(payload.tipoSolicitacao)>=0)cmEnsureComplements_(ss);
+  var now=cmNow_(),id=cmId_(),number=cmSequence_(ss);
   var expected=Number(data.anexosPrevistos||0);
   if(!Number.isInteger(expected)||expected<0||expected>30)throw new Error("Quantidade inválida de anexos.");
   var direct=data.enviarAgora===true&&(payload.tipoSolicitacao!=="CTE_COMPLEMENTAR"||expected>0);
@@ -713,7 +735,7 @@ function cmOperation_(ss,p){
  }
  if(op==="uploadChunk"||op==="finalizeChunks"){
   var slot=cmRaw_(data.slot),proof=slot==="comprovante_pagamento"||slot==="comprovante_guia",
-   correctProof=(ticket.TIPO==="PAGAMENTO"&&slot==="comprovante_pagamento")||
+   correctProof=((ticket.TIPO==="PAGAMENTO"||ticket.TIPO==="PAGAMENTO_ESTADIA")&&slot==="comprovante_pagamento")||
     (ticket.TIPO==="PAGAMENTO_GUIA"&&slot==="comprovante_guia"),
    active=cmUploadState_(ss,p.tenant,ticket.ID),
    queueUpload=ctx.view==="solicitante"&&owner&&ticket.STATUS==="FILA"&&active&&active.estado!=="PRONTO",
@@ -753,7 +775,7 @@ function cmOperation_(ss,p){
   var slot=cmRaw_(data.slot),allowed=["nota","nota_coleta","liberacao","rota_pedagio","tabela_antt","comprovante_pagamento","comprovante_guia"];
   if(allowed.indexOf(slot)<0)throw new Error("Tipo de anexo inválido.");
   var proof=slot==="comprovante_pagamento"||slot==="comprovante_guia";
-  var correctProof=(ticket.TIPO==="PAGAMENTO"&&slot==="comprovante_pagamento")||
+  var correctProof=((ticket.TIPO==="PAGAMENTO"||ticket.TIPO==="PAGAMENTO_ESTADIA")&&slot==="comprovante_pagamento")||
     (ticket.TIPO==="PAGAMENTO_GUIA"&&slot==="comprovante_guia");
   var queue=cmUploadState_(ss,p.tenant,ticket.ID);
   var queueUpload=ctx.view==="solicitante"&&owner&&ticket.STATUS==="FILA"&&queue&&queue.estado!=="PRONTO";
@@ -835,6 +857,23 @@ function cmOperation_(ss,p){
    if(field==="formaPagamento"&&value!==before)throw new Error("Não altere a modalidade diretamente.");
    var pay={CHAMADO_ID:ticket.ID};pay[CM_FINANCEIRO[field]]=value;
    cmPut_(ss,location,pay,"CHAMADO_ID");
+  }else if(Object.prototype.hasOwnProperty.call(CM_COMPLEMENTOS,field)&&
+   {GR:["placaGr","referenciaGr","descricaoGr"],PAGAMENTO_ESTADIA:["placaEstadia","localEstadia","periodoEstadia","valorEstadia","referenciaEstadia","descricaoEstadia"],DIVERSOS:["assuntoDiversos","referenciaDiversos","descricaoDiversos"]}[ticket.TIPO]?.indexOf(field)>=0){
+   location="CHAMADOS_COMPLEMENTOS";before=cmRaw_(object.dadosEspecificos[field]);
+   var limits={placaGr:12,referenciaGr:100,descricaoGr:1800,placaEstadia:12,localEstadia:140,periodoEstadia:120,valorEstadia:20,referenciaEstadia:100,descricaoEstadia:1800,assuntoDiversos:140,referenciaDiversos:100,descricaoDiversos:1800};
+   value=cmSafeText_(value,limits[field],true);
+   if(field==="placaGr"||field==="placaEstadia"){
+    value=value.toUpperCase().replace(/[ -]/g,"");
+    if(!/^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/.test(value))throw new Error("Informe uma placa brasileira válida.");
+   }
+   if(field==="valorEstadia"){
+    if(!/^(?:\d{1,7}(?:[,.]\d{1,2})?|\d{1,3}(?:\.\d{3}){1,2},\d{1,2})$/.test(value))throw new Error("Informe um valor válido para a estadia.");
+    var amount=Number(value.indexOf(",")>=0?value.replace(/\./g,"").replace(",","."):value);
+    if(!Number.isFinite(amount)||amount<=0||amount>9999999.99)throw new Error("Informe um valor válido para a estadia.");
+    value=amount.toFixed(2).replace(".",",");
+   }
+   var supplement={CHAMADO_ID:ticket.ID};supplement[CM_COMPLEMENTOS[field]]=value;
+   cmPut_(ss,location,supplement,"CHAMADO_ID");
   }else if(field==="numeroPedidoSistema"&&ticket.TIPO==="PEDIDO"){
    before=cmRaw_(ticket.NUMERO_PEDIDO_SISTEMA);ticket.NUMERO_PEDIDO_SISTEMA=value;
    cmPut_(ss,"SOLICITACOES",ticket,"ID");

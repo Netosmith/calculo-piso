@@ -503,10 +503,6 @@ async function refreshOptionalNavGrants(session){
    };
   }catch(error){
    console.warn("[AUTH] Permissão de central indisponível:",spec.endpoint,error?.message||error);
-  }finally{
-   window.dispatchEvent(new CustomEvent("portal:modules-confirmed",{
-    detail:{group:spec.endpoint}
-   }));
   }
  }));
 }
@@ -1585,7 +1581,6 @@ async function verifyPortalSuperAdminNav(session){
    }
   }catch(_){}
  }
- if(portalNavCurrentFile()!=="home.html"&&isAuthedHome())renderPortalGlobalNav();
 }
 function portalNavAllowed(item){
   if(item.always) return isAuthedHome();
@@ -1619,29 +1614,54 @@ function portalNavIsActive(item){
 }
 
 function createPortalGlobalNav(){
-  ensureTenantFreightNavItems();
-  ensurePortalAuthorizedNavItems();
   const nav = document.createElement("nav");
   nav.className = "nf-global-nav";
   nav.id = "nfGlobalNav";
   nav.setAttribute("aria-label","Navegação principal do Portal");
+  return nav;
+}
 
-  PORTAL_NAV_ITEMS
-    .filter(portalNavAllowed)
-    .forEach(item => {
-      const link = document.createElement("a");
+function syncPortalNavLinks(nav){
+  ensureTenantFreightNavItems();
+  ensurePortalAuthorizedNavItems();
+  const allowed = PORTAL_NAV_ITEMS.filter(portalNavAllowed);
+  const allowedKeys = new Set(allowed.map(item => item.key));
+  const existing = new Map();
+  let changed = false;
+  for(const link of Array.from(nav.children)){
+    if(!allowedKeys.has(link.dataset.navKey)){
+      link.remove();
+      changed = true;
+    }else existing.set(link.dataset.navKey, link);
+  }
+  for(let i=0;i<allowed.length;i++){
+    const item = allowed[i];
+    const href = portalNavHref(item);
+    const active = portalNavIsActive(item);
+    let link = existing.get(item.key);
+    const isNew = !link;
+    if(isNew){
+      link = document.createElement("a");
       link.className = "nf-global-nav-item";
       link.dataset.navKey = item.key;
       link.dataset.secondary = item.secondary ? "1" : "0";
-      if(portalNavIsActive(item)) link.classList.add("active");
-      link.href = portalNavHref(item);
-      link.title = item.label;
-      link.setAttribute("aria-label", item.label);
       link.innerHTML = `${item.icon}<span>${item.label}</span>`;
-      nav.appendChild(link);
-    });
-
-  return nav;
+    }
+    if(isNew || link.getAttribute("href")!==href || link.title!==item.label || link.classList.contains("active")!==active){
+      link.href = href;
+      link.title = item.label;
+      link.setAttribute("aria-label",item.label);
+      link.classList.toggle("active",active);
+      changed = true;
+    }
+    if(isNew){
+      // Inserir só o ícone novo, sem reordenar os favoritos já posicionados.
+      const next = allowed.slice(i+1).map(entry=>existing.get(entry.key)).find(el=>el && !el.classList.contains("nf-adv-favorite"));
+      nav.insertBefore(link,next || null);
+      existing.set(item.key,link);
+    }
+  }
+  return changed;
 }
 
 function createPortalNavMoreButton(){
@@ -1717,6 +1737,11 @@ function ensurePortalNavDrawer(){
 function populatePortalNavDrawer(hiddenItems){
   const list = document.getElementById("nfGlobalNavDrawerList");
   if(!list) return;
+  const signature = JSON.stringify(hiddenItems.map(link=>[
+    link.dataset.navKey,link.href,link.title,link.classList.contains("active")
+  ]));
+  if(list.dataset.navSignature===signature) return;
+  list.dataset.navSignature=signature;
   list.innerHTML = "";
 
   hiddenItems.forEach(link => {
@@ -1748,7 +1773,6 @@ function syncPortalNavOverflow(){
   // O botão Todos os módulos é permanente. Mesmo se alguma largura estiver
   // incorreta (mobile, fontes carregando, zoom), NENHUM acesso liberado se perde.
   more.hidden=false;
-  closePortalNavDrawer();
   const count=document.getElementById("nfGlobalNavMoreCount");
   const space=nav.clientWidth;
   let used=items.reduce((total,item)=>total+item.getBoundingClientRect().width,0);
@@ -1770,7 +1794,7 @@ function syncPortalNavOverflow(){
 
   const hidden=items.filter(item=>item.classList.contains("nf-nav-overflow-hidden"));
   if(count){
-    count.textContent=String(hidden.length);
+    if(count.textContent!==String(hidden.length))count.textContent=String(hidden.length);
     count.hidden=hidden.length===0;
   }
   // Exibir a LISTA COMPLETA no menu, não apenas os ícones cortados.
@@ -1782,7 +1806,7 @@ let portalNavResizeFrame = 0;
 function schedulePortalNavOverflow(){
   cancelAnimationFrame(portalNavResizeFrame);
   portalNavResizeFrame = requestAnimationFrame(() => {
-    requestAnimationFrame(syncPortalNavOverflow);
+    syncPortalNavOverflow();
   });
 }
 
@@ -1918,13 +1942,14 @@ function renderPortalGlobalNav(){
   }
   injectPortalNavStyles();
 
-  document.getElementById("nfGlobalNav")?.remove();
-  document.getElementById("nfGlobalNavMore")?.remove();
-  document.getElementById("nfGlobalShell")?.remove();
-  document.querySelector(".nf-global-nav-standalone")?.remove();
-  closePortalNavDrawer();
+  const mounted = document.getElementById("nfGlobalNav");
+  if(mounted){
+    if(syncPortalNavLinks(mounted))syncPortalNavOverflow();
+    return;
+  }
 
   const nav = createPortalGlobalNav();
+  syncPortalNavLinks(nav);
   if(!nav.children.length) return;
 
   const more = createPortalNavMoreButton();
@@ -1940,7 +1965,7 @@ function renderPortalGlobalNav(){
   document.body.insertBefore(shell, document.body.firstChild);
 
   normalizeLegacyPortalChrome();
-  schedulePortalNavOverflow();
+  syncPortalNavOverflow();
 }
 
 async function initPortalGlobalNav(){
@@ -1986,9 +2011,14 @@ window.portalAuthReady = refreshPortalSession()
     // Na Home os controladores especializados já fazem a consulta. Nas
     // páginas internas, atualizar a navegação sem atrasar a autenticação.
     const currentFile=String(window.location.pathname||"").split("/").pop().toLowerCase();
-    if(!["login.html"].includes(currentFile))void verifyPortalSuperAdminNav(session);
-    if(!["home.html","login.html","super-admin.html"].includes(currentFile))
-      void refreshOptionalNavGrants(session);
+    if(!["home.html","login.html","index.html"].includes(currentFile)){
+      // Unir as respostas remotas e reconciliar os atalhos uma única vez.
+      const checks=[verifyPortalSuperAdminNav(session)];
+      if(currentFile!=="super-admin.html")checks.push(refreshOptionalNavGrants(session));
+      void Promise.allSettled(checks).then(()=>{
+        if(isAuthedHome())renderPortalGlobalNav();
+      });
+    }
     return session;
   })
   .catch(() => null);

@@ -30,7 +30,7 @@ test("A FILA antecipada exige verificação de capacidade, com fallback seguro",
  assert.match(ui,/let immediateQueueCapable=false/);
  assert.match(ui,/async function checkUploadCapabilities\(/);
  assert.match(ui,/immediateQueueCapable=support\.anexosEmFila===true/);
- assert.match(ui,/const direct=documents\.length===0&&formKind!=="CTE_COMPLEMENTAR"\|\|/);
+ assert.match(ui,/const direct=formKind!=="ESTADIA"&&\(documents\.length===0&&formKind!=="CTE_COMPLEMENTAR"\|\|/);
  assert.match(ui,/immediateQueueCapable/);
  assert.match(d1,/anexosEmFila:true/);
  assert.match(gateway,/anexosEmFila:result\.anexosEmFila===true/);

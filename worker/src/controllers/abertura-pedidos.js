@@ -16,7 +16,9 @@ const MIME=new Set(["application/pdf","image/jpeg","image/png","image/webp"]);
 const MAX_FILE=6*1024*1024;
 const LARGE_FILE=20*1024*1024;
 const CHUNK_BYTES=2*1024*1024;
-const SLOTS=new Set(["nota","nota_coleta","liberacao","rota_pedagio","tabela_antt","comprovante_pagamento","comprovante_guia"]);
+const ESTADIA_SLOTS=["estadia_nf","estadia_cte","estadia_liberacao","estadia_agendamento","estadia_comprovante"];
+const ESTADIA_REQUIRED=["estadia_nf","estadia_cte","estadia_agendamento","estadia_comprovante"];
+const SLOTS=new Set(["nota","nota_coleta","liberacao","rota_pedagio","tabela_antt","comprovante_pagamento","comprovante_guia",...ESTADIA_SLOTS]);
 export const TIPOS_SOLICITACAO=Object.freeze({
  PEDIDO:"Abertura de pedido",
  CORRECAO_PEDIDO:"Correção de pedido",
@@ -24,7 +26,7 @@ export const TIPOS_SOLICITACAO=Object.freeze({
  CARTA_CORRECAO:"Carta de correção",
  PAGAMENTO:"Solicitação de pagamento",
  PAGAMENTO_GUIA:"Pagamento de GUIA",
- GR:"Gerenciamento de Risco (GR)",PAGAMENTO_ESTADIA:"Pagamento de estadia",DIVERSOS:"Diversos"
+ GR:"Gerenciamento de Risco (GR)",PAGAMENTO_ESTADIA:"Pagamento de estadia",DIVERSOS:"Diversos",ESTADIA:"Estadia"
 });
 const EXTRA_FIELDS=Object.freeze({
  CORRECAO_PEDIDO:[["numeroPedidoCorrecao",120],["textoCorrecao",1800]],
@@ -34,6 +36,7 @@ const EXTRA_FIELDS=Object.freeze({
  PAGAMENTO_GUIA:[["cteGuia",120],["nfGuia",120]],
  GR:[["placaGr",12],["referenciaGr",100,true],["descricaoGr",1800]],
  PAGAMENTO_ESTADIA:[["placaEstadia",12],["localEstadia",140],["periodoEstadia",120],["valorEstadia",20],["referenciaEstadia",100,true],["descricaoEstadia",1800,true]],
+ ESTADIA:[["estadiaCliente",140],["estadiaPlaca",12],["estadiaCte",120],["estadiaNf",140],["estadiaPeso",22],["estadiaMotorista",140],["estadiaInicio",16],["estadiaFim",16],["estadiaRetroacao",120],["estadiaTh",22],["estadiaEstimativa",22]],
  DIVERSOS:[["assuntoDiversos",140],["descricaoDiversos",1800],["referenciaDiversos",100,true]]
 });
 
@@ -122,7 +125,7 @@ export function normalizedFields(b,requester=""){
  const kind=String(b.tipoSolicitacao||"PEDIDO").trim().toUpperCase();
  if(!Object.hasOwn(TIPOS_SOLICITACAO,kind))throw Error("Tipo de solicitação inválido.");
  const base=String(b.baseExecucao??"").trim().toUpperCase();
- if(Object.hasOwn(b,"baseExecucao")&&!knownExecutionBase(base))throw Error("Selecione a base GO ou MT.");
+ if((kind==="ESTADIA"||Object.hasOwn(b,"baseExecucao"))&&!knownExecutionBase(base))throw Error("Selecione a base GO ou MT.");
  const result={tipoSolicitacao:kind,dadosEspecificos:{}};
  if(base){result.baseExecucao=base;result.dadosEspecificos.baseExecucao=base;}
  for(const [name,max,required] of FIELDS){
@@ -153,6 +156,20 @@ export function normalizedFields(b,requester=""){
    const v=result.dadosEspecificos[placa].toUpperCase().replace(/[ -]/g,"");
    if(!/^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/.test(v))throw Error("Informe uma placa brasileira válida.");
    result.dadosEspecificos[placa]=v;
+  }
+  if(kind==="ESTADIA"){
+   const data=result.dadosEspecificos;
+   data.estadiaPlaca=data.estadiaPlaca.toUpperCase().replace(/[ -]/g,"");
+   if(!/^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/.test(data.estadiaPlaca))throw Error("Informe uma placa brasileira válida.");
+   const validDate=v=>/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v)&&Number.isFinite(Date.parse(v+"Z"))&&new Date(v+"Z").toISOString().slice(0,16)===v;
+   if(!validDate(data.estadiaInicio)||!validDate(data.estadiaFim)||data.estadiaFim<=data.estadiaInicio)
+    throw Error("Informe datas válidas, com a data/hora final posterior à inicial.");
+   for(const key of ["estadiaPeso","estadiaTh","estadiaEstimativa"]){
+    const raw=data[key],prec=key==="estadiaPeso"?3:2;
+    if(!/^\d{1,9}(?:[,.]\d{1,3})?$/.test(raw)||Number(raw.replace(",","."))<=(key==="estadiaPeso"?0:-1)||(raw.split(/[,.]/)[1]||"").length>prec)
+     throw Error("Informe um número válido para "+({estadiaPeso:"Peso",estadiaTh:"T/h",estadiaEstimativa:"Valor estimado"}[key])+".");
+    data[key]=raw.replace(".",",");
+   }
   }
   if(kind==="PAGAMENTO_ESTADIA"){
    const raw=result.dadosEspecificos.valorEstadia;
@@ -217,7 +234,7 @@ const executionBoardTicket=row=>{
   const keys={
    PAGAMENTO:["ctePagamento","placaPagamento","nomeBeneficiario"],
    PAGAMENTO_GUIA:["cteGuia","nfGuia"],
-   GR:["placaGr","referenciaGr"],PAGAMENTO_ESTADIA:["placaEstadia","referenciaEstadia"],DIVERSOS:["assuntoDiversos","referenciaDiversos"],
+   ESTADIA:["estadiaPlaca","estadiaCte","estadiaNf","estadiaCliente"],GR:["placaGr","referenciaGr"],PAGAMENTO_ESTADIA:["placaEstadia","referenciaEstadia"],DIVERSOS:["assuntoDiversos","referenciaDiversos"],
    CORRECAO_PEDIDO:["numeroPedidoCorrecao"],
    CTE_COMPLEMENTAR:["numeroCte"],
    CARTA_CORRECAO:["numeroDocumento"]
@@ -298,7 +315,7 @@ export async function aberturaPedidosController(req,env){
   if(googleSheets.mode==="sheets")
    return await sheetsGateway(req,p,view,flags,executor,kinds,conf,googleSheets,normalizedFields);
   if(path==="/capacidades"&&req.method==="GET")
-   return success({modo:"d1",movimentacaoLivre:true,salvarObservacao:true,anexosEmFila:true,anexosGrandes:true,limiteMB:20,novosTiposChamados:true,basesExecucao:true});
+   return success({modo:"d1",movimentacaoLivre:true,salvarObservacao:true,anexosEmFila:true,anexosGrandes:true,limiteMB:20,novosTiposChamados:true,basesExecucao:true,estadiaChamados:true});
   if(path==="/historico"&&req.method==="GET"){
    // Consulta independente do quadro de 500 registros. Finalizados não expiram.
    // Somente o Super Admin acessa "todos" e os retirados da operação.
@@ -370,7 +387,7 @@ export async function aberturaPedidosController(req,env){
     const b=await bodyJson(req,12000),values=normalizedFields(b,p.user),id=crypto.randomUUID();
     const expected=Number(b.anexosPrevistos||0);
     if(!Number.isInteger(expected)||expected<0||expected>30)return err("Quantidade inválida de anexos.",400);
-    const direct=b.enviarAgora===true&&(values.tipoSolicitacao!=="CTE_COMPLEMENTAR"||expected>0);
+    const direct=values.tipoSolicitacao!=="ESTADIA"&&b.enviarAgora===true&&(values.tipoSolicitacao!=="CTE_COMPLEMENTAR"||expected>0);
     const protocolo="PED-"+new Date().toISOString().slice(0,10).replaceAll("-","")+"-"+id.slice(0,8).toUpperCase();
     const columns=[...Object.values(COLUMNS),"tipo_solicitacao","categoria_chamado","dados_especificos_json"],keys=Object.keys(COLUMNS);
     const params=[id,p.id,protocolo,p.user,...keys.map(k=>values[k]),...storedKind(values.tipoSolicitacao),JSON.stringify(values.dadosEspecificos)];
@@ -525,7 +542,7 @@ export async function aberturaPedidosController(req,env){
     name=clean(payload.nome,160),uploadId=String(payload.uploadId||"");
    const size=Number(payload.size),parts=Number(payload.total),
     index=Number(payload.index);
-   if(!SLOTS.has(slot)||!MIME.has(mime)||!name||
+   if(!SLOTS.has(slot)||(ESTADIA_SLOTS.includes(slot)!==(effectiveKind(row)==="ESTADIA"))||!MIME.has(mime)||!name||
      !/^[a-f0-9-]{36}$/.test(uploadId)||!Number.isInteger(size)||
      size<1||size>LARGE_FILE||!Number.isInteger(parts)||
      parts!==Math.ceil(size/CHUNK_BYTES)||parts>10)
@@ -557,7 +574,7 @@ export async function aberturaPedidosController(req,env){
     return err("Google Drive não confirmou a montagem completa do PDF.",502);
    await db.batch([
     db.prepare("INSERT INTO portal_pedidos_docs(id,tenant_id,ticket_id,slot,tipo_anexo,drive_id,nome,mime,bytes) VALUES(?,?,?,?,?,?,?,?,?)")
-     .bind(uploadId,p.id,id,proof?"liberacao":slot,proof?slot:"",saved.fileId,name,mime,size),
+     .bind(uploadId,p.id,id,(proof||ESTADIA_SLOTS.includes(slot))?"liberacao":slot,(proof||ESTADIA_SLOTS.includes(slot))?slot:"",saved.fileId,name,mime,size),
     hist(db,p,id,row.status,"Documento recebido: "+slot+" ("+size+" bytes)")
    ]);
    let transferenciaAnexos=null;
@@ -574,7 +591,7 @@ export async function aberturaPedidosController(req,env){
   if(action==="anexos"&&req.method==="POST"){
    if(!conf)return err("Google Drive desta transportadora não configurado.",503);
    const b=await bodyJson(req,8500000);
-   if(!SLOTS.has(b.slot)||!MIME.has(b.mime)||!clean(b.nome,160)||typeof b.base64!=="string"||
+   if(!SLOTS.has(b.slot)||(ESTADIA_SLOTS.includes(b.slot)!==(effectiveKind(row)==="ESTADIA"))||!MIME.has(b.mime)||!clean(b.nome,160)||typeof b.base64!=="string"||
       b.base64.length>Math.ceil(MAX_FILE/3)*4+8||!/^[A-Za-z0-9+/]+={0,2}$/.test(b.base64))return err("Anexo inválido. Envie PDF, JPG, PNG ou WebP de até 6 MB.");
    const size=Math.floor(b.base64.length*3/4)-(b.base64.endsWith("==")?2:b.base64.endsWith("=")?1:0);
    if(!size||size>MAX_FILE)return err("Arquivo acima de 6 MB.",413);
@@ -586,11 +603,11 @@ export async function aberturaPedidosController(req,env){
    if((b.slot==="comprovante_pagamento"||b.slot==="comprovante_guia")?!canProof:
       ((row.status==="RASCUNHO"&&!owner)||execView||(!["RASCUNHO","PENDENTE"].includes(row.status)&&!isQueueUpload)))
      return err("Anexo não autorizado para este usuário ou etapa.",403);
-    const saved=await drive(conf,p.id,"upload",{ticketId:id,slot:proof?"liberacao":b.slot,nome:b.nome,mime:b.mime,base64:b.base64});
+    const saved=await drive(conf,p.id,"upload",{ticketId:id,slot:(proof||ESTADIA_SLOTS.includes(b.slot))?"liberacao":b.slot,nome:b.nome,mime:b.mime,base64:b.base64});
    if(!FILEID.test(saved.fileId||""))return err("Google Drive não confirmou o arquivo.",502);
    await db.batch([
     db.prepare("INSERT INTO portal_pedidos_docs(id,tenant_id,ticket_id,slot,tipo_anexo,drive_id,nome,mime,bytes) VALUES(?,?,?,?,?,?,?,?,?)")
-     .bind(crypto.randomUUID(),p.id,id,proof?"liberacao":b.slot,proof?b.slot:"",saved.fileId,b.nome,b.mime,size),
+     .bind(crypto.randomUUID(),p.id,id,(proof||ESTADIA_SLOTS.includes(b.slot))?"liberacao":b.slot,(proof||ESTADIA_SLOTS.includes(b.slot))?b.slot:"",saved.fileId,b.nome,b.mime,size),
     hist(db,p,id,row.status,"Documento anexado: "+b.slot)
    ]);
    let transferenciaAnexos=null;
@@ -608,6 +625,11 @@ export async function aberturaPedidosController(req,env){
    if(row.tipo_solicitacao==="CTE_COMPLEMENTAR"){
     const lib=await db.prepare("SELECT id FROM portal_pedidos_docs WHERE tenant_id=? AND ticket_id=? AND slot='liberacao' LIMIT 1").bind(p.id,id).first();
     if(!lib)return err("Anexe a liberação do cliente antes de enviar o CT-e complementar.",409);
+   }
+   if(effectiveKind(row)==="ESTADIA"){
+    const {results}=await db.prepare("SELECT DISTINCT COALESCE(NULLIF(tipo_anexo,''),slot) AS slot FROM portal_pedidos_docs WHERE tenant_id=? AND ticket_id=?").bind(p.id,id).all();
+    if(!ESTADIA_REQUIRED.every(slot=>results.some(doc=>doc.slot===slot)))
+     return err("Anexe NF, CT-e, agendamento e comprovante de carga ou descarga antes de enviar.",409);
    }
    const wasPending=row.status==="PENDENTE";
    const update=await db.prepare("UPDATE portal_pedidos_tickets SET status='FILA',executor_id=NULL,motivo='',enviado_em=CURRENT_TIMESTAMP,atualizado_em=CURRENT_TIMESTAMP WHERE id=? AND tenant_id=? AND status=? AND (status='PENDENTE' OR solicitante_id=?)").bind(id,p.id,row.status,p.user).run();

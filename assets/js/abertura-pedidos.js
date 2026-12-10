@@ -4,10 +4,11 @@ const $=id=>document.getElementById(id);
 const execution=document.body.dataset.pedidosVisao==="execucao";
 const API="https://api.portalfrete.net.br/v1/abertura-pedidos";
 const uploadJobs=new Map();
-let immediateQueueCapable=false,largeFilesCapable=false,novosTiposCapable=false;
+let immediateQueueCapable=false,largeFilesCapable=false,novosTiposCapable=false,estadiaCapable=false;
 const NOVOS_TIPOS=new Set(["GR","PAGAMENTO_ESTADIA","DIVERSOS"]);
 const STATES=[["FILA","Fila","#227cde"],["ANDAMENTO","Em andamento","#15a16e"],["PENDENTE","Pendente","#e8a01b"],["FINALIZADO","Finalizado (hoje)","#168a57"]];
-const SLOTS={nota:"Nota",nota_coleta:"Nota de coleta",liberacao:"Liberação",rota_pedagio:"Print da rota de pedágio",tabela_antt:"Print da tabela ANTT",comprovante_pagamento:"Comprovante de pagamento",comprovante_guia:"Comprovante de GUIA"};
+const ESTADIA_DOCS=["estadia_nf","estadia_cte","estadia_agendamento","estadia_comprovante"];
+const SLOTS={nota:"Nota",nota_coleta:"Nota de coleta",liberacao:"Liberação",rota_pedagio:"Print da rota de pedágio",tabela_antt:"Print da tabela ANTT",comprovante_pagamento:"Comprovante de pagamento",comprovante_guia:"Comprovante de GUIA",estadia_nf:"NF",estadia_cte:"CT-e",estadia_liberacao:"Liberação do cliente",estadia_agendamento:"Agendamento",estadia_comprovante:"Comprovante de carga ou descarga"};
 const FIELDS=["email","nomeSolicitante","telefoneWhats","unidadeEmbarque","numeroPedidoOC","nfeManifestada","tomadorCnpj","coletaIe","entregaCnpj","entregaIe","freteEmpresa","freteMotorista","adiantamentoPct","icms","produto","especie","tag","obs","coordenadasColeta","coordenadasEntrega"];
 const LABELS=["E-mail","Nome do solicitante","Telefone / Whats","Unidade de embarque","Número do pedido OC","NF-e a manifestar","Tomador / CNPJ","Coleta / IE","Entrega / CNPJ","Entrega / IE","Frete empresa","Frete motorista","Adiantamento %","ICMS","Produto","Espécie","TAG","Observações","Coordenadas coleta","Coordenadas entrega"];
 const KINDS={
@@ -18,7 +19,8 @@ const KINDS={
  PAGAMENTO:{title:"Solicitação de pagamento",short:"Pagamento",hint:"Informe o CT-e, beneficiário e os dados para PIX IRIOM ou depósito."},
  PAGAMENTO_GUIA:{title:"Pagamento de GUIA",short:"GUIA",hint:"Informe o CT-e e a NF. O comprovante será anexado pela execução após finalizar."},
  GR:{title:"Gerenciamento de Risco (GR)",short:"GR",hint:"Informe a placa e descreva a análise ou liberação necessária."},
- PAGAMENTO_ESTADIA:{title:"Pagamento de estadia",short:"Estadia",hint:"Informe a placa, o local, o período e o valor. Este chamado não dispara um pagamento."},
+ PAGAMENTO_ESTADIA:{title:"Pagamento de estadia",short:"Pag. de estadia",hint:"Informe a placa, o local, o período e o valor. Este chamado não dispara um pagamento."},
+ ESTADIA:{title:"Estadia",short:"Estadia",hint:"Informe o período no horário local, os dados da viagem e anexe os comprovantes. Esta solicitação não efetua pagamento."},
  DIVERSOS:{title:"Diversos",short:"Diversos",hint:"Use para assuntos que não se encaixam nos outros tipos."}
 };
 const EXTRA_LABELS={
@@ -28,6 +30,7 @@ const EXTRA_LABELS={
  ctePagamento:"CT-e",placaPagamento:"Placa",nomeBeneficiario:"Nome",cpfCnpjPagamento:"CPF/CNPJ",formaPagamento:"Forma de pagamento",etapaPagamento:"Adiantamento / Saldo",pixPagamento:"PIX",bancoPagamento:"Banco",agenciaPagamento:"Agência",contaPagamento:"Conta",cteGuia:"CT-e",nfGuia:"NF",
  placaGr:"Placa",referenciaGr:"Referência da viagem",descricaoGr:"Solicitação ao GR",
  placaEstadia:"Placa",localEstadia:"Local da estadia",periodoEstadia:"Período",valorEstadia:"Valor solicitado (R$)",referenciaEstadia:"Referência",descricaoEstadia:"Observações",
+ estadiaCliente:"Cliente",estadiaPlaca:"Placa",estadiaCte:"CT-e",estadiaNf:"NF",estadiaPeso:"Peso",estadiaMotorista:"Motorista",estadiaInicio:"Data/hora inicial",estadiaFim:"Data/hora final",estadiaRetroacao:"Retroação",estadiaTh:"T/h",estadiaEstimativa:"Valor estimado (R$)",
  assuntoDiversos:"Assunto",descricaoDiversos:"Descrição",referenciaDiversos:"Referência"
 };
 const EXTRA_FIELDS={
@@ -36,13 +39,14 @@ const EXTRA_FIELDS={
  CARTA_CORRECAO:["documentoTipo","numeroDocumento","textoCarta"],
  PAGAMENTO:["ctePagamento","placaPagamento","nomeBeneficiario","cpfCnpjPagamento","formaPagamento","etapaPagamento","pixPagamento","bancoPagamento","agenciaPagamento","contaPagamento"],
  PAGAMENTO_GUIA:["cteGuia","nfGuia"],
+ ESTADIA:["estadiaCliente","estadiaPlaca","estadiaCte","estadiaNf","estadiaPeso","estadiaMotorista","estadiaInicio","estadiaFim","estadiaRetroacao","estadiaTh","estadiaEstimativa"],
  GR:["placaGr","referenciaGr","descricaoGr"],PAGAMENTO_ESTADIA:["placaEstadia","localEstadia","periodoEstadia","valorEstadia","referenciaEstadia","descricaoEstadia"],DIVERSOS:["assuntoDiversos","descricaoDiversos","referenciaDiversos"]
 };
 const kindOf=p=>Object.hasOwn(KINDS,p?.tipoSolicitacao)?p.tipoSolicitacao:"PEDIDO";
 const kindTitle=p=>KINDS[kindOf(p)].title;
 const proofSlotFor=kind=>kind==="PAGAMENTO_GUIA"?"comprovante_guia":(["PAGAMENTO","PAGAMENTO_ESTADIA"].includes(kind)?"comprovante_pagamento":null);
 const kindRef=p=>p?.dadosEspecificos?.numeroPedidoCorrecao||
- p?.dadosEspecificos?.numeroCte||p?.dadosEspecificos?.numeroDocumento||p?.dadosEspecificos?.ctePagamento||p?.dadosEspecificos?.cteGuia||p?.dadosEspecificos?.placaGr||p?.dadosEspecificos?.placaEstadia||p?.dadosEspecificos?.assuntoDiversos||p?.numeroPedidoOC||"";
+ p?.dadosEspecificos?.numeroCte||p?.dadosEspecificos?.numeroDocumento||p?.dadosEspecificos?.ctePagamento||p?.dadosEspecificos?.cteGuia||p?.dadosEspecificos?.placaGr||p?.dadosEspecificos?.placaEstadia||p?.dadosEspecificos?.estadiaPlaca||p?.dadosEspecificos?.assuntoDiversos||p?.numeroPedidoOC||"";
 function agencyLooksLikeDate(value){
  const v=String(value||"").trim();
  return /^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2}\s+\d{4}/i.test(v)||
@@ -657,6 +661,11 @@ function setKind(kind,{syncPicker=true}={}){
  $("pedidoExtraFields").hidden=formKind==="PEDIDO";
  const complement=formKind==="CTE_COMPLEMENTAR";
  $("pedidoComplementDoc").hidden=!complement;
+ const stayDocs=$("pedidoEstadiaDocs");
+ if(stayDocs){
+  stayDocs.hidden=formKind!=="ESTADIA";
+  for(const input of stayDocs.querySelectorAll("input")){input.disabled=stayDocs.hidden;input.required=!stayDocs.hidden&&!draft&&ESTADIA_DOCS.includes(input.dataset.slot);}
+ }
  const supporting=$("pedidoNovaCategoriaDoc");
  if(supporting){
   supporting.hidden=!NOVOS_TIPOS.has(formKind);
@@ -682,7 +691,7 @@ function setKind(kind,{syncPicker=true}={}){
  $("pedFormHint").textContent=KINDS[formKind].hint;
  $("pedDocumentsTitle").hidden=formKind!=="PEDIDO";
  const privacy=form.querySelector(".cad-privacy");
- if(privacy)privacy.hidden=!(formKind==="PEDIDO"||complement||NOVOS_TIPOS.has(formKind));
+ if(privacy)privacy.hidden=!(formKind==="PEDIDO"||complement||formKind==="ESTADIA"||NOVOS_TIPOS.has(formKind));
  $("tnEnviar").textContent="Enviar "+(formKind==="PEDIDO"?"pedido":"solicitação");
  $("tnFormDialog").dataset.kind=formKind;
  if(selector){
@@ -764,6 +773,7 @@ async function upload(id,slot,file,onPart,record){
 }
 async function submitForm(e){
  e.preventDefault();if(busy)return;
+ if(formKind==="ESTADIA"&&!estadiaCapable){inform("Estadia depende da atualização da integração desta transportadora.",true);return;}
  if(NOVOS_TIPOS.has(formKind)&&!novosTiposCapable){inform("Os tipos novos dependem da atualização da integração desta transportadora.",true);return;}
  const form=$("tnForm"),button=$("tnEnviar"),progress=$("tnFormProgress");
  const payload={tipoSolicitacao:formKind};
@@ -776,6 +786,9 @@ async function submitForm(e){
  payload.dadosEspecificos={};
  for(const name of EXTRA_FIELDS[formKind]||[])
   payload.dadosEspecificos[name]=form.elements[name].disabled?"":String(form.elements[name].value||"").trim();
+ if(formKind==="ESTADIA"&&payload.dadosEspecificos.estadiaFim<=payload.dadosEspecificos.estadiaInicio){
+  progress.textContent="A data/hora final deve ser posterior à inicial.";form.elements.estadiaFim.focus();return;
+ }
  if(formKind==="PAGAMENTO"&&agencyLooksLikeDate(payload.dadosEspecificos.agenciaPagamento)){progress.textContent="Agência inválida: foi convertida em data. Informe novamente o número correto da agência.";form.elements.agenciaPagamento.focus();return;}
  const documents=[...form.querySelectorAll("[data-slot]:not([disabled])")].flatMap(input=>
   [...input.files].map(file=>({slot:input.dataset.slot,file})));
@@ -803,8 +816,8 @@ async function submitForm(e){
    progress.textContent="Registrando o número do protocolo...";
    // Só usar a nova FILA antecipada quando o armazenamento ativo confirma
    // suporte à transferência em andamento. Sem isso, preservar o envio legado.
-   const direct=documents.length===0&&formKind!=="CTE_COMPLEMENTAR"||
-    immediateQueueCapable;
+   const direct=formKind!=="ESTADIA"&&(documents.length===0&&formKind!=="CTE_COMPLEMENTAR"||
+    immediateQueueCapable);
    const result=await request("","POST",{...payload,enviarAgora:direct,
     anexosPrevistos:direct?documents.length:0});
    draft=result.chamado.id;
@@ -1082,7 +1095,9 @@ async function openDetail(id){
       name==="etapaPagamento"?
       ({ADIANTAMENTO:"Adiantamento",SALDO:"Saldo",ADIANTAMENTO_E_SALDO:"Adiantamento e Saldo"}[extras[name]]||extras[name]):
       extras[name];
-    info.append(detailItem(EXTRA_LABELS[name],value));
+    const display=["estadiaInicio","estadiaFim"].includes(name)&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)?
+     value.slice(0,10).split("-").reverse().join("/")+" às "+value.slice(11):value;
+    info.append(detailItem(EXTRA_LABELS[name],display));
    }
   }
   const currentDocs=data.anexos||[];
@@ -1128,7 +1143,7 @@ async function openDetail(id){
    updateSystemInput();
   }
   $("tnChatForm").hidden=data.consultaPublica===true||["RASCUNHO","FINALIZADO"].includes(row.status)||(execution&&!isMine);
-  $("tnPendingUpload").hidden=kind==="PAGAMENTO"||data.consultaPublica===true||execution||
+  $("tnPendingUpload").hidden=kind==="ESTADIA"||kind==="PAGAMENTO"||data.consultaPublica===true||execution||
    !(row.status==="PENDENTE"||canResume);
   const allowCorrection=data.consultaPublica!==true&&row.status==="PENDENTE";
   if($("tnPendingCorrection")){
@@ -1227,6 +1242,10 @@ async function checkUploadCapabilities(){
   immediateQueueCapable=support.anexosEmFila===true;
   largeFilesCapable=support.anexosGrandes===true;
   novosTiposCapable=support.novosTiposChamados===true;
+  estadiaCapable=support.estadiaChamados===true&&support.basesExecucao===true;
+  const stay=$("tnKindSelect")?.querySelector('option[value="ESTADIA"]');
+  if(stay)stay.disabled=!estadiaCapable;
+  if($("tnEstadiaNote"))$("tnEstadiaNote").hidden=estadiaCapable;
   baseCapable=support.basesExecucao===true;syncRequestBase();
   for(const option of $("tnKindSelect")?.options||[])if(NOVOS_TIPOS.has(option.value))option.disabled=!novosTiposCapable;
   const wait=$("tnNewKindsNote");

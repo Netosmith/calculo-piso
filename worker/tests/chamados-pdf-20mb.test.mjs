@@ -62,8 +62,8 @@ test("download de documentos grandes reconstitui o PDF em partes",()=>{
  assert.match(gas,/Utilities\.base64Encode\(cut\)/);
 });
 test("novo cache no navegador e aviso de protocolo corrigido",()=>{
- assert.match(solicitation,/20261210-base-go-mt-v1/);
- assert.match(execution,/20261210-base-go-mt-v1/);
+ assert.match(solicitation,/20261210-estadia-v1/);
+ assert.match(execution,/20261210-estadia-v1/);
  assert.doesNotMatch(ui,/Enviando solicitação\.\.\. Aguardando confirmação do protocolo/);
  assert.match(ui,/Registrando protocolo e validando os dados/);
 });

@@ -5,7 +5,7 @@
  const labels={
   PEDIDO:"Abertura de pedido",CORRECAO_PEDIDO:"Correção de pedido",
   CTE_COMPLEMENTAR:"CT-e complementar",CARTA_CORRECAO:"Carta de correção",
-  PAGAMENTO:"Solicitação de pagamento",PAGAMENTO_GUIA:"Pagamento de GUIA",GR:"Gerenciamento de Risco (GR)",PAGAMENTO_ESTADIA:"Pagamento de estadia",DIVERSOS:"Diversos"
+  PAGAMENTO:"Solicitação de pagamento",PAGAMENTO_GUIA:"Pagamento de GUIA",GR:"Gerenciamento de Risco (GR)",PAGAMENTO_ESTADIA:"Pagamento de estadia",ESTADIA:"Estadia",DIVERSOS:"Diversos"
  };
  const keys=Object.keys(labels);
  let loaded="",usuarios={},configured=false,dirty=false,saving=false,seq=0;

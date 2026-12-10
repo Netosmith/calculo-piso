@@ -16,7 +16,7 @@ const UUID=/^[a-f0-9-]{36}$/;
 const MAX_FILE=6*1024*1024;
 const LARGE_FILE=20*1024*1024;
 const CHUNK_BYTES=2*1024*1024;
-const SLOTS=new Set(["nota","nota_coleta","liberacao","rota_pedagio","tabela_antt","comprovante_pagamento","comprovante_guia"]);
+const SLOTS=new Set(["nota","nota_coleta","liberacao","rota_pedagio","tabela_antt","comprovante_pagamento","comprovante_guia","estadia_nf","estadia_cte","estadia_liberacao","estadia_agendamento","estadia_comprovante"]);
 const MIMES=new Set(["application/pdf","image/jpeg","image/png","image/webp"]);
 
 export async function sheetsConfig(env,tenantId){
@@ -248,7 +248,7 @@ export async function sheetsGateway(request,p,view,flags,executor,kinds,conf,opt
     const result=await callScript(conf,p.id,options.sheetId,"capabilities",ctx);
     return success({modo:"sheets",movimentacaoLivre:result.mover===true,
      salvarObservacao:result.observacao===true,anexosEmFila:result.anexosEmFila===true,anexosGrandes:result.anexosGrandes===true,
-     limiteMB:result.anexosGrandes===true?20:6,novosTiposChamados:result.novosTiposChamados===true,basesExecucao:result.basesExecucao===true,versao:String(result.build||"desconhecida")});
+     limiteMB:result.anexosGrandes===true?20:6,novosTiposChamados:result.novosTiposChamados===true,basesExecucao:result.basesExecucao===true,estadiaChamados:result.estadiaChamados===true,versao:String(result.build||"desconhecida")});
    }catch(error){
     if(/Opera(?:ç|c)(?:ã|a)o (?:de chamados )?desconhecida|atualize a implantação do Apps Script/i.test(String(error?.message||"")))
      return success({modo:"sheets",movimentacaoLivre:false,salvarObservacao:false,
@@ -306,7 +306,7 @@ export async function sheetsGateway(request,p,view,flags,executor,kinds,conf,opt
   }
   if(["create","updateDraft"].includes(action)&&NOVOS_TIPOS_CHAMADOS.includes(data.fields?.tipoSolicitacao)){
    const capability=await callScript(conf,p.id,options.sheetId,"capabilities",ctx);
-   if(capability.novosTiposChamados!==true)return errorResponse("Atualize a implantação do Apps Script desta transportadora antes de abrir este tipo de chamado.",409);
+   if(data.fields.tipoSolicitacao==="ESTADIA"?capability.estadiaChamados!==true:capability.novosTiposChamados!==true)return errorResponse("Atualize a implantação do Apps Script desta transportadora antes de abrir este tipo de chamado.",409);
   }
   if(view==="solicitante"&&request.method==="GET"&&(action==="list"||action==="get")){
    // Contexto privilegiado efêmero gerado apenas pelo Worker autenticado.

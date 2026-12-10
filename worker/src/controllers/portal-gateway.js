@@ -7,7 +7,6 @@ import {isNovaFrotaModuleEnabled,readNovaFrotaModules} from "../services/nova-fr
 import {modulesForProfile} from "../services/profile-access.js";
 import {effectiveSolicRole} from "../services/solicitacoes-user-access.js";
 import { getMaintenanceState, isAdministrator } from "../services/maintenance.js";
-import { MOVEMENT_RESOURCE, clearMovement, confirmMovement, overlayMovementConfirmations } from "../services/freight-movement-confirmation.js";
 import { readJson } from "../utils/validation.js";
 import { errorResponse, success } from "../utils/response.js";
 
@@ -634,6 +633,12 @@ export async function portalGatewayController(request, env, ctx) {
     return errorResponse("Módulo desativado pelo Super Admin da Nova Frota.",403);
   }catch{return errorResponse("Não foi possível validar as permissões da Nova Frota.",503);}
 
+  // Abas antigas podem continuar abertas após a troca da regra. Não deixe
+  // a ação desativada chegar à planilha como uma edição comum.
+  if (moduleName === "fretes" && resourceName === "porta-transito-confirmacao") {
+    return errorResponse("A confirmação manual foi removida. Atualize a página.", 410);
+  }
+
   // Proteção crítica: versões antigas do frontend usavam DELETE para remover
   // anexos e o Apps Script interpretava isso como exclusão do embarque inteiro.
   // Nunca encaminhar DELETE de anexos. A remoção visual/segura é feita por UPDATE.
@@ -697,13 +702,13 @@ export async function portalGatewayController(request, env, ctx) {
       }
     }
 
-    const callModule = (verb, payload) => callAppsScript(env, {
+    const result = await callAppsScript(env, {
       action: "portal_gateway",
       method: "POST",
       params: {
         module: moduleName,
-        action: verb,
-        payload,
+        action: actionName,
+        payload: params,
         auth: {
           usuario: session.usuario,
           nome: session.nome,
@@ -713,25 +718,6 @@ export async function portalGatewayController(request, env, ctx) {
         }
       }
     });
-
-    const tracksMovement = moduleName === "fretes";
-    if (tracksMovement && resourceName === MOVEMENT_RESOURCE) {
-      if (actionName !== "update") return errorResponse("Ação inválida para esta confirmação.", 400);
-      if (!env.FLEET_DB) return errorResponse("Confirmação indisponível no momento.", 503);
-      try {
-        const result = await confirmMovement(env.FLEET_DB, LEGACY_NOVA_FROTA.id, moduleName, params, async () => {
-          const latest = await callModule("read", {});
-          if (!latest?.ok) throw new Error("Não foi possível conferir os valores atuais.");
-          return latest.data ?? latest;
-        });
-        return result.error ? errorResponse(result.error, result.status) : success({ data: result.data });
-      } catch (error) {
-        console.warn("[PORTA E TRÂNSITO] Confirmação não concluída", String(error?.message || error));
-        return errorResponse("Não foi possível confirmar Porta e Trânsito. Tente novamente.", 503);
-      }
-    }
-
-    const result = await callModule(actionName, params);
 
     if (!result?.ok) {
       if (isFreightRead(moduleName, actionName)) {
@@ -767,20 +753,6 @@ export async function portalGatewayController(request, env, ctx) {
 
     if (moduleName === "home" && actionName === "read") {
       await writeHomeMetricsCache(env, session, result.data ?? result);
-    }
-
-    let freightMovementTracking = false;
-    if (tracksMovement && env.FLEET_DB) {
-      try {
-        if (actionName === "read" && !resourceName) {
-          await overlayMovementConfirmations(env.FLEET_DB, LEGACY_NOVA_FROTA.id, moduleName, result.data ?? result);
-          freightMovementTracking = true;
-        } else if (actionName === "delete") {
-          await clearMovement(env.FLEET_DB, LEGACY_NOVA_FROTA.id, moduleName, params.id);
-        }
-      } catch (error) {
-        console.warn("[PORTA E TRÂNSITO] Frete disponível sem dados de confirmação", String(error?.message || error));
-      }
     }
 
     // O Apps Script legado normaliza datas de ESTADIAS em HH:mm e elimina
@@ -846,8 +818,7 @@ export async function portalGatewayController(request, env, ctx) {
     return success({
       module: moduleName,
       action: actionName,
-      data: result.data ?? result,
-      ...(freightMovementTracking ? { freightMovementTracking: true } : {})
+      data: result.data ?? result
     });
   } catch (error) {
     const message = gatewayErrorMessage(error);

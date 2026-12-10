@@ -5,6 +5,7 @@ const execution=document.body.dataset.pedidosVisao==="execucao";
 const API="https://api.portalfrete.net.br/v1/abertura-pedidos";
 const uploadJobs=new Map();
 let immediateQueueCapable=false,largeFilesCapable=false,novosTiposCapable=false,estadiaCapable=false;
+let uploadCapabilitiesRequest=null,uploadCapabilitiesState="idle";
 const NOVOS_TIPOS=new Set(["GR","PAGAMENTO_ESTADIA","DIVERSOS"]);
 const STATES=[["FILA","Fila","#227cde"],["ANDAMENTO","Em andamento","#15a16e"],["PENDENTE","Pendente","#e8a01b"],["FINALIZADO","Finalizado (hoje)","#168a57"]];
 const ESTADIA_DOCS=["estadia_nf","estadia_cte","estadia_agendamento","estadia_comprovante"];
@@ -774,6 +775,9 @@ async function upload(id,slot,file,onPart,record){
 }
 async function submitForm(e){
  e.preventDefault();if(busy)return;
+ if(uploadCapabilitiesState==="checking"||uploadCapabilitiesState==="failed"){
+  inform("Aguarde a confirmação da integração antes de enviar. Se a verificação falhar, clique em Atualizar.",true);return;
+ }
  if(formKind==="ESTADIA"&&!estadiaCapable){inform("Estadia depende da atualização da integração desta transportadora.",true);return;}
  if(NOVOS_TIPOS.has(formKind)&&!novosTiposCapable){inform("Os tipos novos dependem da atualização da integração desta transportadora.",true);return;}
  const form=$("tnForm"),button=$("tnEnviar"),progress=$("tnFormProgress");
@@ -1237,9 +1241,20 @@ async function extraDocument(){
 }
 // Verificação leve e independente da listagem: evita descobrir uma versão
 // antiga do Apps Script somente depois que alguém tenta arrastar um chamado.
-async function checkUploadCapabilities(){
+function checkUploadCapabilities(){
+ if(execution||!canCreate||uploadCapabilitiesRequest||uploadCapabilitiesState==="ready")return uploadCapabilitiesRequest;
+ const notice=$("tnIntegrationNote");
+ const showNotice=message=>{if(notice){notice.hidden=!message;notice.textContent=message;}};
+ uploadCapabilitiesState="checking";
+ showNotice("Consultando a integração para liberar GO/MT, GR, Pagamento de estadia, Estadia e Diversos…");
+ uploadCapabilitiesRequest=(async()=>{
  try{
-  const support=await request("/capacidades");
+  let support;
+  try{support=await request("/capacidades");}
+  catch{support=await request("/capacidades");}
+  if(!support||!["sheets","d1"].includes(support.modo))throw Error("Resposta inválida da integração.");
+  uploadCapabilitiesState="ready";
+  showNotice("");
   immediateQueueCapable=support.anexosEmFila===true;
   largeFilesCapable=support.anexosGrandes===true;
   novosTiposCapable=support.novosTiposChamados===true;
@@ -1255,8 +1270,11 @@ async function checkUploadCapabilities(){
    inform("A entrada imediata na FILA com anexos está aguardando a atualização da implantação do Apps Script. Os chamados continuam no envio seguro tradicional por enquanto.");
  }catch(error){
   immediateQueueCapable=false;largeFilesCapable=false;
-  // A versão antiga pode não possuir /capacidades; preservar o fluxo original.
- }
+  uploadCapabilitiesState="failed";
+  showNotice("Não foi possível confirmar a integração agora. Clique em Atualizar para liberar os novos tipos e o seletor GO/MT.");
+ }finally{uploadCapabilitiesRequest=null;}
+ })();
+ return uploadCapabilitiesRequest;
 }
 async function checkMoveCapabilities(){
  if(!execution)return;
@@ -1335,7 +1353,10 @@ async function boot(){
 }
 document.querySelectorAll("[data-close]").forEach(btn=>btn.onclick=()=>hideDialog(btn.dataset.close));
 $("tnPreviewDialog").addEventListener("close",clearPreview);
-$("tnRefresh").onclick=()=>refresh().catch(e=>inform(e.message,true));
+$("tnRefresh").onclick=()=>{
+ if(!execution&&canCreate)void checkUploadCapabilities();
+ return refresh().catch(e=>inform(e.message,true));
+};
 $("tnFilter").onchange=render;$("tnTypeFilter").onchange=render;
 if($("tnFollowBase"))$("tnFollowBase").onchange=render;
 $("tnSearch").oninput=()=>{

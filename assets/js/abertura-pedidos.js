@@ -59,7 +59,8 @@ let historyLoaded=false,historyNext=0,historyRows=[],historyBusy=false,boardSeri
 const lanes=new Map();
 let boardLoaded=false,refreshInFlight=null,autoTimer=null,lastBoardRefresh=0,autoEvery=30000;
 let draggedTicket=null,moveTicket=null,moveTarget="",moveBusy=false,ignoreClickUntil=0,mineSignature="",canCorrectPending=false;
-let searchFrame=0;
+let searchFrame=0,typeNavReady=false,activeExecutionType="",typeCardStatus="";
+const executionTypeCards=new Map();
 const element=(tag,text="",className="")=>{const x=document.createElement(tag);x.textContent=text;if(className)x.className=className;return x;};
 const number=p=>p?.numero?"#"+String(p.numero).padStart(5,"0"):p?.protocolo||"";
 function time(value){
@@ -383,6 +384,95 @@ async function planMove(row,target){
  // As demais movimentações são diretas, inclusive voltar de FINALIZADO.
  void executeMove(row,target);
 }
+function countExecutionTypes(rows,allowed){
+ const totals=new Map(allowed.map(type=>[type,Object.fromEntries(STATES.map(([key])=>[key,0]))]));
+ for(const row of rows){
+  const group=totals.get(kindOf(row));
+  if(group&&Object.hasOwn(group,row.status))group[row.status]++;
+ }
+ return totals;
+}
+function executionTypeUrl(type){
+ const url=new URL(window.location.href);
+ if(type)url.searchParams.set("tipo",type);else url.searchParams.delete("tipo");
+ return url;
+}
+function switchExecutionType(type,{navigate=false,focus=false}={}){
+ if(!typeNavReady)return;
+ const previous=activeExecutionType;
+ activeExecutionType=executionTypeCards.has(type)?type:"";
+ const detail=!!activeExecutionType;
+ if(navigate&&previous!==activeExecutionType){
+  const url=executionTypeUrl(activeExecutionType);
+  if(url.href!==window.location.href)window.history.pushState(null,"",url);
+ }
+ $("tnTypeOverview").hidden=detail;
+ for(const id of ["tnTypePanelHeader","tnOpsOverview","tnTypeWorkboard","tnTypeMine"])$(id).hidden=!detail;
+ $("tnTypeFilter").value=activeExecutionType;
+ const historyType=$("tnHistoryType"),historyPanel=$("pedidosHistoric");
+ if(previous!==activeExecutionType){
+  $("tnFilter").value="";$("tnSearch").value="";
+  historyType.value=activeExecutionType;
+  if(historyPanel.open)void fetchHistoric(true);
+ }
+ if(detail)$("tnTypePanelTitle").textContent=KINDS[activeExecutionType].title;
+ render();
+ if(focus){
+  const target=detail?$("tnTypePanelTitle"):executionTypeCards.get(previous)?.link||$("tnTypeTitle");
+  target.focus();
+ }
+}
+function initExecutionTypes(){
+ const root=$("tnTypeCards");
+ if(!execution||!root)return;
+ const overviewUrl=executionTypeUrl("");
+ $("tnBackTypes").href=overviewUrl;
+ const statusNames={FILA:"Na fila",ANDAMENTO:"Em andamento",PENDENTE:"Pendentes",FINALIZADO:"Finalizados hoje"};
+ for(const option of $("tnTypeFilter").options){
+  const type=option.value;
+  if(!Object.hasOwn(KINDS,type))continue;
+  const open=element("a","","tn-type-card");
+  open.href=executionTypeUrl(type);
+  open.dataset.requestType=type;
+  const title=element("h3",KINDS[type].title);
+  const counts=element("div","","tn-type-counts"),fields=new Map();
+  for(const [key] of STATES){
+   const pair=element("span","","tn-type-count");pair.dataset.status=key;
+   const value=element("strong","—");
+   pair.append(value,element("span",statusNames[key]));counts.append(pair);
+   fields.set(key,value);
+  }
+  open.append(title,counts,element("span","Abrir painel →","tn-type-action"));
+  open.addEventListener("click",event=>{
+   if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+   event.preventDefault();switchExecutionType(type,{navigate:true,focus:true});
+  });
+  root.append(open);executionTypeCards.set(type,{link:open,fields});
+ }
+ typeNavReady=true;
+ $("tnTypeRefresh").disabled=false;
+ $("tnTypeRefresh").onclick=()=>refresh().catch(e=>inform(e.message,true));
+ $("tnBackTypes").onclick=event=>{
+  if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();switchExecutionType("",{navigate:true,focus:true});
+ };
+ const fromUrl=()=>new URL(window.location.href).searchParams.get("tipo")||"";
+ window.addEventListener("popstate",()=>switchExecutionType(fromUrl(),{focus:true}));
+ switchExecutionType(fromUrl());
+}
+function renderExecutionTypes(){
+ if(!typeNavReady)return;
+ const totals=countExecutionTypes(chamados,[...executionTypeCards.keys()]);
+ for(const [kind,values] of totals){
+  for(const [status,value] of Object.entries(values)){
+   const counter=executionTypeCards.get(kind).fields.get(status);
+   const text=boardLoaded?String(value):"—";if(counter.textContent!==text)counter.textContent=text;
+  }
+ }
+ const message=!totals.size?"Nenhum tipo de solicitação está liberado para este acesso.":
+  boardLoaded?"Finalizados contabilizados hoje.":"Carregando as contagens por tipo…";
+ if(typeCardStatus!==message){typeCardStatus=message;$("tnTypeStatus").textContent=message;}
+}
 function ensureBoard(){
  if(lanes.size)return;
  const board=$("tnBoard");
@@ -412,6 +502,10 @@ function ensureBoard(){
  }
 }
 function render(){
+ if(execution&&$("tnTypeOverview")){
+  renderExecutionTypes();
+  if(!activeExecutionType)return;
+ }
  ensureBoard();
  const f=$("tnFilter").value,t=$("tnTypeFilter")?.value||"",q=$("tnSearch").value.trim().toUpperCase();
  const groups=Object.fromEntries(STATES.map(([key])=>[key,[]]));
@@ -419,7 +513,7 @@ function render(){
  const mine=[];
  const drafts=[];
  for(const row of chamados){
-  if(Object.hasOwn(totals,row.status))totals[row.status]++;
+  if((!t||kindOf(row)===t)&&Object.hasOwn(totals,row.status))totals[row.status]++;
   const visible=(!t||kindOf(row)===t)&&matches(row,q);
   if(!visible)continue;
   if(row.status==="RASCUNHO")drafts.push(row);
@@ -504,6 +598,7 @@ function refresh(){
   }catch(error){
    if($("tnAutoStatus"))$("tnAutoStatus").textContent="Falha na atualização · tente novamente";
    syncConnection(false);
+   if($("tnTypeStatus")){typeCardStatus=boardLoaded?"Não foi possível atualizar. Exibindo a última contagem.":"Não foi possível carregar as contagens."; $("tnTypeStatus").textContent=typeCardStatus;}
    throw error;
   }
  })();
@@ -1153,6 +1248,7 @@ async function boot(){
    for(const option of [...$("tnTypeFilter").options])if(option.value&&!allowed.has(option.value))option.remove();}
   user=String(session.usuario||session.user||"").trim();
   if(!user)throw Error("Usuário não identificado.");
+  if(execution)initExecutionTypes();
   canCreate=state.armazenamentoConfigurado===true&&state.podeCriar!==false;
   if($("tnSwitch"))$("tnSwitch").hidden=!executor;
   if($("tnNew"))$("tnNew").disabled=!canCreate;
@@ -1184,6 +1280,7 @@ async function boot(){
   if($("tnAutoStatus"))$("tnAutoStatus").textContent="Não foi possível carregar.";
   if(!boardLoaded)for(const lane of lanes.values())
    lane.items.replaceChildren(element("p",e.message,"cad-lane-empty"));
+  if($("tnTypeStatus")&&!typeNavReady)$("tnTypeStatus").textContent="Não foi possível abrir a central." ;
   inform(e.message,true);
  }
 }

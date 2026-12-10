@@ -10,7 +10,7 @@ body.pedidos-app .pedido-system-number div{display:grid;gap:4px}body.pedidos-app
 body.pedidos-app .pedido-system-number small{font-size:10px;font-weight:900;letter-spacing:.06em;color:#147956}
 body.pedidos-app .pedido-system-number span{font-size:12px;color:#488671}body.pedidos-app .cad-status[data-state="FINALIZADO"]{background:#e3f9ee;color:#138559}
 body.pedidos-app #pedSystemNumberInputWrap input{width:100%;border:1px solid #bdd2e2;padding:10px;border-radius:9px}
-body.pedidos-app [hidden]{display:none!important}
+:is(#tnTypeOverview,#tnTypePanelHeader,#tnOpsOverview,#tnTypeWorkboard,#tnTypeMine,#tnTypeFilter)[hidden]{display:none!important}
 @media(max-width:750px){body.pedidos-app .pedido-fields{grid-template-columns:1fr}body.pedidos-app .cad-kanban{grid-template-columns:repeat(4,minmax(230px,1fr))}body.pedidos-app .pedido-system-number{flex-direction:column;align-items:flex-start}}
 
 
@@ -296,7 +296,7 @@ body.pedidos-app .pedidos-admin-fields textarea{width:100%;border-radius:8px;bac
 body.pedidos-app .pedidos-admin-fields button{min-height:39px}
 body.pedidos-app #pedAdminRemove{color:#a42e41;border-color:#bd6472}
 body.pedidos-app #pedAdminRestore{color:#157455;border-color:#64b69d}
-body.pedidos-app [hidden]{display:none!important}
+:is(#tnTypeOverview,#tnTypePanelHeader,#tnOpsOverview,#tnTypeWorkboard,#tnTypeMine,#tnTypeFilter)[hidden]{display:none!important}
 @media(max-width:620px){body.pedidos-app .pedidos-history-list{grid-template-columns:1fr}
  body.pedidos-app .pedidos-admin-fields{grid-template-columns:1fr}}
 
@@ -542,3 +542,25 @@ body.pedidos-app #tnUploadRetry{margin:8px 0 12px}
 body.pedidos-app :is(.pedido-tipo-badge,.pedido-category-ticket)[data-kind="GR"]{--pedido-accent:#0e6278;--pedido-bg:#dff7fc}
 body.pedidos-app :is(.pedido-tipo-badge,.pedido-category-ticket)[data-kind="PAGAMENTO_ESTADIA"]{--pedido-accent:#915407;--pedido-bg:#fff0d8}
 body.pedidos-app :is(.pedido-tipo-badge,.pedido-category-ticket)[data-kind="DIVERSOS"]{--pedido-accent:#475569;--pedido-bg:#e8edf3}
+
+/* Landing da execução: mantém tema do quadro e adaptação a telas estreitas. */
+:is(#tnTypeOverview,#tnTypePanelHeader,#tnOpsOverview,#tnTypeWorkboard,#tnTypeMine,#tnTypeFilter)[hidden]{display:none!important}
+.tn-type-overview,.tn-type-panel-header{margin-top:16px;padding:clamp(16px,2vw,24px);border:1px solid #d7e5ef;border-radius:17px;background:#fff;box-shadow:0 9px 22px #15415c0c;color:#14334e}
+.tn-type-caption{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.tn-type-caption .eyebrow{color:#067a5e}
+.tn-type-caption h2{margin:.22rem 0;font-size:clamp(20px,2.2vw,27px);line-height:1.2;color:#102f49}
+.tn-type-caption p,.tn-type-status{color:#46647c;font-size:.9rem;margin:.2rem 0 0}
+.tn-type-status{margin:.9rem 0}
+.tn-type-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
+.tn-type-card{display:grid;gap:.75rem;align-content:start;min-width:0;padding:15px 16px;border:1px solid #d3e3ee;border-radius:13px;background:#f8fbfd;color:#163c58;text-decoration:none;text-align:left;transition:border-color .15s,box-shadow .15s}
+.tn-type-card:hover{border-color:#19769a;box-shadow:0 5px 16px #1839591b}
+.tn-type-card:focus-visible,.tn-back-types:focus-visible{outline:3px solid #19769a;outline-offset:2px}
+.tn-type-card h3{margin:0;font-size:1.02rem;line-height:1.25;color:#153a55}
+.tn-type-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.tn-type-count{display:flex;align-items:center;gap:.45rem;border-radius:8px;padding:.35rem .5rem;background:#e6f2fe;color:#205883;font-size:.73rem;font-weight:650}
+.tn-type-count strong{font-size:1.15rem;min-width:1.4em;text-align:center;line-height:1.3;font-variant-numeric:tabular-nums}
+.tn-type-count[data-status="ANDAMENTO"]{background:#e9f5fa;color:#165064}
+.tn-type-count[data-status="PENDENTE"]{background:#fff2d9;color:#75531a}
+.tn-type-count[data-status="FINALIZADO"]{background:#e3f6ec;color:#176341}
+.tn-type-action{font-size:.84rem;font-weight:750;color:#066184}
+.tn-back-types{display:inline-flex;align-items:center;padding:.6rem .85rem;border-radius:.6rem;text-decoration:none}

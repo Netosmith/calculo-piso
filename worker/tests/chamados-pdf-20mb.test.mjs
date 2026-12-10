@@ -63,7 +63,7 @@ test("download de documentos grandes reconstitui o PDF em partes",()=>{
 });
 test("novo cache no navegador e aviso de protocolo corrigido",()=>{
  assert.match(solicitation,/20261209-chamados-tipos-v1/);
- assert.match(execution,/20261210-execucao-por-tipo-v1/);
+ assert.match(execution,/20261210-execucao-por-tipo-v2/);
  assert.doesNotMatch(ui,/Enviando solicitação\.\.\. Aguardando confirmação do protocolo/);
  assert.match(ui,/Registrando protocolo e validando os dados/);
 });

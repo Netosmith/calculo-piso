@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - 'assets/js/fretes-simulador.js'
+      - 'assets/js/fretes-atualizacao.js'
+      - 'assets/js/fretes.js'
+      - 'worker/tests/fretes-atualizacao.test.mjs'
       - 'assets/css/fretes-simulador.css'
       - 'pages/fretes.html'
       - 'pages/fretes2.html'
@@ -13,6 +16,9 @@ on:
   pull_request:
     paths:
       - 'assets/js/fretes-simulador.js'
+      - 'assets/js/fretes-atualizacao.js'
+      - 'assets/js/fretes.js'
+      - 'worker/tests/fretes-atualizacao.test.mjs'
       - 'assets/css/fretes-simulador.css'
       - 'pages/fretes.html'
       - 'pages/fretes2.html'
@@ -33,4 +39,4 @@ jobs:
       - name: Verificar JavaScript e fórmulas
         run: |
           node --check assets/js/fretes-simulador.js
-          node --test worker/tests/fretes-simulador-2026.test.mjs
+          node --test worker/tests/fretes-simulador-2026.test.mjs worker/tests/fretes-atualizacao.test.mjs

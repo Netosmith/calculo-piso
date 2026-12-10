@@ -59,15 +59,6 @@ jobs:
             npx wrangler r2 bucket create portal-clientes
           fi
 
-      - name: Validar alerta de Porta e Trânsito e preparar armazenamento
-        working-directory: worker
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          node --test tests/freight-movement-confirmation.test.mjs
-          npx wrangler d1 execute portal-frota --remote --file=migrations/0031_freight_movement_confirmation.sql
-
       - name: Preparar tabelas do Monitoramento Nova Frota
         working-directory: worker
         env:

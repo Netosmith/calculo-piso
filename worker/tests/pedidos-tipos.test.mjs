@@ -173,3 +173,15 @@ test("GR, estadia e diversos: dados específicos, compatibilidade D1 e validaç�
   assert.ok(admin.includes('data-ped-exec-kind="'+k+'"'));
  }
 });
+
+test("seleção de base aceita só GO ou MT e preserva chamados antigos",()=>{
+ const valid={tipoSolicitacao:"DIVERSOS",dadosEspecificos:{assuntoDiversos:"Exemplo",descricaoDiversos:"Registro de validação."}};
+ for(const [input,expected] of [["go","GO"],["MT","MT"]]){
+  const row=normalizedFields({...valid,baseExecucao:input});
+  assert.equal(row.baseExecucao,expected);
+  assert.equal(row.dadosEspecificos.baseExecucao,expected);
+ }
+ for(const baseExecucao of ["","TODOS","SP",null])assert.throws(()=>normalizedFields({...valid,baseExecucao}),/Selecione a base/);
+ assert.equal(normalizedFields(valid).baseExecucao,undefined);
+ assert.equal(normalizedFields({...valid,dadosEspecificos:{...valid.dadosEspecificos,baseExecucao:"MT"}}).dadosEspecificos.baseExecucao,undefined);
+});

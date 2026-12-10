@@ -67,7 +67,7 @@ function publicSummary(row){
  return {
   id:String(row.id||""),protocolo:String(row.protocolo||""),
   numero:Number(row.numero)||0,tipoSolicitacao:String(row.tipoSolicitacao||"PEDIDO"),
-  status:String(row.status||""),solicitante:String(row.solicitante||""),
+  status:String(row.status||""),baseExecucao:["GO","MT"].includes(row.baseExecucao)?row.baseExecucao:"",solicitante:String(row.solicitante||""),
   nomeSolicitante:String(row.nomeSolicitante||""),executor:String(row.executor||""),
   criadoEm:String(row.criadoEm||""),atualizadoEm:String(row.atualizadoEm||""),
   enviadoEm:String(row.enviadoEm||""),transferenciaAnexos:row.transferenciaAnexos||null,numeroPedidoSistema:"",
@@ -248,7 +248,7 @@ export async function sheetsGateway(request,p,view,flags,executor,kinds,conf,opt
     const result=await callScript(conf,p.id,options.sheetId,"capabilities",ctx);
     return success({modo:"sheets",movimentacaoLivre:result.mover===true,
      salvarObservacao:result.observacao===true,anexosEmFila:result.anexosEmFila===true,anexosGrandes:result.anexosGrandes===true,
-     limiteMB:result.anexosGrandes===true?20:6,novosTiposChamados:result.novosTiposChamados===true,versao:String(result.build||"desconhecida")});
+     limiteMB:result.anexosGrandes===true?20:6,novosTiposChamados:result.novosTiposChamados===true,basesExecucao:result.basesExecucao===true,versao:String(result.build||"desconhecida")});
    }catch(error){
     if(/Opera(?:ç|c)(?:ã|a)o (?:de chamados )?desconhecida|atualize a implantação do Apps Script/i.test(String(error?.message||"")))
      return success({modo:"sheets",movimentacaoLivre:false,salvarObservacao:false,
@@ -314,6 +314,10 @@ export async function sheetsGateway(request,p,view,flags,executor,kinds,conf,opt
    const internal={...ctx,superAdmin:true,sharedMonitor:action==="list"};
    const result=await callScript(conf,p.id,options.sheetId,action,internal,data,ticketId);
    return success(action==="list"?sharedList(result,p):sharedDetail(result,p));
+  }
+  if((action==="create"||action==="updateDraft")&&data.fields?.baseExecucao){
+   const capabilities=await callScript(conf,p.id,options.sheetId,"capabilities",ctx);
+   if(capabilities.basesExecucao!==true)return errorResponse("A integração desta transportadora precisa ser atualizada antes de gravar a base GO/MT.",409);
   }
   const result=await callScript(conf,p.id,options.sheetId,action,ctx,data,ticketId);
   if(action==="downloadChunk"){

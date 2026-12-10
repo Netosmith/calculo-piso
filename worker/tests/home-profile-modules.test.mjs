@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {Script} from "node:vm";
+import {Script,runInNewContext} from "node:vm";
 
 const read=path=>readFileSync(new URL("../../"+path,import.meta.url),"utf8");
 const optional=["cadastro-solicitacoes","execucao-cadastros",
@@ -25,10 +25,44 @@ test("Concessão do perfil não fica presa à confirmação que ela mesma aguard
  const auth=read("assets/js/auth.js");
  assert.ok(auth.includes('const PORTAL_OPTIONAL_FLAGS='));
  assert.match(auth,/if\(PORTAL_OPTIONAL_FLAGS\[feature\]\)\{[\s\S]*?context!=="navigation"\|\|optionalModuleConfirmed\(feature\)/);
- assert.ok(auth.includes('void refreshOptionalNavGrants(session)'));
  assert.ok(auth.includes('window.addEventListener("portal:modules-confirmed"'));
  for(const module of optional)assert.ok(auth.includes('"'+module+'"'),module);
  assert.doesNotThrow(()=>new Script(auth));
+});
+
+test("Autenticação termina sem esperar confirmações e a barra atualiza só ao final",async()=>{
+ const auth=read("assets/js/auth.js");
+ const boot=auth.slice(auth.indexOf("window.portalAuthReady = refreshPortalSession()"),
+  auth.indexOf("// Carrega a implementação da tela Patrimônio BR"));
+ const deferred=()=>{
+  let resolve;
+  const promise=new Promise(callback=>{resolve=callback;});
+  return {promise,resolve};
+ };
+ const admin=deferred(),optional=deferred(),calls=[];
+ const session={usuario:"TESTE",transportadoraId:"nova-frota"};
+ const window={location:{pathname:"/pages/calculo-antt.html"},dispatchEvent:e=>calls.push(e.type)};
+ runInNewContext(boot,{
+  window,CustomEvent:class{constructor(type){this.type=type;}},
+  refreshPortalSession:async()=>session,refreshNovaFrotaModuleGrants:async()=>{},
+  enforceNovaFrotaPageGrant:()=>true,isAuthedHome:()=>true,
+  verifyPortalSuperAdminNav:s=>{assert.equal(s,session);return admin.promise;},
+  refreshOptionalNavGrants:s=>{assert.equal(s,session);calls.push("check");return optional.promise;},
+  renderPortalGlobalNav:()=>calls.push("nav")
+ });
+ let timeout;
+ try{
+  assert.equal(await Promise.race([window.portalAuthReady,new Promise((_,reject)=>{
+   timeout=setTimeout(()=>reject(new Error("A autenticação ficou esperando a barra")),1000);
+  })]),session);
+ }finally{clearTimeout(timeout);}
+ assert.deepEqual(calls,["portal:session","check"]);
+ admin.resolve();
+ await new Promise(setImmediate);
+ assert.deepEqual(calls,["portal:session","check"]);
+ optional.resolve();
+ await new Promise(setImmediate);
+ assert.deepEqual(calls,["portal:session","check","nav"]);
 });
 
 test("Execução aguarda confirmação separada da API, sem liberar só pela marcação",()=>{

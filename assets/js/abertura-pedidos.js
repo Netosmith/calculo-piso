@@ -524,12 +524,13 @@ function render(){
  }
  ensureBoard();
  const f=$("tnFilter").value,t=$("tnTypeFilter")?.value||"",q=$("tnSearch").value.trim().toUpperCase();
+ const base=execution?activeExecutionBase:executionBase($("tnFollowBase")?.value);
  const groups=Object.fromEntries(STATES.map(([key])=>[key,[]]));
  const totals=Object.fromEntries(STATES.map(([key])=>[key,0]));
  const mine=[];
  const drafts=[];
  for(const row of chamados){
-  if(execution&&activeExecutionBase&&row.baseExecucao!==activeExecutionBase)continue;
+  if(base&&row.baseExecucao!==base)continue;
   if((!t||kindOf(row)===t)&&Object.hasOwn(totals,row.status))totals[row.status]++;
   const visible=(!t||kindOf(row)===t)&&matches(row,q);
   if(!visible)continue;
@@ -1336,6 +1337,7 @@ document.querySelectorAll("[data-close]").forEach(btn=>btn.onclick=()=>hideDialo
 $("tnPreviewDialog").addEventListener("close",clearPreview);
 $("tnRefresh").onclick=()=>refresh().catch(e=>inform(e.message,true));
 $("tnFilter").onchange=render;$("tnTypeFilter").onchange=render;
+if($("tnFollowBase"))$("tnFollowBase").onchange=render;
 $("tnSearch").oninput=()=>{
  cancelAnimationFrame(searchFrame);searchFrame=requestAnimationFrame(render);
 };

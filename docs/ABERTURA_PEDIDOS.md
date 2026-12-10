@@ -64,3 +64,10 @@ A migração `worker/migrations/super-admin/0010_chamados_financeiro.sql` adicio
 Os três tipos usam o mesmo protocolo, quadro, histórico e regras de acesso. No **Super Admin → Perfis e Acessos → Pedido Execução**, confira se a equipe de cada empresa tem os novos tipos atribuídos. A solicitação de pagamento comum e o pagamento de guia não foram substituídos.
 
 Em D1 não há nova migração: as categorias usam a coluna já existente `categoria_chamado`. Nas empresas em modo Google Sheets, publique uma nova versão do arquivo `CHAMADOS_PEDIDOS_SHEETS_APPS_SCRIPT.gs` na implantação privada existente, sem trocar URL, ID de planilha, pasta nem segredos. Os tipos anteriores continuam funcionando sem essa publicação; os novos só permitem envio quando o script anunciar suporte. A aba `CHAMADOS_COMPLEMENTOS` será criada na primeira gravação de detalhes novos, preservando as abas anteriores.
+
+### Base das solicitações (GO/MT)
+
+O solicitante escolhe a base no início do formulário. O filtro de execução fica no resumo por tipo e no quadro, e mantém a seleção na navegação. “Todos” inclui as solicitações antigas sem base; não há classificação retroativa nem mudança de permissões entre bases.
+
+- D1: a base é validada no Worker e guardada no JSON já existente, sem migração de banco.
+- Google Sheets: atualize o arquivo `CHAMADOS_PEDIDOS_SHEETS_APPS_SCRIPT.gs` na **implantação existente** de cada transportadora; mantenha a mesma URL e propriedades. A versão anuncia `basesExecucao` no endpoint de capacidades e acrescenta `BASE_EXECUCAO` ao fim de SOLICITACOES. Não transfere ou reclassifica registros antigos. O portal só oferece gravação da base quando o armazenamento confirma suporte.

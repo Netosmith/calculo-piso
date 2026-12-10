@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Execução de Solicitações | Portal Frete</title>
-<link rel="stylesheet" href="../assets/css/app.css"><link rel="stylesheet" href="../assets/css/cadastro-solicitacoes.css?v=10-autosave-checklist"><link rel="stylesheet" href="../assets/css/troca-notas.css?v=1"><link rel="stylesheet" href="../assets/css/abertura-pedidos.css?v=20261210-execucao-por-tipo-v2"></head><body class="cadastro-app troca-app pedidos-app" data-pedidos-visao="execucao"><main class="cad-shell exec-console-shell">
+<link rel="stylesheet" href="../assets/css/app.css"><link rel="stylesheet" href="../assets/css/cadastro-solicitacoes.css?v=10-autosave-checklist"><link rel="stylesheet" href="../assets/css/troca-notas.css?v=1"><link rel="stylesheet" href="../assets/css/abertura-pedidos.css?v=20261210-base-go-mt-v1"></head><body class="cadastro-app troca-app pedidos-app" data-pedidos-visao="execucao"><main class="cad-shell exec-console-shell">
 <section class="cad-hero tn-command-hero">
  <div class="tn-command-copy">
   <span class="eyebrow"><span class="pulse"></span> OPERACIONAL · CENTRAL DE EXECUÇÕES</span>
@@ -19,13 +19,13 @@
 </section>
 <section id="tnTypeOverview" class="tn-type-overview" aria-labelledby="tnTypeTitle">
  <div class="tn-type-caption"><div><span class="eyebrow">VISÃO DA OPERAÇÃO</span><h2 id="tnTypeTitle" tabindex="-1">Solicitações por tipo</h2><p>Escolha um tipo para abrir seu quadro de execução.</p></div>
- <button id="tnTypeRefresh" type="button" class="secondary" disabled>Atualizar contagens</button></div>
+ <div class="tn-base-tools"><label class="tn-base-filter" for="tnTypeBase"><strong>Base</strong><select id="tnTypeBase"><option value="">Todos</option><option value="GO">GO · Goiás</option><option value="MT">MT · Mato Grosso</option></select></label><button id="tnTypeRefresh" type="button" class="secondary" disabled>Atualizar contagens</button></div></div>
  <p id="tnTypeStatus" class="tn-type-status" role="status">Validando acesso à execução…</p>
  <div id="tnTypeCards" class="tn-type-grid"></div>
 </section>
 <section id="tnTypePanelHeader" class="tn-type-caption tn-type-panel-header" hidden>
  <div><span class="eyebrow">EXECUÇÃO POR TIPO</span><h2 id="tnTypePanelTitle" tabindex="-1"></h2></div>
- <a id="tnBackTypes" class="secondary tn-back-types" href="?">← Todos os tipos</a>
+ <div class="tn-base-tools"><label class="tn-base-filter" for="tnPanelBase"><strong>Base</strong><select id="tnPanelBase"><option value="">Todos</option><option value="GO">GO · Goiás</option><option value="MT">MT · Mato Grosso</option></select></label><a id="tnBackTypes" class="secondary tn-back-types" href="?">← Todos os tipos</a></div>
 </section>
 <section class="tn-exec-overview" id="tnOpsOverview" aria-label="Resumo dos chamados" hidden>
  <div class="tn-overview-caption"><div><span class="eyebrow">VISÃO DA OPERAÇÃO</span><strong>Painel sincronizado</strong></div><small><b data-ops-total>0</b> chamados na operação de hoje</small></div>
@@ -50,7 +50,7 @@
 <div id="tnHistoryList" class="pedidos-history-list"></div>
 <div class="pedidos-history-next"><button id="tnHistoryMore" type="button" class="secondary" hidden>Carregar mais resultados</button></div>
 </details></main><dialog id="tnDetailDialog" class="cad-dialog detail"><div class="cad-dialog-head"><div><span class="eyebrow" id="tnDetailProtocol">PEDIDO</span><h2 id="tnDetailTitle">Detalhes do pedido</h2><p id="tnDetailMeta"></p></div><button type="button" class="cad-close" data-close="tnDetailDialog">✕</button></div>
-<div class="cad-detail-summary"><span id="tnDetailTipo" class="pedido-tipo-badge" data-kind="PEDIDO">Abertura de pedido</span><span id="tnDetailStatus" class="cad-status">Fila</span><span id="tnDetailOwner" class="cad-detail-owner"></span><span id="pedProofFlag" class="pedido-proof-flag" hidden></span></div>
+<div class="cad-detail-summary"><span id="tnDetailTipo" class="pedido-tipo-badge" data-kind="PEDIDO">Abertura de pedido</span><span id="tnDetailBase" class="tn-base-tag"></span><span id="tnDetailStatus" class="cad-status">Fila</span><span id="tnDetailOwner" class="cad-detail-owner"></span><span id="pedProofFlag" class="pedido-proof-flag" hidden></span></div>
 <section id="pedAdminActions" class="pedidos-admin-actions" hidden>
  <h3>Gestão de chamados · Super Admin</h3>
  <p>Corrija informações sem alterar a etapa ou apagar o histórico. Excluir da operação é reversível: o registro e os anexos ficam preservados até uma exclusão definitiva futura.</p>
@@ -76,4 +76,4 @@
 <label id="pedSystemNumberInputWrap" hidden>Número do pedido no sistema (se disponível)<input type="text" name="numeroPedidoSistema" maxlength="120" placeholder="Opcional ao mover; informe quando disponível" autocomplete="off"></label>
 <label>Motivo / atualização<textarea name="motivo" maxlength="1800" rows="3" placeholder="Explique uma pendência, se houver"></textarea></label><button class="primary" type="submit">Salvar etapa / motivo</button></form><div id="pedProofSection" class="pedido-proof-upload" hidden><h4>Comprovante de pagamento</h4><p>Após finalizar o chamado, anexe o comprovante para o solicitante.</p><input id="pedProofFile" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp"><button id="pedProofSend" type="button" class="secondary">Anexar comprovante</button></div></div>
 <h3>Mensagens e pendências</h3><div class="cad-messages" id="tnMessages"></div><form id="tnChatForm"><label>Nova mensagem<textarea name="texto" maxlength="1800" rows="3" required></textarea></label><button type="submit" class="secondary">Enviar mensagem</button></form></aside></div></dialog>
-<dialog id="tnPreviewDialog" class="cad-dialog cad-preview-dialog"><div class="cad-dialog-head"><h2 id="tnPreviewTitle">Documento</h2><button type="button" data-close="tnPreviewDialog" class="cad-close">✕</button></div><div id="tnPreviewBody" class="cad-preview-body"></div><div class="cad-preview-footer"><button id="tnDownload" type="button" class="secondary">Baixar documento</button><button type="button" class="secondary" data-close="tnPreviewDialog">Fechar</button></div></dialog><script src="../assets/js/api.js?v=20261107-client-logo-1"></script><script src="../assets/js/auth.js?v=20261119-ocr-1"></script><script src="../assets/js/abertura-pedidos.js?v=20261210-execucao-por-tipo-v2"></script></body></html>
+<dialog id="tnPreviewDialog" class="cad-dialog cad-preview-dialog"><div class="cad-dialog-head"><h2 id="tnPreviewTitle">Documento</h2><button type="button" data-close="tnPreviewDialog" class="cad-close">✕</button></div><div id="tnPreviewBody" class="cad-preview-body"></div><div class="cad-preview-footer"><button id="tnDownload" type="button" class="secondary">Baixar documento</button><button type="button" class="secondary" data-close="tnPreviewDialog">Fechar</button></div></dialog><script src="../assets/js/api.js?v=20261107-client-logo-1"></script><script src="../assets/js/auth.js?v=20261119-ocr-1"></script><script src="../assets/js/abertura-pedidos.js?v=20261210-base-go-mt-v1"></script></body></html>

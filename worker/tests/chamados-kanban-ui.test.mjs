@@ -112,8 +112,8 @@ test("painéis conservam histórico, detalhes e sincronização",()=>{
  assert.match(execution,/<option value="FILA">FILA<\/option>/);
  assert.match(css,/tn-drop-valid/);
  assert.match(css,/tn-move-dialog/);
- assert.match(execution,/20261210-execucao-por-tipo-v2/);
- assert.match(requester,/20261209-chamados-tipos-v1/);
+ assert.match(execution,/20261210-base-go-mt-v1/);
+ assert.match(requester,/20261210-base-go-mt-v1/);
  assert.match(js,/if\(lane\.signature!==signature\)/);
 });
 
@@ -129,6 +129,11 @@ test("central de execução conta apenas tipos liberados, com os estados atuais"
   PEDIDO:{FILA:2,ANDAMENTO:0,PENDENTE:0,FINALIZADO:0},GR:{FILA:0,ANDAMENTO:1,PENDENTE:1,FINALIZADO:1},
   DIVERSOS:{FILA:0,ANDAMENTO:0,PENDENTE:0,FINALIZADO:0}
  });
+ const filtered=count([{...row("GR","FILA"),baseExecucao:"GO"},{...row("GR","FILA"),baseExecucao:"MT"},row("GR","FILA")],["GR"],"MT");
+ assert.equal(filtered.get("GR").FILA,1);
+ assert.match(execution,/id="tnTypeBase"/);
+ assert.match(execution,/id="tnPanelBase"/);
+ assert.match(requester,/name="baseExecucao"/);
  assert.match(execution,/id="tnTypeOverview"/);
  assert.match(execution,/id="tnTypeWorkboard" hidden/);
  assert.match(js,/for\(const option of \$\("tnTypeFilter"\)\.options\)/);

@@ -116,10 +116,15 @@ async function drive(conf,tenantId,action,data){
 }
 const FIELDS=[["email",150,0],["nomeSolicitante",140,1],["telefoneWhats",65,1],["unidadeEmbarque",140,1],["numeroPedidoOC",120,1],["nfeManifestada",140,1],["tomadorCnpj",140,1],["coletaIe",140,1],["entregaCnpj",140,1],["entregaIe",140,1],["freteEmpresa",80,1],["freteMotorista",80,1],["adiantamentoPct",50,1],["icms",80,0],["produto",140,1],["especie",140,1],["tag",140,1],["obs",2200,0],["coordenadasColeta",160,0],["coordenadasEntrega",160,0]];
 const COLUMNS={"email":"email","nomeSolicitante":"nome_solicitante","telefoneWhats":"telefone_whats","unidadeEmbarque":"unidade_embarque","numeroPedidoOC":"numero_pedido_oc","nfeManifestada":"nfe_manifestada","tomadorCnpj":"tomador_cnpj","coletaIe":"coleta_ie","entregaCnpj":"entrega_cnpj","entregaIe":"entrega_ie","freteEmpresa":"frete_empresa","freteMotorista":"frete_motorista","adiantamentoPct":"adiantamento_pct","icms":"icms","produto":"produto","especie":"especie","tag":"tag","obs":"obs","coordenadasColeta":"coordenadas_coleta","coordenadasEntrega":"coordenadas_entrega"};
+const knownExecutionBase=value=>value==="GO"||value==="MT"?value:"";
+const decodeExtras=value=>{try{const x=JSON.parse(value||"{}");return x&&typeof x==="object"&&!Array.isArray(x)?x:{};}catch{return {};}};
 export function normalizedFields(b,requester=""){
  const kind=String(b.tipoSolicitacao||"PEDIDO").trim().toUpperCase();
  if(!Object.hasOwn(TIPOS_SOLICITACAO,kind))throw Error("Tipo de solicitação inválido.");
+ const base=String(b.baseExecucao??"").trim().toUpperCase();
+ if(Object.hasOwn(b,"baseExecucao")&&!knownExecutionBase(base))throw Error("Selecione a base GO ou MT.");
  const result={tipoSolicitacao:kind,dadosEspecificos:{}};
+ if(base){result.baseExecucao=base;result.dadosEspecificos.baseExecucao=base;}
  for(const [name,max,required] of FIELDS){
   const input=b[name];
   if(input===undefined||input===null||input===""){
@@ -172,10 +177,10 @@ function proofSlotFor(kind){
 }
 const effectiveKind=row=>row.categoria_chamado||row.tipo_solicitacao||"PEDIDO";
 const ticketView=x=>{
- let extras={};try{extras=JSON.parse(x.dados_especificos_json||"{}");}catch{extras={};}
+ const extras=decodeExtras(x.dados_especificos_json);
  const tipo=Object.hasOwn(TIPOS_SOLICITACAO,effectiveKind(x))?effectiveKind(x):"PEDIDO";
  const item={id:x.id,protocolo:x.protocolo,numero:x.numero,solicitante:x.solicitante_id,executor:x.executor_id,
-  tipoSolicitacao:tipo,dadosEspecificos:extras,
+  tipoSolicitacao:tipo,baseExecucao:knownExecutionBase(extras.baseExecucao),dadosEspecificos:extras,
   status:x.status,motivo:x.motivo||"",numeroPedidoSistema:x.numero_pedido_sistema||"",
   criadoEm:x.criado_em,atualizadoEm:x.atualizado_em,enviadoEm:x.enviado_em,
   excluidoEm:x.excluido_em||"",excluidoPor:x.excluido_por||""};
@@ -186,7 +191,7 @@ const ticketView=x=>{
 const publicTicket=row=>{
  const x=ticketView(row);
  return {id:x.id,protocolo:x.protocolo,numero:x.numero,tipoSolicitacao:x.tipoSolicitacao,
-  status:x.status,solicitante:x.solicitante,nomeSolicitante:x.nomeSolicitante,
+  status:x.status,baseExecucao:x.baseExecucao,solicitante:x.solicitante,nomeSolicitante:x.nomeSolicitante,
   executor:x.executor,criadoEm:x.criadoEm,atualizadoEm:x.atualizadoEm,
   enviadoEm:x.enviadoEm,numeroPedidoSistema:"",dadosEspecificos:{},numeroPedidoOC:"",motivo:""};
 };
@@ -196,7 +201,7 @@ const executionBoardTicket=row=>{
  const kind=Object.hasOwn(TIPOS_SOLICITACAO,effectiveKind(row))?effectiveKind(row):"PEDIDO";
  const item={
   id:row.id,protocolo:row.protocolo,numero:row.numero,
-  tipoSolicitacao:kind,status:row.status,solicitante:row.solicitante_id,
+  tipoSolicitacao:kind,baseExecucao:knownExecutionBase(decodeExtras(row.dados_especificos_json).baseExecucao),status:row.status,solicitante:row.solicitante_id,
   nomeSolicitante:row.nome_solicitante||row.solicitante_id||"",
   executor:row.executor_id||"",motivo:row.motivo||"",criadoEm:row.criado_em,
   atualizadoEm:row.atualizado_em,enviadoEm:row.enviado_em,
@@ -282,7 +287,7 @@ export async function aberturaPedidosController(req,env){
  if(path.startsWith("/sheets/"))
   return sheetsAdmin(req,env,p,view,flags,executor,kinds,conf,googleSheets);
  if(path==="/config"&&req.method==="GET")
-  return success({empresa:p.id,solicitacoesHabilitadas:flags.publico,podeCriar:flags.solicitar,execucaoHabilitada:flags.executar,executor,tiposLiberados:execView?kinds:[],superAdmin:p.ownerSupport===true,armazenamentoConfigurado:!!conf,armazenamentoChamados:googleSheets.mode});
+  return success({empresa:p.id,solicitacoesHabilitadas:flags.publico,podeCriar:flags.solicitar,execucaoHabilitada:flags.executar,executor,tiposLiberados:execView?kinds:[],superAdmin:p.ownerSupport===true,armazenamentoConfigurado:!!conf,armazenamentoChamados:googleSheets.mode,basesExecucao:googleSheets.mode==="d1"});
  if(execView&&!executor)return err("Execução de Abertura de Pedidos não liberada para este usuário.",403);
  if(!execView&&!flags.publico)return err("Solicitações / Chamados não habilitado nesta transportadora.",403);
  const collaborativePendingWrite=!execView&&req.method==="POST"&&
@@ -293,7 +298,7 @@ export async function aberturaPedidosController(req,env){
   if(googleSheets.mode==="sheets")
    return await sheetsGateway(req,p,view,flags,executor,kinds,conf,googleSheets,normalizedFields);
   if(path==="/capacidades"&&req.method==="GET")
-   return success({modo:"d1",movimentacaoLivre:true,salvarObservacao:true,anexosEmFila:true,anexosGrandes:true,limiteMB:20,novosTiposChamados:true});
+   return success({modo:"d1",movimentacaoLivre:true,salvarObservacao:true,anexosEmFila:true,anexosGrandes:true,limiteMB:20,novosTiposChamados:true,basesExecucao:true});
   if(path==="/historico"&&req.method==="GET"){
    // Consulta independente do quadro de 500 registros. Finalizados não expiram.
    // Somente o Super Admin acessa "todos" e os retirados da operação.
@@ -445,7 +450,7 @@ export async function aberturaPedidosController(req,env){
      return err("Para mudar a forma de pagamento, crie um novo chamado ou solicite suporte técnico.",409);
     data[campo]=novo;
     if(NOVOS_TIPOS_CHAMADOS.includes(effectiveKind(row))){
-     try{data=normalizedFields({tipoSolicitacao:effectiveKind(row),dadosEspecificos:data}).dadosEspecificos;novo=data[campo];}
+     try{data=normalizedFields({tipoSolicitacao:effectiveKind(row),dadosEspecificos:data,...(knownExecutionBase(data.baseExecucao)?{baseExecucao:data.baseExecucao}:{})}).dadosEspecificos;novo=data[campo];}
      catch(error){return err(error.message,400);}
     }
     statement=db.prepare("UPDATE portal_pedidos_tickets SET dados_especificos_json=?,atualizado_em=CURRENT_TIMESTAMP WHERE id=? AND tenant_id=?")
@@ -478,6 +483,8 @@ export async function aberturaPedidosController(req,env){
       (row.status==="RASCUNHO"&&!owner))
      return err("Somente o autor edita rascunhos; pendências podem ser corrigidas pela equipe.",403);
     const b=await bodyJson(req,12000),values=normalizedFields(b,p.user);
+    const savedBase=knownExecutionBase(decodeExtras(row.dados_especificos_json).baseExecucao);
+    if(savedBase&&!values.baseExecucao)values.dadosEspecificos.baseExecucao=savedBase;
     if(values.tipoSolicitacao!==effectiveKind(row))
      return err("O tipo do chamado não pode ser alterado durante a correção.",409);
     const columns=[...Object.values(COLUMNS),"tipo_solicitacao","categoria_chamado","dados_especificos_json"],keys=Object.keys(COLUMNS);

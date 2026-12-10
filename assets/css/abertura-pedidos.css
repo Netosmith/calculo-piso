@@ -564,3 +564,10 @@ body.pedidos-app :is(.pedido-tipo-badge,.pedido-category-ticket)[data-kind="DIVE
 .tn-type-count[data-status="FINALIZADO"]{background:#e3f6ec;color:#176341}
 .tn-type-action{font-size:.84rem;font-weight:750;color:#066184}
 .tn-back-types{display:inline-flex;align-items:center;padding:.6rem .85rem;border-radius:.6rem;text-decoration:none}
+
+.tn-base-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tn-base-filter,.tn-base-field label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#174863}
+.tn-base-filter select,.tn-base-field select{min-height:38px;border:1px solid #cbdde9;border-radius:9px;background:#f5faff;padding:6px 10px;color:#143d57;font:inherit}
+.tn-base-field{background:#ecf5fc;border:1px solid #cee0ee;border-radius:10px;padding:12px;margin-bottom:12px}
+.tn-base-field[hidden],#tnBaseUnavailable[hidden]{display:none!important}
+.tn-base-tag{display:inline-flex;width:fit-content;border-radius:999px;padding:2px 7px;font-size:.71rem;font-weight:750;color:#23536e;background:#e9f3fa}

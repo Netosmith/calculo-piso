@@ -138,7 +138,7 @@ var CM_CACHE_={};
 var CM_TABS_={};
 var CM_INDEX_={};
 var CM_SPECS={
- SOLICITACOES:["ID","TRANSPORTADORA","PROTOCOLO","NUMERO","TIPO","STATUS","SOLICITANTE","NOME_SOLICITANTE","EXECUTOR","NUMERO_PEDIDO_SISTEMA","MOTIVO","CRIADO_EM","ATUALIZADO_EM","ENVIADO_EM","EXCLUIDO_EM","EXCLUIDO_POR","MOTIVO_EXCLUSAO"],
+ SOLICITACOES:["ID","TRANSPORTADORA","PROTOCOLO","NUMERO","TIPO","STATUS","SOLICITANTE","NOME_SOLICITANTE","EXECUTOR","NUMERO_PEDIDO_SISTEMA","MOTIVO","CRIADO_EM","ATUALIZADO_EM","ENVIADO_EM","EXCLUIDO_EM","EXCLUIDO_POR","MOTIVO_EXCLUSAO","BASE_EXECUCAO"],
  PEDIDOS_DETALHES:["CHAMADO_ID","EMAIL","TELEFONE_WHATS","UNIDADE_EMBARQUE","NUMERO_PEDIDO_OC","NFE_MANIFESTADA","TOMADOR_CNPJ","COLETA_IE","ENTREGA_CNPJ","ENTREGA_IE","FRETE_EMPRESA","FRETE_MOTORISTA","ADIANTAMENTO_PCT","ICMS","PRODUTO","ESPECIE","TAG","OBS","COORDENADAS_COLETA","COORDENADAS_ENTREGA"],
  CORRECOES:["CHAMADO_ID","NUMERO_PEDIDO_CORRECAO","TEXTO_CORRECAO","NUMERO_CTE","DESCRICAO_COMPLEMENTO","DOCUMENTO_TIPO","NUMERO_DOCUMENTO","TEXTO_CARTA"],
  PAGAMENTOS:["CHAMADO_ID","CTE_PAGAMENTO","PLACA_PAGAMENTO","NOME_BENEFICIARIO","CPF_CNPJ_PAGAMENTO","FORMA_PAGAMENTO","ETAPA_PAGAMENTO","PIX_PAGAMENTO","BANCO_PAGAMENTO","AGENCIA_PAGAMENTO","CONTA_PAGAMENTO","CTE_GUIA","NF_GUIA"],
@@ -200,6 +200,10 @@ function cmTab_(ss,name){
  var tab=ss.getSheetByName(name);
  if(!tab)throw new Error("Planilha sem a aba "+name+".");
  var expected=CM_SPECS[name],actual=tab.getRange(1,1,1,expected.length).getValues()[0].map(String);
+ if(name==="SOLICITACOES"&&actual[expected.length-1]===""&&
+   expected.slice(0,-1).every(function(k,i){return actual[i]===k;})){
+  tab.getRange(1,expected.length).setValue("BASE_EXECUCAO");actual[expected.length-1]="BASE_EXECUCAO";
+ }
  if(expected.some(function(k,i){return actual[i]!==k;}))
   throw new Error("Cabeçalho alterado na aba "+name+". Corrija antes de continuar.");
  return CM_TABS_[name]=tab;
@@ -304,10 +308,11 @@ function cmUploadState_(ss,tenant,id){
  }
  return CM_UPLOAD_STATES_[tenant+"|"+id]||null;
 }
+function cmExecutionBase_(value){var base=cmRaw_(value);return base==="GO"||base==="MT"?base:"";}
 function cmPublicTicket_(main){
  return {id:cmRaw_(main.ID),protocolo:cmRaw_(main.PROTOCOLO),numero:Number(main.NUMERO)||0,
   solicitante:cmRaw_(main.SOLICITANTE),nomeSolicitante:cmRaw_(main.NOME_SOLICITANTE),
-  executor:cmRaw_(main.EXECUTOR),tipoSolicitacao:cmRaw_(main.TIPO)||"PEDIDO",
+  executor:cmRaw_(main.EXECUTOR),tipoSolicitacao:cmRaw_(main.TIPO)||"PEDIDO",baseExecucao:cmExecutionBase_(main.BASE_EXECUCAO),
   status:cmRaw_(main.STATUS),criadoEm:cmRaw_(main.CRIADO_EM),
   atualizadoEm:cmRaw_(main.ATUALIZADO_EM),enviadoEm:cmRaw_(main.ENVIADO_EM),
   numeroPedidoSistema:"",motivo:"",dadosEspecificos:{},numeroPedidoOC:""};
@@ -358,7 +363,7 @@ function cmTicket_(ss,main){
   id:cmRaw_(main.ID),protocolo:cmRaw_(main.PROTOCOLO),
   numero:Number(main.NUMERO)||0,solicitante:cmRaw_(main.SOLICITANTE),
   nomeSolicitante:cmRaw_(main.NOME_SOLICITANTE),
-  executor:cmRaw_(main.EXECUTOR),tipoSolicitacao:cmRaw_(main.TIPO)||"PEDIDO",
+  executor:cmRaw_(main.EXECUTOR),tipoSolicitacao:cmRaw_(main.TIPO)||"PEDIDO",baseExecucao:cmExecutionBase_(main.BASE_EXECUCAO),
   status:cmRaw_(main.STATUS),numeroPedidoSistema:cmRaw_(main.NUMERO_PEDIDO_SISTEMA),
   motivo:cmRaw_(main.MOTIVO),criadoEm:cmRaw_(main.CRIADO_EM),
   atualizadoEm:cmRaw_(main.ATUALIZADO_EM),enviadoEm:cmRaw_(main.ENVIADO_EM),
@@ -417,7 +422,8 @@ function cmSaveMain_(ss,p,obj){
   NOME_SOLICITANTE:obj.nomeSolicitante,EXECUTOR:obj.executor,
   NUMERO_PEDIDO_SISTEMA:obj.numeroPedidoSistema,MOTIVO:obj.motivo,
   CRIADO_EM:obj.criadoEm,ATUALIZADO_EM:obj.atualizadoEm,ENVIADO_EM:obj.enviadoEm,
-  EXCLUIDO_EM:obj.excluidoEm,EXCLUIDO_POR:obj.excluidoPor,MOTIVO_EXCLUSAO:obj.excluidoMotivo
+  EXCLUIDO_EM:obj.excluidoEm,EXCLUIDO_POR:obj.excluidoPor,MOTIVO_EXCLUSAO:obj.excluidoMotivo,
+  BASE_EXECUCAO:cmExecutionBase_(obj.baseExecucao||(obj.dadosEspecificos||{}).baseExecucao)
  };
  cmPut_(ss,"SOLICITACOES",doc,"ID");
  cmUpdateDetails_(ss,obj.id,obj,obj.dadosEspecificos||{});
@@ -529,7 +535,7 @@ function cmChildDigest_(ss,p,name){
 function cmOperation_(ss,p){
  var op=p.action.replace(/^chamados\./,""),ctx=p.context||{},data=p.data||{};
  var user=cmRaw_(ctx.user),admin=ctx.superAdmin===true,executor=ctx.executor===true;
- if(op==="capabilities")return {schema:4,mover:true,observacao:true,anexosEmFila:true,anexosGrandes:true,limiteMB:20,novosTiposChamados:true,build:"chamados-gr-estadia-diversos-v1"};
+ if(op==="capabilities")return {schema:4,mover:true,observacao:true,anexosEmFila:true,anexosGrandes:true,limiteMB:20,novosTiposChamados:true,basesExecucao:true,build:"chamados-base-go-mt-v1"};
  if(op==="health")return {schema:1,count:cmRows_(ss,"SOLICITACOES").filter(function(x){return x.TRANSPORTADORA===p.tenant;}).length,
   fingerprint:cmFingerprint_(ss,p),transportadora:p.tenant,
   anexos:cmChildDigest_(ss,p,"ANEXOS"),mensagens:cmChildDigest_(ss,p,"MENSAGENS"),
@@ -575,6 +581,7 @@ function cmOperation_(ss,p){
  if(op==="create"){
   if(ctx.view!=="solicitante"||!ctx.solicitar)throw new Error("Solicitação não autorizada.");
   var payload=data.fields||{};
+  if(payload.baseExecucao&&!cmExecutionBase_(payload.baseExecucao))throw new Error("Selecione GO ou MT.");
   if(["GR","PAGAMENTO_ESTADIA","DIVERSOS"].indexOf(payload.tipoSolicitacao)>=0)cmEnsureComplements_(ss);
   var now=cmNow_(),id=cmId_(),number=cmSequence_(ss);
   var expected=Number(data.anexosPrevistos||0);
@@ -619,7 +626,9 @@ function cmOperation_(ss,p){
    throw new Error("Somente o autor edita rascunhos; chamados pendentes são colaborativos.");
   var vals=data.fields||{};
   if(vals.tipoSolicitacao!==ticket.TIPO)throw new Error("Não é possível trocar o tipo do chamado na correção.");
+  if(vals.baseExecucao&&!cmExecutionBase_(vals.baseExecucao))throw new Error("Selecione GO ou MT.");
   cmUpdateDetails_(ss,ticket.ID,vals,vals.dadosEspecificos||{});
+  if(vals.baseExecucao)ticket.BASE_EXECUCAO=vals.baseExecucao;
   ticket.NOME_SOLICITANTE=vals.nomeSolicitante||user;ticket.ATUALIZADO_EM=cmNow_();
   cmPut_(ss,"SOLICITACOES",ticket,"ID");
   cmHist_(ss,p,ticket,ticket.STATUS,ticket.STATUS==="PENDENTE"?

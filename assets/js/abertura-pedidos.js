@@ -59,7 +59,8 @@ let historyLoaded=false,historyNext=0,historyRows=[],historyBusy=false,boardSeri
 const lanes=new Map();
 let boardLoaded=false,refreshInFlight=null,autoTimer=null,lastBoardRefresh=0,autoEvery=30000;
 let draggedTicket=null,moveTicket=null,moveTarget="",moveBusy=false,ignoreClickUntil=0,mineSignature="",canCorrectPending=false;
-let searchFrame=0,typeNavReady=false,activeExecutionType="",typeCardStatus="";
+let searchFrame=0,typeNavReady=false,activeExecutionType="",typeCardStatus="",activeExecutionBase="",baseCapable=false;
+const executionBase=value=>value==="GO"||value==="MT"?value:"";
 const executionTypeCards=new Map();
 const element=(tag,text="",className="")=>{const x=document.createElement(tag);x.textContent=text;if(className)x.className=className;return x;};
 const number=p=>p?.numero?"#"+String(p.numero).padStart(5,"0"):p?.protocolo||"";
@@ -179,7 +180,7 @@ function card(p){
  const subtitle=kindOf(p)==="PEDIDO"?
   [p.nomeSolicitante,p.produto].filter(Boolean).join(" · "):
   [p.nomeSolicitante,p.solicitante].filter(Boolean).join(" · ");
- b.append(meta,badge,element("strong",title||kindTitle(p),"tn-client"),
+ b.append(meta,badge,element("span",executionBase(p.baseExecucao)?"Base "+p.baseExecucao:"Sem base","tn-base-tag"),element("strong",title||kindTitle(p),"tn-client"),
   element("span",subtitle,"tn-branch"),foot);
  const transfer=uploadTransfer(p);
  if(transfer&&transfer.estado!=="PRONTO"){
@@ -384,9 +385,10 @@ async function planMove(row,target){
  // As demais movimentações são diretas, inclusive voltar de FINALIZADO.
  void executeMove(row,target);
 }
-function countExecutionTypes(rows,allowed){
+function countExecutionTypes(rows,allowed,base=""){
  const totals=new Map(allowed.map(type=>[type,Object.fromEntries(STATES.map(([key])=>[key,0]))]));
  for(const row of rows){
+  if(base&&row.baseExecucao!==base)continue;
   const group=totals.get(kindOf(row));
   if(group&&Object.hasOwn(group,row.status))group[row.status]++;
  }
@@ -395,6 +397,7 @@ function countExecutionTypes(rows,allowed){
 function executionTypeUrl(type){
  const url=new URL(window.location.href);
  if(type)url.searchParams.set("tipo",type);else url.searchParams.delete("tipo");
+ if(activeExecutionBase)url.searchParams.set("base",activeExecutionBase);else url.searchParams.delete("base");
  return url;
 }
 function switchExecutionType(type,{navigate=false,focus=false}={}){
@@ -421,6 +424,13 @@ function switchExecutionType(type,{navigate=false,focus=false}={}){
   const target=detail?$("tnTypePanelTitle"):executionTypeCards.get(previous)?.link||$("tnTypeTitle");
   target.focus();
  }
+}
+function switchExecutionBase(value,write=false){
+ activeExecutionBase=executionBase(value);
+ for(const id of ["tnTypeBase","tnPanelBase"])if($(id))$(id).value=activeExecutionBase;
+ $("tnBackTypes").href=executionTypeUrl("");
+ for(const [type,{link}] of executionTypeCards)link.href=executionTypeUrl(type);
+ if(write){const url=executionTypeUrl(activeExecutionType);if(url.href!==location.href)window.history.replaceState(null,"",url);}
 }
 function initExecutionTypes(){
  const root=$("tnTypeCards");
@@ -457,12 +467,14 @@ function initExecutionTypes(){
   event.preventDefault();switchExecutionType("",{navigate:true,focus:true});
  };
  const fromUrl=()=>new URL(window.location.href).searchParams.get("tipo")||"";
- window.addEventListener("popstate",()=>switchExecutionType(fromUrl(),{focus:true}));
- switchExecutionType(fromUrl());
+ const syncBase=()=>switchExecutionBase(new URL(window.location.href).searchParams.get("base"));
+ for(const id of ["tnTypeBase","tnPanelBase"])$(id).onchange=()=>{switchExecutionBase($(id).value,true);render();};
+ window.addEventListener("popstate",()=>{syncBase();switchExecutionType(fromUrl(),{focus:true});});
+ syncBase();switchExecutionType(fromUrl());
 }
 function renderExecutionTypes(){
  if(!typeNavReady)return;
- const totals=countExecutionTypes(chamados,[...executionTypeCards.keys()]);
+ const totals=countExecutionTypes(chamados,[...executionTypeCards.keys()],activeExecutionBase);
  for(const [kind,values] of totals){
   for(const [status,value] of Object.entries(values)){
    const counter=executionTypeCards.get(kind).fields.get(status);
@@ -470,7 +482,7 @@ function renderExecutionTypes(){
   }
  }
  const message=!totals.size?"Nenhum tipo de solicitação está liberado para este acesso.":
-  boardLoaded?"Finalizados contabilizados hoje.":"Carregando as contagens por tipo…";
+  boardLoaded?"Finalizados contabilizados hoje. Chamados sem base aparecem em Todos.":"Carregando as contagens por tipo…";
  if(typeCardStatus!==message){typeCardStatus=message;$("tnTypeStatus").textContent=message;}
 }
 function ensureBoard(){
@@ -513,6 +525,7 @@ function render(){
  const mine=[];
  const drafts=[];
  for(const row of chamados){
+  if(execution&&activeExecutionBase&&row.baseExecucao!==activeExecutionBase)continue;
   if((!t||kindOf(row)===t)&&Object.hasOwn(totals,row.status))totals[row.status]++;
   const visible=(!t||kindOf(row)===t)&&matches(row,q);
   if(!visible)continue;
@@ -527,7 +540,7 @@ function render(){
   const signature=rows.map(x=>[
    x.id,x.atualizadoEm,x.status,x.executor,x.nomeSolicitante,
    x.numeroPedidoOC,kindRef(x),x.numeroPedidoSistema,x.motivo,
-   x.transferenciaAnexos?.estado,x.transferenciaAnexos?.enviados
+   x.transferenciaAnexos?.estado,x.transferenciaAnexos?.enviados,x.baseExecucao
   ].join("|")).join("~")+"|"+boardLoaded;
   lane.count.textContent=String(rows.length);
   if(lane.signature!==signature){
@@ -550,7 +563,7 @@ function render(){
  }
  const mineRoot=$("tnMine");
  if(mineRoot){
-  const sig=mine.map(x=>x.id+"|"+x.status+"|"+x.atualizadoEm).join("~")+"|"+q+"|"+t;
+  const sig=mine.map(x=>x.id+"|"+x.status+"|"+x.atualizadoEm).join("~")+"|"+q+"|"+t+"|"+activeExecutionBase;
   if(mineSignature!==sig){
    mineSignature=sig;mineRoot.replaceChildren();
    if(!mine.length)mineRoot.append(element("p","Nenhum chamado atribuído a você. A fila acima está disponível para assumir.","cad-empty"));
@@ -676,16 +689,24 @@ function setKind(kind,{syncPicker=true}={}){
   $("tnNew").textContent="+ Nova solicitação";
  }
 }
+function syncRequestBase(){
+ const base=$("tnRequestBase");
+ if(!base)return;
+ base.disabled=!baseCapable;base.required=baseCapable;
+ $("tnRequestBaseField").hidden=!baseCapable;
+ $("tnBaseUnavailable").hidden=baseCapable;
+}
 function newForm(){
  if(!canCreate)return inform("Configure o Google Drive antes de solicitar documentos.",true);
- draft="";revisionPending=false;$("tnForm").reset();
+ draft="";revisionPending=false;$("tnForm").reset();syncRequestBase();
  setKind($("tnKindSelect")?.value||"PEDIDO");
  $("tnFormProgress").textContent="Preencha os campos obrigatórios."+(["PEDIDO","CTE_COMPLEMENTAR"].includes(formKind)?" Anexos podem ser enviados junto à solicitação.":"");
  showDialog("tnFormDialog");
 }
 async function resume(row,existingDetail=null){
  if(execution)return;
- draft=row.id;revisionPending=row.status==="PENDENTE";$("tnForm").reset();setKind(kindOf(row));
+ draft=row.id;revisionPending=row.status==="PENDENTE";$("tnForm").reset();setKind(kindOf(row));syncRequestBase();
+ if($("tnRequestBase"))$("tnRequestBase").value=executionBase(row.baseExecucao);
  for(const name of FIELDS)$("tnForm").elements[name].value=row[name]||"";
  for(const name of EXTRA_FIELDS[formKind]||[]){
   const input=$("tnForm").elements[name];
@@ -746,6 +767,11 @@ async function submitForm(e){
  if(NOVOS_TIPOS.has(formKind)&&!novosTiposCapable){inform("Os tipos novos dependem da atualização da integração desta transportadora.",true);return;}
  const form=$("tnForm"),button=$("tnEnviar"),progress=$("tnFormProgress");
  const payload={tipoSolicitacao:formKind};
+ if(baseCapable){
+  const base=executionBase($("tnRequestBase").value);
+  if(!base){progress.textContent="Escolha a base GO ou MT."; $("tnRequestBase").focus();return;}
+  payload.baseExecucao=base;
+ }
  for(const field of FIELDS)payload[field]=String(form.elements[field].value||"").trim();
  payload.dadosEspecificos={};
  for(const name of EXTRA_FIELDS[formKind]||[])
@@ -1039,6 +1065,7 @@ async function openDetail(id){
   $("tnDetailMeta").textContent="Solicitante: "+(row.nomeSolicitante||row.solicitante)+" · "+time(row.criadoEm);
   $("tnDetailTipo").dataset.kind=kind;
   $("tnDetailTipo").textContent=kindTitle(row);
+  if($("tnDetailBase"))$("tnDetailBase").textContent=executionBase(row.baseExecucao)?"Base "+row.baseExecucao:"Sem base";
   $("tnDetailStatus").dataset.state=row.status;
   $("tnDetailStatus").textContent=({FILA:"Na fila",ANDAMENTO:"Em andamento",PENDENTE:"Pendente",FINALIZADO:"Finalizado",RASCUNHO:"Rascunho"})[row.status]||row.status;
   $("tnDetailOwner").textContent=row.executor?"Executor: "+row.executor:"Aguardando executor";
@@ -1200,6 +1227,7 @@ async function checkUploadCapabilities(){
   immediateQueueCapable=support.anexosEmFila===true;
   largeFilesCapable=support.anexosGrandes===true;
   novosTiposCapable=support.novosTiposChamados===true;
+  baseCapable=support.basesExecucao===true;syncRequestBase();
   for(const option of $("tnKindSelect")?.options||[])if(NOVOS_TIPOS.has(option.value))option.disabled=!novosTiposCapable;
   const wait=$("tnNewKindsNote");
   if(wait)wait.hidden=novosTiposCapable;
@@ -1236,6 +1264,7 @@ async function boot(){
   if(execution?(!state.execucaoHabilitada||!state.executor):!state.solicitacoesHabilitadas)
    throw Error("Abertura de Pedidos ainda não liberada pelo Super Admin para este perfil.");
   executor=state.executor===true;superAdmin=state.superAdmin===true;
+  baseCapable=state.basesExecucao===true;syncRequestBase();
   autoEvery=state.armazenamentoChamados==="sheets"?30000:15000;
   canCorrectPending=state.solicitacoesHabilitadas===true;
   $("tnHistoryAdmin").hidden=!superAdmin;

@@ -51,9 +51,9 @@ test("Apps Script preserva upload e download existentes e organiza onze abas",()
 
 test("agência e demais campos bancários preservam texto, hífens e zeros iniciais no Apps Script",()=>{
  const script=read("docs/CHAMADOS_PEDIDOS_SHEETS_APPS_SCRIPT.gs");
- assert.ok(script.includes('(name==="PAGAMENTOS"||name==="CHAMADOS_COMPLEMENTOS")?"getDisplayValues":"getValues"'));
- assert.ok(script.includes('if(name==="PAGAMENTOS"||name==="CHAMADOS_COMPLEMENTOS"){'));
- const bank=script.slice(script.indexOf('if(name==="PAGAMENTOS"||name==="CHAMADOS_COMPLEMENTOS"){'),script.indexOf('}else if(previous)sheet.getRange'));
+ assert.ok(script.includes('(name==="PAGAMENTOS"||name==="CHAMADOS_COMPLEMENTOS"||name==="CHAMADOS_ESTADIA")?"getDisplayValues":"getValues"'));
+ assert.ok(script.includes('if(name==="PAGAMENTOS"||name==="CHAMADOS_COMPLEMENTOS"||name==="CHAMADOS_ESTADIA"){'));
+ const bank=script.slice(script.indexOf('if(name==="PAGAMENTOS"||name==="CHAMADOS_COMPLEMENTOS"||name==="CHAMADOS_ESTADIA"){'),script.indexOf('}else if(previous)sheet.getRange'));
  assert.ok(bank.includes('target.setNumberFormat("@");'));
  assert.ok(bank.includes('target.setValues([row]);'));
  assert.ok(bank.indexOf('target.setNumberFormat("@");')<bank.indexOf('target.setValues([row]);'));

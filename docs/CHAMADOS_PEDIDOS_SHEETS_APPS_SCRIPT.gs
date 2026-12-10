@@ -17,7 +17,7 @@ function doPost(e) {
     if(!/^[a-f0-9-]{36}$/.test(p.ticketId||""))return result_({ok:false,error:"Protocolo inválido."});
     var folder=DriveApp.getFolderById(root);
     if(p.action==="upload"){
-      var slots=["cavalo","carreta","antt","cnh","endereco","motorista","caminhao","motorista_caminhao","nota_origem","laudo","ticket_pesagem","ordem","nf_trocada","nota","nota_coleta","liberacao","rota_pedagio","tabela_antt","comprovante_pagamento","comprovante_guia"];
+      var slots=["cavalo","carreta","antt","cnh","endereco","motorista","caminhao","motorista_caminhao","nota_origem","laudo","ticket_pesagem","ordem","nf_trocada","nota","nota_coleta","liberacao","rota_pedagio","tabela_antt","comprovante_pagamento","comprovante_guia","estadia_nf","estadia_cte","estadia_liberacao","estadia_agendamento","estadia_comprovante"];
       var mimes=["application/pdf","image/jpeg","image/png","image/webp"];
       if(slots.indexOf(p.slot)<0||mimes.indexOf(p.mime)<0||
          !/^[A-Za-z0-9+/]+={0,2}$/.test(p.base64||"")||
@@ -142,6 +142,7 @@ var CM_SPECS={
  PEDIDOS_DETALHES:["CHAMADO_ID","EMAIL","TELEFONE_WHATS","UNIDADE_EMBARQUE","NUMERO_PEDIDO_OC","NFE_MANIFESTADA","TOMADOR_CNPJ","COLETA_IE","ENTREGA_CNPJ","ENTREGA_IE","FRETE_EMPRESA","FRETE_MOTORISTA","ADIANTAMENTO_PCT","ICMS","PRODUTO","ESPECIE","TAG","OBS","COORDENADAS_COLETA","COORDENADAS_ENTREGA"],
  CORRECOES:["CHAMADO_ID","NUMERO_PEDIDO_CORRECAO","TEXTO_CORRECAO","NUMERO_CTE","DESCRICAO_COMPLEMENTO","DOCUMENTO_TIPO","NUMERO_DOCUMENTO","TEXTO_CARTA"],
  PAGAMENTOS:["CHAMADO_ID","CTE_PAGAMENTO","PLACA_PAGAMENTO","NOME_BENEFICIARIO","CPF_CNPJ_PAGAMENTO","FORMA_PAGAMENTO","ETAPA_PAGAMENTO","PIX_PAGAMENTO","BANCO_PAGAMENTO","AGENCIA_PAGAMENTO","CONTA_PAGAMENTO","CTE_GUIA","NF_GUIA"],
+ CHAMADOS_ESTADIA:["CHAMADO_ID","CLIENTE","PLACA","CTE","NF","PESO","MOTORISTA","INICIO","FIM","RETROACAO","TH","ESTIMATIVA"],
  CHAMADOS_COMPLEMENTOS:["CHAMADO_ID","PLACA_GR","REFERENCIA_GR","DESCRICAO_GR","PLACA_ESTADIA","LOCAL_ESTADIA","PERIODO_ESTADIA","VALOR_ESTADIA","REFERENCIA_ESTADIA","DESCRICAO_ESTADIA","ASSUNTO_DIVERSOS","DESCRICAO_DIVERSOS","REFERENCIA_DIVERSOS"],
  ANEXOS:["ID","TRANSPORTADORA","CHAMADO_ID","TIPO_ANEXO","DRIVE_ID","NOME","MIME","BYTES","CRIADO_EM"],
  MENSAGENS:["ID","TRANSPORTADORA","CHAMADO_ID","AUTOR","TEXTO","CRIADO_EM"],
@@ -172,6 +173,8 @@ var CM_FINANCEIRO={
  cteGuia:"CTE_GUIA",nfGuia:"NF_GUIA"
 };
 var CM_COMPLEMENTOS={placaGr:"PLACA_GR",referenciaGr:"REFERENCIA_GR",descricaoGr:"DESCRICAO_GR",placaEstadia:"PLACA_ESTADIA",localEstadia:"LOCAL_ESTADIA",periodoEstadia:"PERIODO_ESTADIA",valorEstadia:"VALOR_ESTADIA",referenciaEstadia:"REFERENCIA_ESTADIA",descricaoEstadia:"DESCRICAO_ESTADIA",assuntoDiversos:"ASSUNTO_DIVERSOS",descricaoDiversos:"DESCRICAO_DIVERSOS",referenciaDiversos:"REFERENCIA_DIVERSOS"};
+var CM_ESTADIA={"estadiaCliente":"CLIENTE","estadiaPlaca":"PLACA","estadiaCte":"CTE","estadiaNf":"NF","estadiaPeso":"PESO","estadiaMotorista":"MOTORISTA","estadiaInicio":"INICIO","estadiaFim":"FIM","estadiaRetroacao":"RETROACAO","estadiaTh":"TH","estadiaEstimativa":"ESTIMATIVA"};
+var CM_ESTADIA_REQUIRED=["estadia_nf","estadia_cte","estadia_agendamento","estadia_comprovante"];
 function cmNow_(){return new Date().toISOString();}
 function cmId_(){return Utilities.getUuid();}
 function cmCell_(value){
@@ -213,6 +216,11 @@ function cmEnsureComplements_(ss){
  if(!tab){tab=ss.insertSheet(name);tab.getRange(1,1,1,keys.length).setValues([keys]);}
  return cmTab_(ss,name);
 }
+function cmEnsureEstadia_(ss){
+ var name="CHAMADOS_ESTADIA",keys=CM_SPECS[name],tab=ss.getSheetByName(name);
+ if(!tab){tab=ss.insertSheet(name);tab.getRange(1,1,1,keys.length).setValues([keys]);}
+ return cmTab_(ss,name);
+}
 function cmRows_(ss,name){
  if(CM_CACHE_[name])return CM_CACHE_[name];
  var sh=cmTab_(ss,name),keys=CM_SPECS[name],last=sh.getLastRow();
@@ -221,7 +229,7 @@ function cmRows_(ss,name){
  // agência "3282-4" em Date e pode remover zeros à esquerda de PIX/CPF.
  // getDisplayValues() preserva exatamente o texto mostrado no Sheets.
  var values=sh.getRange(2,1,last-1,keys.length)[
-  (name==="PAGAMENTOS"||name==="CHAMADOS_COMPLEMENTOS")?"getDisplayValues":"getValues"
+  (name==="PAGAMENTOS"||name==="CHAMADOS_COMPLEMENTOS"||name==="CHAMADOS_ESTADIA")?"getDisplayValues":"getValues"
  ](),all=[];
  values.forEach(function(v,i){
   if(!v[0])return;
@@ -248,7 +256,7 @@ function cmPut_(ss,name,data,key){
   // Preserva outras colunas, inclusive edições manuais.
   return cmCell_(Object.prototype.hasOwnProperty.call(data,k)?data[k]:(previous?previous[k]:""));
  });
- if(name==="PAGAMENTOS"||name==="CHAMADOS_COMPLEMENTOS"){
+ if(name==="PAGAMENTOS"||name==="CHAMADOS_COMPLEMENTOS"||name==="CHAMADOS_ESTADIA"){
   // Formate ANTES de escrever, pois 3282-4 é interpretado como abril/3282.
   // Inclui novas linhas e atualizações, mesmo em outras transportadoras.
   var rowIndex=previous?previous.__row:sheet.getLastRow()+1;
@@ -344,6 +352,9 @@ function cmBoardTicket_(ss,main){
    {ctePagamento:cmRaw_(payment.CTE_PAGAMENTO),placaPagamento:cmRaw_(payment.PLACA_PAGAMENTO),
     nomeBeneficiario:cmRaw_(payment.NOME_BENEFICIARIO)}:
    {cteGuia:cmRaw_(payment.CTE_GUIA),nfGuia:cmRaw_(payment.NF_GUIA)};
+ }else if(kind==="ESTADIA"){
+  var stay=cmGet_(ss,"CHAMADOS_ESTADIA","CHAMADO_ID",main.ID)||{};
+  ["estadiaPlaca","estadiaCte","estadiaNf","estadiaCliente"].forEach(function(key){out.dadosEspecificos[key]=cmRaw_(stay[CM_ESTADIA[key]]);});
  }else if(["GR","PAGAMENTO_ESTADIA","DIVERSOS"].indexOf(kind)>=0){
   var extra=cmGet_(ss,"CHAMADOS_COMPLEMENTOS","CHAMADO_ID",main.ID)||{};
   var keys={GR:["placaGr","referenciaGr"],PAGAMENTO_ESTADIA:["placaEstadia","referenciaEstadia"],DIVERSOS:["assuntoDiversos","referenciaDiversos"]}[kind];
@@ -380,6 +391,10 @@ function cmTicket_(ss,main){
  Object.keys(CM_FINANCEIRO).forEach(function(k){
   if(payment[CM_FINANCEIRO[k]])out.dadosEspecificos[k]=cmRaw_(payment[CM_FINANCEIRO[k]]);
  });
+ if(out.tipoSolicitacao==="ESTADIA"){
+  var stay=cmGet_(ss,"CHAMADOS_ESTADIA","CHAMADO_ID",main.ID)||{};
+  Object.keys(CM_ESTADIA).forEach(function(k){out.dadosEspecificos[k]=cmRaw_(stay[CM_ESTADIA[k]]);});
+ }
  if(["GR","PAGAMENTO_ESTADIA","DIVERSOS"].indexOf(out.tipoSolicitacao)>=0){
   var supplement=cmGet_(ss,"CHAMADOS_COMPLEMENTOS","CHAMADO_ID",main.ID)||{};
   Object.keys(CM_COMPLEMENTOS).forEach(function(k){
@@ -396,6 +411,9 @@ function cmUpdateDetails_(ss,id,fields,extras){
  if(Object.keys(details).length>1)cmPut_(ss,"PEDIDOS_DETALHES",details,"CHAMADO_ID");
  if(Object.keys(corrections).length>1)cmPut_(ss,"CORRECOES",corrections,"CHAMADO_ID");
  if(Object.keys(payment).length>1)cmPut_(ss,"PAGAMENTOS",payment,"CHAMADO_ID");
+ var stay={CHAMADO_ID:id};
+ Object.keys(CM_ESTADIA).forEach(function(k){if(extras&&Object.prototype.hasOwnProperty.call(extras,k))stay[CM_ESTADIA[k]]=cmRaw_(extras[k]);});
+ if(Object.keys(stay).length>1){cmEnsureEstadia_(ss);cmPut_(ss,"CHAMADOS_ESTADIA",stay,"CHAMADO_ID");}
  var supplement={CHAMADO_ID:id};
  Object.keys(CM_COMPLEMENTOS).forEach(function(k){if(extras&&Object.prototype.hasOwnProperty.call(extras,k))supplement[CM_COMPLEMENTOS[k]]=cmRaw_(extras[k]);});
  if(Object.keys(supplement).length>1){cmEnsureComplements_(ss);cmPut_(ss,"CHAMADOS_COMPLEMENTOS",supplement,"CHAMADO_ID");}
@@ -535,7 +553,7 @@ function cmChildDigest_(ss,p,name){
 function cmOperation_(ss,p){
  var op=p.action.replace(/^chamados\./,""),ctx=p.context||{},data=p.data||{};
  var user=cmRaw_(ctx.user),admin=ctx.superAdmin===true,executor=ctx.executor===true;
- if(op==="capabilities")return {schema:4,mover:true,observacao:true,anexosEmFila:true,anexosGrandes:true,limiteMB:20,novosTiposChamados:true,basesExecucao:true,build:"chamados-base-go-mt-v1"};
+ if(op==="capabilities")return {schema:4,mover:true,observacao:true,anexosEmFila:true,anexosGrandes:true,limiteMB:20,novosTiposChamados:true,basesExecucao:true,estadiaChamados:true,build:"chamados-estadia-v1"};
  if(op==="health")return {schema:1,count:cmRows_(ss,"SOLICITACOES").filter(function(x){return x.TRANSPORTADORA===p.tenant;}).length,
   fingerprint:cmFingerprint_(ss,p),transportadora:p.tenant,
   anexos:cmChildDigest_(ss,p,"ANEXOS"),mensagens:cmChildDigest_(ss,p,"MENSAGENS"),
@@ -586,7 +604,7 @@ function cmOperation_(ss,p){
   var now=cmNow_(),id=cmId_(),number=cmSequence_(ss);
   var expected=Number(data.anexosPrevistos||0);
   if(!Number.isInteger(expected)||expected<0||expected>30)throw new Error("Quantidade inválida de anexos.");
-  var direct=data.enviarAgora===true&&(payload.tipoSolicitacao!=="CTE_COMPLEMENTAR"||expected>0);
+  var direct=payload.tipoSolicitacao!=="ESTADIA"&&data.enviarAgora===true&&(payload.tipoSolicitacao!=="CTE_COMPLEMENTAR"||expected>0);
   var obj=Object.assign({},payload,{
    id:id,protocolo:"PED-"+now.slice(0,10).replace(/-/g,"")+"-"+id.slice(0,8).toUpperCase(),
    numero:number,solicitante:user,executor:"",status:direct?"FILA":"RASCUNHO",motivo:"",
@@ -641,6 +659,11 @@ function cmOperation_(ss,p){
    throw new Error("Somente o autor envia rascunhos; pendências podem ser devolvidas pela equipe.");
   if(ticket.TIPO==="CTE_COMPLEMENTAR"&&!cmFile_(ss,p,ticket).some(function(x){return x.slot==="liberacao";}))
    throw new Error("Anexe a liberação do cliente antes de enviar.");
+  if(ticket.TIPO==="ESTADIA"){
+   var stayDocs=cmFile_(ss,p,ticket);
+   if(!CM_ESTADIA_REQUIRED.every(function(slot){return stayDocs.some(function(doc){return doc.slot===slot;});}))
+    throw new Error("Anexe NF, CT-e, agendamento e comprovante de carga ou descarga antes de enviar.");
+  }
   var wasPending=ticket.STATUS==="PENDENTE";
   ticket.STATUS="FILA";ticket.EXECUTOR="";ticket.MOTIVO="";
   ticket.ENVIADO_EM=cmNow_();ticket.ATUALIZADO_EM=ticket.ENVIADO_EM;
@@ -748,7 +771,8 @@ function cmOperation_(ss,p){
     (ticket.TIPO==="PAGAMENTO_GUIA"&&slot==="comprovante_guia"),
    active=cmUploadState_(ss,p.tenant,ticket.ID),
    queueUpload=ctx.view==="solicitante"&&owner&&ticket.STATUS==="FILA"&&active&&active.estado!=="PRONTO",
-   allowed=["nota","nota_coleta","liberacao","rota_pedagio","tabela_antt","comprovante_pagamento","comprovante_guia"];
+   allowed=["nota","nota_coleta","liberacao","rota_pedagio","tabela_antt","comprovante_pagamento","comprovante_guia","estadia_nf","estadia_cte","estadia_liberacao","estadia_agendamento","estadia_comprovante"];
+  if((slot.indexOf("estadia_")===0)!==(ticket.TIPO==="ESTADIA"))throw new Error("Tipo de anexo incompatível.");
   if(allowed.indexOf(slot)<0||
    (proof?!(correctProof&&isMine&&ticket.STATUS==="FINALIZADO"):
     !(ctx.view==="solicitante"&&(ticket.STATUS==="PENDENTE"||
@@ -781,7 +805,9 @@ function cmOperation_(ss,p){
    ticket.ID,entry.DRIVE_ID,Number(data.index));
  }
  if(op==="upload"){
-  var slot=cmRaw_(data.slot),allowed=["nota","nota_coleta","liberacao","rota_pedagio","tabela_antt","comprovante_pagamento","comprovante_guia"];
+  var slot=cmRaw_(data.slot);
+  if((slot.indexOf("estadia_")===0)!==(ticket.TIPO==="ESTADIA"))throw new Error("Tipo de anexo incompatível.");
+  var allowed=["nota","nota_coleta","liberacao","rota_pedagio","tabela_antt","comprovante_pagamento","comprovante_guia","estadia_nf","estadia_cte","estadia_liberacao","estadia_agendamento","estadia_comprovante"];
   if(allowed.indexOf(slot)<0)throw new Error("Tipo de anexo inválido.");
   var proof=slot==="comprovante_pagamento"||slot==="comprovante_guia";
   var correctProof=((ticket.TIPO==="PAGAMENTO"||ticket.TIPO==="PAGAMENTO_ESTADIA")&&slot==="comprovante_pagamento")||
@@ -866,6 +892,27 @@ function cmOperation_(ss,p){
    if(field==="formaPagamento"&&value!==before)throw new Error("Não altere a modalidade diretamente.");
    var pay={CHAMADO_ID:ticket.ID};pay[CM_FINANCEIRO[field]]=value;
    cmPut_(ss,location,pay,"CHAMADO_ID");
+  }else if(ticket.TIPO==="ESTADIA"&&Object.prototype.hasOwnProperty.call(CM_ESTADIA,field)){
+   location="CHAMADOS_ESTADIA";before=cmRaw_(object.dadosEspecificos[field]);
+   var limits={"estadiaCliente":140,"estadiaPlaca":12,"estadiaCte":120,"estadiaNf":140,"estadiaPeso":22,"estadiaMotorista":140,"estadiaInicio":16,"estadiaFim":16,"estadiaRetroacao":120,"estadiaTh":22,"estadiaEstimativa":22};
+   value=cmSafeText_(value,limits[field],false);
+   if(!value||/[\r\n\t]/.test(value))throw new Error("Campo obrigatório e sem quebras de linha.");
+   if(field==="estadiaPlaca"){
+    value=value.toUpperCase().replace(/[ -]/g,"");
+    if(!/^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/.test(value))throw new Error("Informe uma placa brasileira válida.");
+   }
+   if(field==="estadiaInicio"||field==="estadiaFim"){
+    var start=field==="estadiaInicio"?value:object.dadosEspecificos.estadiaInicio,end=field==="estadiaFim"?value:object.dadosEspecificos.estadiaFim;
+    var valid=function(v){return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v)&&Number.isFinite(Date.parse(v+"Z"))&&new Date(v+"Z").toISOString().slice(0,16)===v;};
+    if(!valid(start)||!valid(end)||end<=start)throw new Error("Informe datas válidas, com a data/hora final posterior à inicial.");
+   }
+   if(["estadiaPeso","estadiaTh","estadiaEstimativa"].indexOf(field)>=0){
+    var prec=field==="estadiaPeso"?3:2;
+    if(!/^\d{1,9}(?:[,.]\d{1,3})?$/.test(value)||Number(value.replace(",","."))<=(field==="estadiaPeso"?0:-1)||(value.split(/[,.]/)[1]||"").length>prec)throw new Error("Informe um número válido.");
+    value=value.replace(".",",");
+   }
+   var stayRecord={CHAMADO_ID:ticket.ID};stayRecord[CM_ESTADIA[field]]=value;
+   cmPut_(ss,location,stayRecord,"CHAMADO_ID");
   }else if(Object.prototype.hasOwnProperty.call(CM_COMPLEMENTOS,field)&&
    {GR:["placaGr","referenciaGr","descricaoGr"],PAGAMENTO_ESTADIA:["placaEstadia","localEstadia","periodoEstadia","valorEstadia","referenciaEstadia","descricaoEstadia"],DIVERSOS:["assuntoDiversos","referenciaDiversos","descricaoDiversos"]}[ticket.TIPO]?.indexOf(field)>=0){
    location="CHAMADOS_COMPLEMENTOS";before=cmRaw_(object.dadosEspecificos[field]);

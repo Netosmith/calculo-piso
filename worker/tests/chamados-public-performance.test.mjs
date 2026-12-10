@@ -43,7 +43,7 @@ test("Google Sheets libera consultas sem trava e só permite dados privados ao r
  assert.ok(gs.includes('ctx.view!=="execucao"&&item.STATUS==="RASCUNHO"&&item.SOLICITANTE!==ctx.user'));
  assert.ok(gs.includes('if(op==="list")return {chamados:rows.slice(0,500).map(function(x){')); 
  assert.ok(gs.includes('ctx.view==="execucao"?cmBoardTicket_(ss,x):cmTicketForAudience_(ss,p,x)'));
- assert.ok(gs.includes('var direct=data.enviarAgora===true'));
+ assert.ok(gs.includes('var direct=payload.tipoSolicitacao!=="ESTADIA"&&data.enviarAgora===true'));
 });
 test("protocolo priorizado e UI não aguarda o histórico para renderizar a fila",()=>{
  const client=read("assets/js/abertura-pedidos.js");
@@ -78,5 +78,5 @@ test("protocolo priorizado e UI não aguarda o histórico para renderizar a fila
  assert.ok(client.includes('actionBusy=true;detailSerial++'));
  assert.ok(client.includes('$("tnAssumir").hidden=!(execution&&executor&&preview?.status==="FILA")'));
  assert.ok(sheets.includes('enviarAgora:raw?.enviarAgora===true'));
- assert.ok(controller.includes('const direct=b.enviarAgora===true'));
+ assert.ok(controller.includes('const direct=values.tipoSolicitacao!=="ESTADIA"&&b.enviarAgora===true'));
 });

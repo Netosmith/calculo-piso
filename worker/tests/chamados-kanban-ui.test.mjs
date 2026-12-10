@@ -112,8 +112,8 @@ test("painéis conservam histórico, detalhes e sincronização",()=>{
  assert.match(execution,/<option value="FILA">FILA<\/option>/);
  assert.match(css,/tn-drop-valid/);
  assert.match(css,/tn-move-dialog/);
- assert.match(execution,/20261210-base-go-mt-v1/);
- assert.match(requester,/20261210-base-go-mt-v1/);
+ assert.match(execution,/20261210-estadia-v1/);
+ assert.match(requester,/20261210-estadia-v1/);
  assert.match(js,/if\(lane\.signature!==signature\)/);
 });
 

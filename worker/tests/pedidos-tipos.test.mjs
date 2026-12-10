@@ -8,9 +8,9 @@ import {PEDIDOS_EXEC_KINDS,PEDIDOS_EXEC_LEGACY_KINDS} from "../src/services/pedi
 
 const read=path=>readFileSync(new URL("../../"+path,import.meta.url),"utf8");
 
-test("Nove tipos têm validações próprias e a abertura padrão não muda",()=>{
+test("Dez tipos têm validações próprias e a abertura padrão não muda",()=>{
  assert.deepEqual(Object.keys(TIPOS_SOLICITACAO),[
-  "PEDIDO","CORRECAO_PEDIDO","CTE_COMPLEMENTAR","CARTA_CORRECAO","PAGAMENTO","PAGAMENTO_GUIA","GR","PAGAMENTO_ESTADIA","DIVERSOS"
+  "PEDIDO","CORRECAO_PEDIDO","CTE_COMPLEMENTAR","CARTA_CORRECAO","PAGAMENTO","PAGAMENTO_GUIA","GR","PAGAMENTO_ESTADIA","DIVERSOS","ESTADIA"
  ]);
  assert.throws(()=>normalizedFields({tipoSolicitacao:"PEDIDO"}),/Campo obrigatório/);
  assert.equal(normalizedFields({tipoSolicitacao:"CORRECAO_PEDIDO",
@@ -143,8 +143,8 @@ test("API obriga liberação do cliente no CT-e e só exige número de sistema n
  assert.ok(api.includes('row.tipo_solicitacao==="CORRECAO_PEDIDO"'));
  assert.ok(api.includes("INSERT INTO portal_pedidos_messages"));
  assert.ok(api.includes('effectiveKind(row)==="PEDIDO"&&!numeroPedidoSistema'));
- assert.ok(api.includes('slot:proof?"liberacao":b.slot'));
- assert.ok(api.includes('proof?b.slot:""'));
+ assert.ok(api.includes('slot:(proof||ESTADIA_SLOTS.includes(b.slot))?"liberacao":b.slot'));
+ assert.ok(api.includes('(proof||ESTADIA_SLOTS.includes(b.slot))?b.slot:""'));
  assert.ok(api.includes('execView&&executor&&row.executor_id===p.user&&row.status==="FINALIZADO"'));
  assert.ok(api.includes('if(path==="/historico"&&req.method==="GET")'));
  assert.ok(api.includes('SELECT * FROM portal_pedidos_tickets WHERE '));
@@ -164,7 +164,7 @@ test("GR, estadia e diversos: dados específicos, compatibilidade D1 e validaç�
  }
  assert.equal(normalizedFields({tipoSolicitacao:"DIVERSOS",dadosEspecificos:{assuntoDiversos:"Pátio",descricaoDiversos:"Teste"}}).dadosEspecificos.referenciaDiversos,"");
  const requester=read("pages/solicitacao-pedidos.html"),execution=read("pages/execucao-pedidos.html"),admin=read("pages/super-admin.html");
- for(const k of ["GR","PAGAMENTO_ESTADIA","DIVERSOS"]){
+ for(const k of ["GR","PAGAMENTO_ESTADIA","DIVERSOS","ESTADIA"]){
   assert.deepEqual(storedKind(k),["PEDIDO",k]);
   assert.ok(PEDIDOS_EXEC_KINDS.includes(k));assert.ok(!PEDIDOS_EXEC_LEGACY_KINDS.includes(k));
   assert.ok(requester.includes('data-kind-fields="'+k+'"'));
@@ -184,4 +184,41 @@ test("seleção de base aceita só GO ou MT e preserva chamados antigos",()=>{
  for(const baseExecucao of ["","TODOS","SP",null])assert.throws(()=>normalizedFields({...valid,baseExecucao}),/Selecione a base/);
  assert.equal(normalizedFields(valid).baseExecucao,undefined);
  assert.equal(normalizedFields({...valid,dadosEspecificos:{...valid.dadosEspecificos,baseExecucao:"MT"}}).dadosEspecificos.baseExecucao,undefined);
+});
+
+const stayFields={
+ estadiaCliente:"Cliente de teste",estadiaPlaca:"abc-1d23",estadiaCte:"0005",estadiaNf:"0007",
+ estadiaPeso:"33,550",estadiaMotorista:"Condutor Teste",estadiaInicio:"2026-12-10T08:10",estadiaFim:"2026-12-11T13:45",
+ estadiaRetroacao:"Não se aplica",estadiaTh:"2,50",estadiaEstimativa:"2000.50"
+};
+test("Estadia registra os onze campos e exige a base e um período válido",()=>{
+ const form={tipoSolicitacao:"ESTADIA",baseExecucao:"MT",dadosEspecificos:stayFields};
+ const row=normalizedFields(form,"OPERADOR");
+ assert.deepEqual(row.dadosEspecificos,{...stayFields,estadiaPlaca:"ABC1D23",estadiaEstimativa:"2000,50",baseExecucao:"MT"});
+ for(const [key,bad] of [["estadiaNf",""],["estadiaFim","2026-12-10T08:10"],["estadiaFim","2026-02-30T00:00"],["estadiaPlaca","X"],["estadiaPeso","0"],["estadiaEstimativa","20,333"]]){
+  assert.throws(()=>normalizedFields({...form,dadosEspecificos:{...stayFields,[key]:bad}}),Error,key);
+ }
+ assert.throws(()=>normalizedFields({tipoSolicitacao:"ESTADIA",dadosEspecificos:stayFields}),/Selecione a base/);
+});
+test("Estadia usa quatro anexos obrigatórios e uma liberação opcional",()=>{
+ const html=read("pages/solicitacao-pedidos.html"),start=html.indexOf('id="pedidoEstadiaDocs"');
+ const slots=[...html.slice(start,html.indexOf("</section>",start)).matchAll(/data-slot="([^"]+)"/g)].map(m=>m[1]);
+ assert.deepEqual(slots,["estadia_nf","estadia_cte","estadia_liberacao","estadia_agendamento","estadia_comprovante"]);
+ for(const key of Object.keys(stayFields))assert.match(html,new RegExp('name="'+key+'"[^>]+required'));
+ const js=read("worker/src/controllers/abertura-pedidos.js");
+ assert.match(js,/COALESCE\(NULLIF\(tipo_anexo,''\),slot\) AS slot FROM portal_pedidos_docs/);
+ const env={};
+ new Script(read("docs/CHAMADOS_PEDIDOS_SHEETS_APPS_SCRIPT.gs")+`
+  ticket={ID:"ticket-1",TRANSPORTADORA:"x",TIPO:"ESTADIA",SOLICITANTE:"OP",STATUS:"RASCUNHO"};
+  docs=[];
+  cmGet_ = function(){return ticket};
+  cmHist_ = function(){};
+  cmPut_ = function(){};
+  cmFile_ = function(){return docs};
+  forward = function(){return cmOperation_({}, {tenant:"x",ticketId:"ticket-1",action:"chamados.enviar",context:{user:"OP",view:"solicitante"}})};
+ `).runInNewContext(env);
+ env.docs=slots.filter(x=>x!=="estadia_liberacao"&&x!=="estadia_cte").map(slot=>({slot}));
+ assert.throws(()=>env.forward(),/Anexe NF, CT-e/);
+ env.docs.push({slot:"estadia_cte"});
+ assert.equal(env.forward().status,"FILA");
 });

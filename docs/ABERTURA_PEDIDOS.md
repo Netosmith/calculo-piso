@@ -71,3 +71,19 @@ O solicitante escolhe a base no início do formulário. O filtro de execução f
 
 - D1: a base é validada no Worker e guardada no JSON já existente, sem migração de banco.
 - Google Sheets: atualize o arquivo `CHAMADOS_PEDIDOS_SHEETS_APPS_SCRIPT.gs` na **implantação existente** de cada transportadora; mantenha a mesma URL e propriedades. A versão anuncia `basesExecucao` no endpoint de capacidades e acrescenta `BASE_EXECUCAO` ao fim de SOLICITACOES. Não transfere ou reclassifica registros antigos. O portal só oferece gravação da base quando o armazenamento confirma suporte.
+
+### Estadia (não confundir com Pagamento de estadia)
+
+Selecione GO ou MT, preencha os dados e informe o valor estimado manualmente.
+O chamado entra na fila de execução depois que NF, CT-e, agendamento e
+comprovante de carga ou descarga forem recebidos. Liberação do cliente é
+opcional. Os horários são locais, conforme o que for informado no formulário;
+o Portal não arbitra retroação ou cálculo de tarifa. O tipo é liberado no
+subperfil Pedido Execução, sem alterar demais permissões e sem efetuar pagamentos.
+
+No Google Sheets, atualize a versão da implantação **existente** do
+`CHAMADOS_PEDIDOS_SHEETS_APPS_SCRIPT.gs` (build `chamados-estadia-v1`),
+preservando as propriedades e o endereço da API. A aba complementar
+`CHAMADOS_ESTADIA` é criada quando um primeiro chamado de Estadia é salvo.
+A opção de abrir Estadia exige confirmação das capacidades de Estadia e GO/MT
+para que uma versão antiga não descarte dados.

@@ -11,6 +11,7 @@ const {chromium}=require("/tmp/portal-browser/node_modules/playwright-core");
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"../..");
 const port=19733;
 const origin="http://127.0.0.1:"+port;
+const tenantName="GNOVA TRANSPORTES";
 const chrome=["/usr/bin/google-chrome","/usr/bin/google-chrome-stable",
  "/usr/bin/chromium"].find(existsSync);
 if(!chrome)throw new Error("Chrome/Chromium unavailable in runner");
@@ -49,7 +50,7 @@ try{
    await route.fulfill({status:200,headers,body:JSON.stringify({ok:true,session:{
     usuario:"TESTE",nome:"TESTE",perfil:"ADMINISTRADOR",
     estado:"GERAL",estados:["GERAL"],tenantMode:true,
-    transportadoraId:"teste-01",transportadoraNome:"GNOVA TRANSPORTES",
+    transportadoraId:"teste-01",transportadoraNome:tenantName,
     modules:["fretes","fretes2","bi","cadastros","divulgacao","controle"]
    }})});return;
   }
@@ -138,16 +139,16 @@ try{
   assert.deepEqual(freightForm[key],[],"Empty tenant Sheets must not inherit "+key);
  assert.deepEqual(freightForm.clientes,["CLIENTE MODELO"],
   "The only client option should come from the approved shared catalog");
- assert.equal(freightForm.headerName,"NOVA FROTA ADMIN");
+ assert.equal(freightForm.headerName,tenantName);
  assert.equal(freightForm.headerLogoVisible,false);
  console.log("FRETES EMPTY SHEETS AND NAME-ONLY HEADER OK");
 
  await page.goto(origin+"/pages/gnova/home.html",{waitUntil:"domcontentloaded"});
  try{
-  await page.waitForFunction(()=>
+  await page.waitForFunction(tenantName=>
    document.documentElement.getAttribute("data-pf-tenant-boot")===null &&
-   document.querySelector(".nf-brand .pf-company-name")?.textContent==="NOVA FROTA ADMIN" &&
-   document.getElementById("homeSub")?.textContent?.includes("NOVA FROTA ADMIN"),null,{timeout:20000});
+   document.querySelector(".nf-brand .pf-company-name")?.textContent===tenantName &&
+   document.getElementById("homeSub")?.textContent?.includes(tenantName),tenantName,{timeout:20000});
  }catch(error){
   const debug=await page.evaluate(()=>({
    url:location.href,title:document.title,
@@ -172,9 +173,9 @@ try{
  }));
  assert.equal(homeState.path,"/pages/gnova/home.html");
  assert.equal(homeState.loading,false);
- assert.equal(homeState.brand,"NOVA FROTA ADMIN");
+ assert.equal(homeState.brand,tenantName);
  assert.equal(homeState.logoVisible,false);
- assert.equal(homeState.sessionCompany,"NOVA FROTA ADMIN");
+ assert.equal(homeState.sessionCompany,tenantName);
  console.log("HOME TENANT NO-GHOST AND NAME-ONLY HEADER OK",JSON.stringify(homeState));
  const colors=await page.evaluate(()=>{
   const label=document.querySelector(".nf-brand .pf-company-name");
@@ -206,7 +207,7 @@ try{
  assert.equal(control.url,"/pages/gnova/controle.html");
  assert.equal(control.cssLoaded,true,"Local Tailwind CSS must load");
  assert.equal(control.grid,"grid");
- assert.equal(control.company,"NOVA FROTA ADMIN");
+ assert.equal(control.company,tenantName);
  assert.equal(control.companyColor,"rgb(255, 255, 255)");
  assert.equal(control.noTailwindPlay,true);
  console.log("CONTROLE SELF HOSTED CSS AND TITLE OK",JSON.stringify(control));
@@ -238,7 +239,7 @@ try{
  assert.equal(order.localStyles,true);
  assert.equal(order.layout,"flex");
  assert.equal(order.noTailwindPlay,true);
- assert.equal(order.company,"NOVA FROTA ADMIN");
+ assert.equal(order.company,tenantName);
  console.log("ORDEM SELF HOSTED CSS AND BRANDING OK",JSON.stringify(order));
 
  await page.goto(origin+"/pages/gnova/divulgacao.html",{waitUntil:"domcontentloaded"});

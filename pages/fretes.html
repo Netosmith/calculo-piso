@@ -1248,6 +1248,18 @@
     .nfM4Footer b{font-size:31px}
     .nfM4FooterBenefits{display:flex;gap:24px;font-size:18px;font-weight:850}
 
+    #nfMovementFilter:not([hidden]){display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:.83rem;font-weight:700}
+    #nfMovementFilter input{accent-color:#9f2835}
+    #fPortaTransitoTotal{min-width:1.35rem;text-align:center;border-radius:6px;background:#ffe5e7;color:#8c2132;padding:2px 4px;font-variant-numeric:tabular-nums}
+    .pageFretes .tableWrap tbody tr.nf-movement-stale:not(.groupRow)>td{background:#fff0f1;border-bottom-color:#f2c8cc}
+    .pageFretes .tableWrap tbody tr.nf-movement-stale:not(.groupRow):hover>td{background:#ffe6e8}
+    .pageFretes .tableWrap tbody tr.nf-movement-stale>td:first-child{box-shadow:inset 3px 0 #b83040}
+    .nf-movement-controls{margin-top:4px;display:flex;align-items:center;justify-content:flex-end;gap:5px;white-space:nowrap}
+    .nf-movement-chip,.nf-movement-stamp{font-size:.72rem;font-weight:650;color:#475569}
+    .nf-movement-stale .nf-movement-chip{border-radius:6px;background:#f9d2d7;color:#831d2c;padding:2px 5px}
+    .nf-movement-confirm{font:inherit;font-size:.75rem;font-weight:700;min-height:27px;padding:2px 6px;border:1px solid #91aac8;border-radius:6px;color:#163b65;background:#fff;cursor:pointer}
+    .nf-movement-confirm:disabled{opacity:.6;cursor:default}
+    .nf-movement-confirm:focus-visible,#nfMovementFilter input:focus-visible{outline:2px solid #1c59a0;outline-offset:2px}
   </style>
   <link rel="stylesheet" href="../assets/css/fretes-ui-refinado.css?v=2">
   <link rel="stylesheet" href="../assets/css/arte-fretes-paleta.css?v=1">
@@ -1305,6 +1317,10 @@
           <option value="">Todos os contatos</option>
         </select>
         <input class="ft-search ft-search-wide" id="fBusca" placeholder="Buscar (cliente, origem, destino, produto, contato)..." />
+        <label id="nfMovementFilter" hidden title="Mostra somente fretes ativos com mais de 24 horas desde a última confirmação">
+          <input type="checkbox" id="fPortaTransitoAtrasado" />
+          Só atrasados <span id="fPortaTransitoTotal" aria-hidden="true">0</span>
+        </label>
       </div>
     </div>
 
@@ -1597,7 +1613,7 @@
   <script src="../assets/js/art-hero.js?v=3"></script>
   <script src="../assets/js/art-logo-raster.js?v=20261107-fix-1"></script>
   <script src="../assets/js/driver-freights-publisher.js?v=5"></script>
-  <script src="../assets/js/fretes.js?v=47"></script>
+  <script src="../assets/js/fretes.js?v=48-porta-transito"></script>
   <script>
     bindLogoutButton();
   </script>

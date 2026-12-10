@@ -39,6 +39,9 @@
     syncPromise: null,
     lastSuccessfulSyncAt: 0,
     inlineSaving: new Set(),
+    movementTracking: false,
+    movementPending: new Set(),
+    movementVisibleSignature: "",
     floatingBarReady: false,
     floatingSyncing: false,
     selectedIds: new Set(),
@@ -589,7 +592,8 @@ function formatDateTimeBR(value) {
 
     return {
       ok: true,
-      data: result?.data ?? {}
+      data: result?.data ?? {},
+      freightMovementTracking: result?.freightMovementTracking === true
     };
   }
 
@@ -863,6 +867,96 @@ function formatDateTimeBR(value) {
     return td;
   }
 
+  const movementLimitMs = 24 * 60 * 60 * 1000;
+  const movementKeys = ["porta", "transito"];
+  const formatMovementDate = new Intl.DateTimeFormat("pt-BR", {
+    dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo"
+  });
+  const movementValues = row => movementKeys.map(k => safeText(row?.[k]));
+  const isMovementActive = row => normalizeFreteStatus(row.status) !== "SUSPENSO";
+  function movementState(row, now = Date.now()) {
+    if (!STATE.movementTracking || !isMovementActive(row)) return "";
+    const at = row.portaTransitoConfirmadoEm;
+    if (!Number.isSafeInteger(at) || at <= 0) return "unknown";
+    return now - at > movementLimitMs ? "stale" : "fresh";
+  }
+
+  async function confirmMovementFor(row) {
+    const id = safeText(row.id);
+    const [porta, transito] = movementValues(row);
+    if (!STATE.movementTracking || !id || !porta || !transito || !isMovementActive(row)) return false;
+    if (STATE.movementPending.has(id)) return false;
+    STATE.movementPending.add(id);
+    try {
+      const response = await window.PortalAPI.call(freightModule, "update", {
+        resource: "porta-transito-confirmacao", id, porta, transito
+      });
+      const at = response?.data?.portaTransitoConfirmadoEm;
+      if (!Number.isSafeInteger(at) || at <= 0) throw Error("Não foi possível registrar a confirmação.");
+      const latest = STATE.rows.find(item => safeText(item.id) === id);
+      if (latest && movementValues(latest).every((value, i) => value === [porta, transito][i])) {
+        latest.portaTransitoConfirmadoEm = at;
+      }
+      row.portaTransitoConfirmadoEm = at;
+      return true;
+    } finally {
+      STATE.movementPending.delete(id);
+    }
+  }
+
+  function addMovementControls(td, row, state) {
+    if (!state) return;
+    const controls = document.createElement("div");
+    controls.className = "nf-movement-controls";
+    if (state !== "fresh") {
+      const chip = document.createElement("span");
+      chip.className = "nf-movement-chip";
+      chip.textContent = state === "stale" ? "24h+ sem atualização" : "Sem confirmação";
+      controls.append(chip);
+    }
+    if (state !== "unknown") {
+      const note = `Última confirmação: ${formatMovementDate.format(row.portaTransitoConfirmadoEm)} (Brasília)`;
+      controls.title = note;
+      if (state === "fresh") {
+        const stamp = document.createElement("span");
+        stamp.className = "nf-movement-stamp";
+        stamp.textContent = `Conferido ${formatMovementDate.format(row.portaTransitoConfirmadoEm)}`;
+        controls.append(stamp);
+      }
+    }
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "nf-movement-confirm";
+    button.textContent = "Confirmar";
+    button.setAttribute("aria-label", `Confirmar Porta e Trânsito: ${safeText(row.cliente)} · ${safeText(row.destino)}`);
+    button.disabled = !safeText(row.id) || !movementValues(row).every(Boolean) || STATE.movementPending.has(safeText(row.id));
+    if (!movementValues(row).every(Boolean)) button.title = "Preencha Porta e Trânsito; use 0 quando não houver veículos.";
+    button.addEventListener("click", async event => {
+      event.stopPropagation();
+      button.disabled = true;
+      setStatus("Registrando confirmação de Porta e Trânsito…");
+      try {
+        if (await confirmMovementFor(row)) {
+          applyFilters();
+          setStatus("✅ Porta e Trânsito confirmados");
+        }
+      } catch (error) {
+        setStatus("⚠️ " + (error.message || "Não foi possível registrar a confirmação."));
+      } finally {
+        button.disabled = false;
+      }
+    });
+    controls.append(button);
+    td.append(controls);
+  }
+
+  function refreshMovementDisplay() {
+    if (document.hidden || STATE.syncPromise || STATE.modalBusy || STATE.movementPending.size ||
+        $("#tbody")?.contains(document.activeElement)) return;
+    const signature = STATE.rows.map(row => movementState(row)).join("|");
+    if (signature !== STATE.movementVisibleSignature) applyFilters();
+  }
+
   function buildInlineEditableCell(row, key) {
     const td = document.createElement("td");
     td.className = "num";
@@ -870,11 +964,11 @@ function formatDateTimeBR(value) {
     const input = document.createElement("input");
     input.type = "text";
     input.className = "inlineCellInput";
-    input.value = safeText(row[key] || "");
+    input.value = safeText(row[key]);
     input.setAttribute("inputmode", "numeric");
     input.setAttribute("autocomplete", "off");
 
-    let originalValue = safeText(row[key] || "");
+    let originalValue = safeText(row[key]);
     let isSaving = false;
 
     async function commit() {
@@ -904,9 +998,16 @@ function formatDateTimeBR(value) {
         row[key] = newValue;
         row.ultimaAlteracao = res?.data?.ultimaAlteracao || ultimaAlteracao;
 
+        let confirmationFailed = false;
+        if (STATE.movementTracking && movementKeys.includes(key)) {
+          const current = STATE.rows[idx] ?? row;
+          delete current.portaTransitoConfirmadoEm;
+          delete row.portaTransitoConfirmadoEm;
+          try { await confirmMovementFor(current); } catch { confirmationFailed = true; }
+        }
         originalValue = newValue;
         applyFilters();
-        setStatus("✅ Atualizado");
+        setStatus(confirmationFailed ? "⚠️ Frete salvo; confirme Porta e Trânsito na linha." : "✅ Atualizado");
       } catch (e) {
         input.value = originalValue;
         setStatus("❌ Erro ao atualizar");
@@ -930,6 +1031,7 @@ function formatDateTimeBR(value) {
     });
 
     td.appendChild(input);
+    if (key === "transito") addMovementControls(td, row, movementState(row));
     return td;
   }
 
@@ -1054,6 +1156,14 @@ function formatDateTimeBR(value) {
     tbody.innerHTML = "";
 
     if (!rowsRaw || !rowsRaw.length) {
+      if (STATE.movementTracking && $("#fPortaTransitoAtrasado")?.checked) {
+        const empty = tbody.insertRow();
+        const cell = empty.insertCell();
+        cell.colSpan = COLS.length;
+        cell.textContent = "Nenhum frete com mais de 24h sem atualização nestes filtros.";
+      }
+      updateBulkUI();
+      renderStats([]);
       syncFloatingHorizontalBar();
       return;
     }
@@ -1086,6 +1196,7 @@ function formatDateTimeBR(value) {
       }
 
       const tr = document.createElement("tr");
+      tr.classList.toggle("nf-movement-stale", movementState(row) === "stale");
 
       COLS.forEach((col) => {
         if (col.isSelect) {
@@ -1169,6 +1280,7 @@ function formatDateTimeBR(value) {
     const busca = upper($("#fBusca")?.value || "");
 
     return STATE.rows.filter((row) => {
+      if (STATE.movementTracking && $("#fPortaTransitoAtrasado")?.checked && movementState(row) !== "stale") return false;
       if (regional && upper(row.regional) !== regional) return false;
       if (filial && upper(row.filial) !== filial) return false;
       if (contato && upper(row.contato) !== contato) return false;
@@ -1184,8 +1296,12 @@ function formatDateTimeBR(value) {
 
   function applyFilters() {
     window.NFFilialMovimentacao?.render(STATE.rows, DIRECTORY);
-    render(getFilteredRows());
-    renderPreview(getFilteredRows()[0] || STATE.rows[0]);
+    STATE.movementVisibleSignature = STATE.rows.map(row => movementState(row)).join("|");
+    const filtered = getFilteredRows();
+    const counter = $("#fPortaTransitoTotal");
+    if (counter) counter.textContent = STATE.rows.filter(row => movementState(row) === "stale").length;
+    render(filtered);
+    if (filtered.length || !$("#fPortaTransitoAtrasado")?.checked) renderPreview(filtered[0] || STATE.rows[0]);
   }
 
   function setSelectOptions(selectEl, options, placeholderText) {
@@ -2643,6 +2759,7 @@ tbody tr:nth-child(even){ background:#f8f8f8; }
         .find((item) => item && typeof item === "object" && !Array.isArray(item)) || {};
       const savedId = safeText(serverRow.id || data.id || requestId);
 
+      let confirmationFailed = false;
       if (savedId) {
         const nextRow = {
           ...payload,
@@ -2653,8 +2770,15 @@ tbody tr:nth-child(even){ background:#f8f8f8; }
         };
         const index = STATE.rows.findIndex((row) => safeText(row.id) === savedId);
 
-        if (index >= 0) STATE.rows[index] = { ...STATE.rows[index], ...nextRow };
-        else STATE.rows.unshift(nextRow);
+        const prior = index >= 0 ? STATE.rows[index] : null;
+        const movementChanged = !prior || movementValues(nextRow).some((value, i) => value !== movementValues(prior)[i]);
+        const savedRow = { ...prior, ...nextRow };
+        if (STATE.movementTracking && movementChanged) delete savedRow.portaTransitoConfirmadoEm;
+        if (index >= 0) STATE.rows[index] = savedRow;
+        else STATE.rows.unshift(savedRow);
+        if (movementChanged) {
+          try { await confirmMovementFor(savedRow); } catch { confirmationFailed = true; }
+        }
 
         if(window.NFDriverFreights?.enabled(freightModule)){
           try{await window.NFDriverFreights.afterSave(applyPisoSN([nextRow])[0],freightModule,{whatsappEmbarcador:whatsappForDriverFreight(nextRow)});}
@@ -2668,7 +2792,8 @@ tbody tr:nth-child(even){ background:#f8f8f8; }
 
       STATE.pendingCreateId = "";
       modalShow(false);
-      setStatus(savedId ? "✅ Salvo sem recarregar toda a planilha" : "✅ Salvo • atualizando lista em segundo plano");
+      setStatus(confirmationFailed ? "⚠️ Frete salvo; confirme Porta e Trânsito na linha." :
+        savedId ? "✅ Salvo sem recarregar toda a planilha" : "✅ Salvo • atualizando lista em segundo plano");
 
       if (!savedId) {
         void atualizar({ background: true });
@@ -2747,11 +2872,14 @@ tbody tr:nth-child(even){ background:#f8f8f8; }
         }));
 
         STATE.rows = nextRows;
+        STATE.movementTracking = !!$("#fPortaTransitoAtrasado") && res.freightMovementTracking;
+        const movementFilter = $("#nfMovementFilter");
+        if (movementFilter) movementFilter.hidden = !STATE.movementTracking;
+        if (!STATE.movementTracking && $("#fPortaTransitoAtrasado")) $("#fPortaTransitoAtrasado").checked = false;
         STATE.lastSuccessfulSyncAt = Date.now();
 
         fillTopFilters(STATE.rows);
         applyFilters();
-        renderPreview(getFilteredRows()[0] || STATE.rows[0]);
         updateBulkUI();
         recordPerformance("renderizacao", renderStartedAt);
 
@@ -2885,6 +3013,11 @@ tbody tr:nth-child(even){ background:#f8f8f8; }
     $("#fFilial")?.addEventListener("change", applyFilters);
     $("#fContato")?.addEventListener("change", applyFilters);
     $("#fBusca")?.addEventListener("input", applyFilters);
+    $("#fPortaTransitoAtrasado")?.addEventListener("change", applyFilters);
+    if ($("#fPortaTransitoAtrasado")) {
+      setInterval(refreshMovementDisplay, 60_000);
+      document.addEventListener("visibilitychange", refreshMovementDisplay);
+    }
   }
 
   function bindMoneyMask(inputEl) {

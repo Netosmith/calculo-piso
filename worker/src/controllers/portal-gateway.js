@@ -7,6 +7,7 @@ import {isNovaFrotaModuleEnabled,readNovaFrotaModules} from "../services/nova-fr
 import {modulesForProfile} from "../services/profile-access.js";
 import {effectiveSolicRole} from "../services/solicitacoes-user-access.js";
 import { getMaintenanceState, isAdministrator } from "../services/maintenance.js";
+import { MOVEMENT_RESOURCE, clearMovement, confirmMovement, overlayMovementConfirmations } from "../services/freight-movement-confirmation.js";
 import { readJson } from "../utils/validation.js";
 import { errorResponse, success } from "../utils/response.js";
 
@@ -696,13 +697,13 @@ export async function portalGatewayController(request, env, ctx) {
       }
     }
 
-    const result = await callAppsScript(env, {
+    const callModule = (verb, payload) => callAppsScript(env, {
       action: "portal_gateway",
       method: "POST",
       params: {
         module: moduleName,
-        action: actionName,
-        payload: params,
+        action: verb,
+        payload,
         auth: {
           usuario: session.usuario,
           nome: session.nome,
@@ -712,6 +713,25 @@ export async function portalGatewayController(request, env, ctx) {
         }
       }
     });
+
+    const tracksMovement = moduleName === "fretes";
+    if (tracksMovement && resourceName === MOVEMENT_RESOURCE) {
+      if (actionName !== "update") return errorResponse("Ação inválida para esta confirmação.", 400);
+      if (!env.FLEET_DB) return errorResponse("Confirmação indisponível no momento.", 503);
+      try {
+        const result = await confirmMovement(env.FLEET_DB, LEGACY_NOVA_FROTA.id, moduleName, params, async () => {
+          const latest = await callModule("read", {});
+          if (!latest?.ok) throw new Error("Não foi possível conferir os valores atuais.");
+          return latest.data ?? latest;
+        });
+        return result.error ? errorResponse(result.error, result.status) : success({ data: result.data });
+      } catch (error) {
+        console.warn("[PORTA E TRÂNSITO] Confirmação não concluída", String(error?.message || error));
+        return errorResponse("Não foi possível confirmar Porta e Trânsito. Tente novamente.", 503);
+      }
+    }
+
+    const result = await callModule(actionName, params);
 
     if (!result?.ok) {
       if (isFreightRead(moduleName, actionName)) {
@@ -747,6 +767,20 @@ export async function portalGatewayController(request, env, ctx) {
 
     if (moduleName === "home" && actionName === "read") {
       await writeHomeMetricsCache(env, session, result.data ?? result);
+    }
+
+    let freightMovementTracking = false;
+    if (tracksMovement && env.FLEET_DB) {
+      try {
+        if (actionName === "read" && !resourceName) {
+          await overlayMovementConfirmations(env.FLEET_DB, LEGACY_NOVA_FROTA.id, moduleName, result.data ?? result);
+          freightMovementTracking = true;
+        } else if (actionName === "delete") {
+          await clearMovement(env.FLEET_DB, LEGACY_NOVA_FROTA.id, moduleName, params.id);
+        }
+      } catch (error) {
+        console.warn("[PORTA E TRÂNSITO] Frete disponível sem dados de confirmação", String(error?.message || error));
+      }
     }
 
     // O Apps Script legado normaliza datas de ESTADIAS em HH:mm e elimina
@@ -812,7 +846,8 @@ export async function portalGatewayController(request, env, ctx) {
     return success({
       module: moduleName,
       action: actionName,
-      data: result.data ?? result
+      data: result.data ?? result,
+      ...(freightMovementTracking ? { freightMovementTracking: true } : {})
     });
   } catch (error) {
     const message = gatewayErrorMessage(error);

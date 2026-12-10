@@ -28,13 +28,41 @@ test("A interface confirma FILA antes dos anexos, sem bloquear novas solicitaç�
 });
 test("A FILA antecipada exige verificação de capacidade, com fallback seguro",()=>{
  assert.match(ui,/let immediateQueueCapable=false/);
- assert.match(ui,/async function checkUploadCapabilities\(/);
+ assert.match(ui,/function checkUploadCapabilities\(/);
  assert.match(ui,/immediateQueueCapable=support\.anexosEmFila===true/);
  assert.match(ui,/const direct=formKind!=="ESTADIA"&&\(documents\.length===0&&formKind!=="CTE_COMPLEMENTAR"\|\|/);
  assert.match(ui,/immediateQueueCapable/);
  assert.match(d1,/anexosEmFila:true/);
  assert.match(gateway,/anexosEmFila:result\.anexosEmFila===true/);
  assert.match(sheets,/anexosEmFila:true/);
+});
+
+test("Os novos tipos e GO/MT liberam após a integração se recuperar",async()=>{
+ const kinds=["GR","PAGAMENTO_ESTADIA","ESTADIA","DIVERSOS"];
+ const options=kinds.map(value=>({value,disabled:true}));
+ const notice={hidden:true}, elements={tnIntegrationNote:notice,tnKindSelect:{options,querySelector:()=>options[2]}};
+ let calls=0;
+ const context={execution:false,canCreate:true,uploadCapabilitiesRequest:null,uploadCapabilitiesState:"idle",
+  NOVOS_TIPOS:new Set(kinds.filter(k=>k!=="ESTADIA")),$:id=>elements[id],inform(){},syncRequestBase(){},
+  async request(path){
+   assert.equal(path,"/capacidades");
+   if(++calls<3)throw Error("Falha transitória");
+   return {modo:"sheets",basesExecucao:true,novosTiposChamados:true,estadiaChamados:true,anexosEmFila:true};
+  }};
+ const code=ui.slice(ui.indexOf("function checkUploadCapabilities("),ui.indexOf("async function checkMoveCapabilities("));
+ new Script(code).runInNewContext(context);
+ const checking=context.checkUploadCapabilities();
+ assert.equal(context.checkUploadCapabilities(),checking);
+ assert.match(notice.textContent,/Consultando/);
+ await checking;
+ assert.equal(calls,2);
+ assert.match(notice.textContent,/Atualizar/);
+ assert.ok(options.every(option=>option.disabled));
+ await context.checkUploadCapabilities();
+ assert.equal(calls,3);
+ assert.ok(options.every(option=>!option.disabled));
+ assert.equal(context.baseCapable,true);
+ assert.equal(notice.hidden,true);
 });
 test("Backend grava a transferência, aceita anexar na FILA e valida conclusão",()=>{
  assert.match(d1,/ANEXOS_ENVIO/);

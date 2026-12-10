@@ -112,7 +112,27 @@ test("painéis conservam histórico, detalhes e sincronização",()=>{
  assert.match(execution,/<option value="FILA">FILA<\/option>/);
  assert.match(css,/tn-drop-valid/);
  assert.match(css,/tn-move-dialog/);
- assert.match(execution,/20261209-chamados-tipos-v1/);
+ assert.match(execution,/20261210-execucao-por-tipo-v1/);
  assert.match(requester,/20261209-chamados-tipos-v1/);
  assert.match(js,/if\(lane\.signature!==signature\)/);
+});
+
+test("central de execução conta apenas tipos liberados, com os estados atuais",()=>{
+ const start=js.indexOf("function countExecutionTypes(");
+ const end=js.indexOf("function executionTypeUrl(",start);
+ const statuses=[["FILA"],["ANDAMENTO"],["PENDENTE"],["FINALIZADO"]];
+ const count=new Function("STATES","kindOf",js.slice(start,end)+"return countExecutionTypes;")(statuses,r=>r.tipoSolicitacao);
+ const row=(tipoSolicitacao,status)=>({tipoSolicitacao,status});
+ const result=count([row("PEDIDO","FILA"),row("PEDIDO","FILA"),row("GR","ANDAMENTO"),row("GR","PENDENTE"),
+  row("GR","FINALIZADO"),row("GR","RASCUNHO"),row("PAGAMENTO","FINALIZADO")],["PEDIDO","GR","DIVERSOS"]);
+ assert.deepEqual(Object.fromEntries(result),{
+  PEDIDO:{FILA:2,ANDAMENTO:0,PENDENTE:0,FINALIZADO:0},GR:{FILA:0,ANDAMENTO:1,PENDENTE:1,FINALIZADO:1},
+  DIVERSOS:{FILA:0,ANDAMENTO:0,PENDENTE:0,FINALIZADO:0}
+ });
+ assert.match(execution,/id="tnTypeOverview"/);
+ assert.match(execution,/id="tnTypeWorkboard" hidden/);
+ assert.match(js,/for\(const option of \$\("tnTypeFilter"\)\.options\)/);
+ assert.match(js,/executionTypeCards\.has\(type\)\?type:""/);
+ assert.match(js,/window\.addEventListener\("popstate",/);
+ assert.doesNotMatch(requester,/id="tnTypeOverview"/);
 });

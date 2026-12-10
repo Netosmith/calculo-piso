@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {readFileSync} from "node:fs";
+import {readFileSync,readdirSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 const read=path=>readFileSync(new URL("../../"+path,import.meta.url),"utf8");
 
@@ -50,4 +50,18 @@ test("A barra mantém links e menu já montados ao confirmar módulos",()=>{
  allowed.delete("pedidos");ctx.renderPortalGlobalNav();
  assert.deepEqual(keys(),["home","piso2","fretes"]);
  assert.equal(reflows,3);
+});
+
+test("As páginas do Portal usam a mesma revisão da barra compartilhada",()=>{
+ const pages=new URL("../../pages/",import.meta.url);
+ const refs=[];
+ for(const entry of readdirSync(pages,{recursive:true,withFileTypes:true})){
+  if(!entry.isFile()||!entry.name.endsWith(".html"))continue;
+  const html=readFileSync(entry.parentPath+"/"+entry.name,"utf8");
+  for(const ref of html.matchAll(/<script\b[^>]*?\bsrc=["'][^"']*\/assets\/js\/auth\.js([^"']*)["']/gi)){
+   refs.push([entry.name,ref[1]]);
+  }
+ }
+ assert.ok(refs.length>=30,"Detectar as referências ao script usado pela barra");
+ assert.deepEqual([...new Set(refs.map(([,version])=>version))],["?v=20261210-nav-estavel-1"]);
 });

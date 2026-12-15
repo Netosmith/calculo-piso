@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {readFileSync} from "node:fs";
+import {readFileSync,existsSync} from "node:fs";
 import {resolve,dirname} from "node:path";
 import {fileURLToPath} from "node:url";
 import {Script} from "node:vm";
@@ -99,6 +99,10 @@ test("Fretes Operacional is unified and MT never reuses the legacy Fretes2",()=>
  assert.match(panel,/FREIGHT_UFS\.map/);
  assert.ok(!panel.includes("['fretes2'"));
  assert.ok(loader.includes('page!=="fretes.html"'));
- assert.ok(model.includes('"fretes","fretes-GO"'));
- assert.ok(!model.includes('"fretes","fretes2"'));
+ // The generator derives its pages from pages/modelo01: the unified fretes
+ // page and the per-UF bases come from the model, legacy fretes2 does not.
+ assert.ok(model.includes('readdirSync(from)'));
+ assert.ok(existsSync(resolve(root,"pages/modelo01/fretes.html")));
+ assert.ok(existsSync(resolve(root,"pages/modelo01/fretes-GO.html")));
+ assert.ok(!existsSync(resolve(root,"pages/modelo01/fretes2.html")));
 });

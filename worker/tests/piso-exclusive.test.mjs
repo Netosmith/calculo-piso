@@ -36,7 +36,13 @@ test("PISO Home hides operational data and shows only ANTT and its own cadastros
  assert.ok(html.includes('body.nf-profile-piso.pf-piso2-allowed .nf-tools > [data-feature="piso2"]'));
  assert.ok(html.includes("Acesso restrito: Cálculo de Piso 2 (ANTT)"));
  assert.ok(html.includes('data-feature="cadastro-solicitacoes"'));
- assert.ok(auth.includes('if(feature==="cadastro-solicitacoes")return isAuthedHome()'));
+ // Cadastro não é liberado só pelo login: exige concessão do módulo
+ // (validada pelo Worker) e, na navegação, confirmação operacional da API.
+ assert.ok(!auth.includes('if(feature==="cadastro-solicitacoes")return isAuthedHome()'));
+ assert.ok(auth.includes('"cadastro-solicitacoes":"__PORTAL_CADASTRO_MODULES_CONFIRMED"'));
+ assert.ok(auth.indexOf('if(!novaFrotaModuleGranted(feature))return false;')<
+  auth.indexOf('if(PORTAL_OPTIONAL_FLAGS[feature]){\n    return isAuthedHome()'));
+ assert.match(auth,/if\(PORTAL_OPTIONAL_FLAGS\[feature\]\)\{\s+return isAuthedHome\(\) &&\s+\(context!=="navigation"\|\|optionalModuleConfirmed\(feature\)\);/);
  assert.ok(auth.includes('if(profile==="PISO")return isAuthedHome() && feature==="piso2"'));
  assert.ok(auth.includes('if(role==="PISO")return feature==="home" ||'));
  assert.ok(requests.includes('toUpperCase()==="PISO")return false'));

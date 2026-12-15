@@ -6,7 +6,12 @@ import {clientLogoKey,validImageSignature} from "../controllers/client-logos.js"
 import {success,errorResponse} from "../utils/response.js";
 
 const CACHE_KEY="tenant:shared-client-names:v1";
-const CACHE_SECONDS=120;
+// TTL de 45 min (antes 120s): o catálogo muda raramente e o cadastro de
+// cliente novo apaga esta chave (createSharedClientController), então nome
+// novo continua aparecendo na hora. Stale-while-revalidate exigiria passar
+// o ctx do Worker pela cadeia de controllers, que hoje não o recebe; o TTL
+// maior resolve a cota do KV sem essa refatoração.
+const CACHE_SECONDS=45*60;
 const MAX_CLIENTS=2500;
 const clean=value=>String(value??"").trim().replace(/\s+/g," ").normalize("NFC");
 function rowsFrom(value,depth=0){

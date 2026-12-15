@@ -52,6 +52,10 @@ test("Solicitação do usuário e painel Administrativo possuem autorizações s
  assert.match(form,/api\.call\("administrativo", action/);
  assert.doesNotMatch(form,/Solicitações ainda não integradas para esta transportadora/);
  assert.doesNotMatch(workspace,/if\(solicit\)solicit\.disabled=true/);
- assert.match(admin,/requireFeatureAuth\("administrativo"\)/);
+ // O painel aguarda a sessão assinada e só então aplica o gate da feature:
+ // criar Solicitações na Home não libera o Administrativo.
+ assert.match(admin,/await awaitPortalFeatureAuth\("administrativo","Administrativo não liberado para este perfil\."\)/);
+ const auth=read("assets/js/auth.js");
+ assert.match(auth,/async function awaitPortalFeatureAuth\(featureKey, deniedMessage\)\{[\s\S]*?if\(!session\)\{[\s\S]*?return requireFeatureAuth\(featureKey,deniedMessage\);/);
  assert.doesNotThrow(()=>new Script(form));
 });

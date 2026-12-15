@@ -106,7 +106,9 @@ test("configures only allowlisted modules and rolls back invalid changes",async(
 test("never writes to legacy Nova Frota or accepts extra fields",async()=>{
  const db=database();
  assert.equal((await call(db,"","POST",{id:"nova-frota",name:"Nova Frota"})).status,400);
- assert.equal((await call(db,"/nova-frota","PATCH",{status:"inactive"})).status,404);
+ // 405 (não 404): nova-frota aceita PUT .../modules, mas PATCH continua
+ // indisponível; as contagens abaixo provam que nada foi gravado.
+ assert.equal((await call(db,"/nova-frota","PATCH",{status:"inactive"})).status,405);
  assert.equal((await call(db,"","POST",{id:"tenant-z",name:"Tenant Z",role:"owner"})).status,400);
  assert.equal(count(db,"portal_tenants"),0);
  assert.equal(count(db,"portal_tenant_audit"),0);

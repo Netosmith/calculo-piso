@@ -40,7 +40,12 @@ test("read-only shared branding leaves legacy APIs isolated and owners in contro
  assert.ok(logo.includes("return errorResponse(\"Armazenamento não provisionado"));
  const cad=read("assets/js/cadastros.js");
  assert.ok(cad.includes("sharedClientsView()"));
- assert.ok(cad.includes("Catálogo compartilhado: edição disponível"));
+ // Catálogo compartilhado: tenant só inclui cliente novo; existentes são
+ // somente leitura (sem editar, desativar ou excluir).
+ assert.ok(cad.includes("cliente(s) cadastrados · + Novo cliente disponível"));
+ assert.ok(cad.includes("Somente clientes novos podem ser incluídos. Alteração e exclusão estão bloqueadas."));
+ assert.ok(cad.includes('edit.textContent=sharedClientsView()?"Ver logo":"Editar"'));
+ assert.ok(cad.includes("if(STATE.saving||STATE.toggling||sharedClientsView())return;"));
 });
 test("tenant Controle uses local generated CSS, not Tailwind Play CDN",()=>{
  const loader=read("assets/js/tenant-page.js");

@@ -8,7 +8,9 @@ import { superAdminController } from '../src/controllers/super-admin.js';
 globalThis.crypto ??= webcrypto;
 
 const secret = 'test-secret-not-for-production';
-const env = { PORTAL_KEY: secret, SUPER_ADMIN_USER: 'LUZIANO' };
+// TENANT_BRANDS (R2) guarda os módulos gerenciados da Nova Frota; bucket vazio
+// = defaults legados. Sem o binding, o catálogo falha fechado com 503.
+const env = { PORTAL_KEY: secret, SUPER_ADMIN_USER: 'LUZIANO', TENANT_BRANDS: { get: async () => null } };
 
 async function requestFor(session, path = '/v1/super-admin/me') {
   const token = await createSessionToken(env, {

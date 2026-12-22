@@ -1,1 +1,1290 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cálculo Piso / ANTT | Portal Frete</title><style>:root{--ink:#06162d;--blue:#4b8cf7;--muted:#607995;--line:#dbe7f3}*{box-sizing:border-box}body{margin:0;color:var(--ink);font-family:Arial,sans-serif;background:linear-gradient(145deg,#f7faff,#eaf3fc);min-height:100vh}.wrap{width:min(920px,calc(100% - 30px));margin:auto}.top{padding:18px 0}.top a{color:#2b6fd2;text-decoration:none;font-weight:700;font-size:13px}.main{padding:45px 0 70px}.eyebrow{color:#4b8cf7;text-transform:uppercase;letter-spacing:.12em;font-size:11px;font-weight:800}.card{margin-top:18px;padding:35px;border:1px solid var(--line);border-radius:24px;background:#fff;box-shadow:0 25px 70px #0a25461c}.icon{width:58px;height:58px;display:grid;place-items:center;border-radius:17px;background:#eaf3ff;color:#4b8cf7;font-size:25px}.card h1{margin:19px 0 10px;font-size:clamp(31px,5vw,50px);letter-spacing:-2px}.card p{color:var(--muted);line-height:1.65;max-width:650px}.points{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:28px 0}.point{padding:17px;border:1px solid var(--line);border-radius:14px;background:#f8fbff}.point b{display:block;margin-bottom:7px;font-size:13px}.point span{color:var(--muted);font-size:11px;line-height:1.5}.btn{display:inline-flex;padding:13px 17px;border-radius:10px;text-decoration:none;color:#fff;background:var(--blue);font-weight:800;font-size:13px}@media(max-width:650px){.card{padding:25px}.points{grid-template-columns:1fr}}</style></head><body><header class="wrap top"><a href="../index.html">← Voltar à loja</a></header><main class="wrap main"><span class="eyebrow">Módulo Portal Frete</span><section class="card"><div class="icon">▣</div><h1>Cálculo Piso / ANTT</h1><p>Faça simulações de piso com mais clareza antes de fechar uma operação.</p><div class="points"><div class="point"><b>Piso 1 e Piso 2</b><span>Mais clareza para a equipe comercial e operacional.</span></div><div class="point"><b>Parâmetros da operação</b><span>Uma rotina organizada dentro da plataforma.</span></div><div class="point"><b>Mais segurança na cotação</b><span>Informações prontas para apoiar decisões.</span></div></div><a class="btn" href="../index.html#contato">Quero este módulo</a></section></main></body></html>
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prévia comercial | Cálculo Piso | Portal Frete</title>
+
+  
+  
+  
+
+  <style>
+    :root{
+      --bg:#f5f7fb;
+      --panel:#ffffff;
+      --panel-soft:#f8fafc;
+      --line:#dbe4ee;
+      --line-soft:#e7edf4;
+      --text:#10233d;
+      --muted:#6f8195;
+      --blue:#2563eb;
+      --blue-2:#1d4ed8;
+      --green:#0fa968;
+      --green-2:#08794b;
+      --red:#d94747;
+      --orange:#d89b00;
+      --purple:#7158d9;
+      --cyan:#2f8ee5;
+      --shadow:0 8px 26px rgba(27,49,78,.08);
+      --shadow-hover:0 12px 32px rgba(27,49,78,.12);
+      --radius:16px;
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    }
+
+    *{box-sizing:border-box}
+    html,body{min-height:100%}
+
+    body{
+      margin:0;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 92% 4%,rgba(37,99,235,.05),transparent 28%),
+        radial-gradient(circle at 7% 20%,rgba(15,169,104,.04),transparent 24%),
+        var(--bg);
+    }
+
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+
+    .app{
+      width:100%;
+      max-width:1920px;
+      margin:0 auto;
+      padding:14px;
+    }
+
+    /* HEADER */
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      min-height:64px;
+      margin-bottom:12px;
+      padding:10px 12px;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:16px;
+      box-shadow:var(--shadow);
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width:255px;
+    }
+
+    .brand img{
+      width:42px;
+      height:42px;
+      object-fit:contain;
+    }
+
+    .brandFallback{
+      width:42px;
+      height:42px;
+      display:grid;
+      place-items:center;
+      font-size:28px;
+    }
+
+    .brandText strong{
+      display:block;
+      font-size:18px;
+      line-height:1;
+      letter-spacing:.03em;
+      color:var(--text);
+    }
+
+    .brandText span{
+      display:block;
+      margin-top:4px;
+      font-size:9px;
+      color:var(--muted);
+      letter-spacing:.04em;
+    }
+
+    .topActions{
+      display:flex;
+      align-items:center;
+      justify-content:flex-end;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+
+    .topBtn,.dateBox,.userBox{
+      min-height:39px;
+      border:1px solid var(--line);
+      border-radius:10px;
+      background:#fff;
+      color:var(--text);
+      padding:0 12px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-size:11px;
+      font-weight:900;
+      box-shadow:0 2px 8px rgba(27,49,78,.04);
+      transition:.15s;
+    }
+
+    .topBtn:hover{
+      background:#f8fafc;
+      border-color:#c3d0dd;
+      transform:translateY(-1px);
+    }
+
+    .topBtn.green{
+      border-color:#a6ddbf;
+      background:#eaf8f1;
+      color:#08794b;
+    }
+
+    .topBtn.home{
+      border-color:#bdd3f6;
+      background:#eef5ff;
+      color:#1f5fb8;
+    }
+
+    .dateBox small,.userBox small{
+      display:block;
+      color:var(--muted);
+      font-size:8px;
+      font-weight:800;
+      line-height:1.1;
+    }
+
+    .dateBox strong,.userBox strong{
+      display:block;
+      font-size:11px;
+      line-height:1.15;
+      color:var(--text);
+    }
+
+    .toggle{
+      width:39px;
+      height:21px;
+      border-radius:999px;
+      background:#cbe8d9;
+      position:relative;
+      box-shadow:inset 0 0 0 1px rgba(15,169,104,.16);
+    }
+
+    .toggle::after{
+      content:"";
+      position:absolute;
+      width:15px;
+      height:15px;
+      border-radius:50%;
+      background:#0fa968;
+      top:3px;
+      right:3px;
+      box-shadow:0 2px 7px rgba(15,35,63,.15);
+    }
+
+    .toggle.off{
+      background:#e5eaf0;
+    }
+
+    .toggle.off::after{
+      right:21px;
+      background:#fff;
+      border:1px solid #cbd6e2;
+    }
+
+    /* PANELS */
+    .dashboard{
+      display:grid;
+      grid-template-columns:minmax(320px,.95fr) minmax(420px,1.05fr) minmax(440px,1.12fr);
+      gap:11px;
+      align-items:stretch;
+    }
+
+    .panel{
+      min-width:0;
+      overflow:hidden;
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      background:#fff;
+      box-shadow:var(--shadow);
+    }
+
+    .panelHead{
+      min-height:46px;
+      padding:0 14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      border-bottom:1px solid var(--line-soft);
+      background:linear-gradient(180deg,#ffffff,#f8fafc);
+    }
+
+    .panelTitle{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-size:13px;
+      font-weight:1000;
+      letter-spacing:.015em;
+      color:var(--text);
+    }
+
+    .panelTitle .icon{
+      color:var(--blue);
+      font-size:17px;
+    }
+
+    .panelBody{padding:13px}
+
+    /* FORM */
+    .formGrid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:11px 12px;
+    }
+
+    .field label{
+      display:block;
+      margin:0 0 5px;
+      font-size:9px;
+      color:#5d7188;
+      font-weight:950;
+      text-transform:uppercase;
+      letter-spacing:.055em;
+    }
+
+    input,select{
+      width:100%;
+      height:38px;
+      border-radius:9px;
+      border:1px solid #cfd9e5;
+      background:#fff;
+      color:var(--text);
+      padding:0 11px;
+      outline:none;
+      transition:.15s;
+    }
+
+    input:hover,select:hover{
+      border-color:#b9c8d7;
+    }
+
+    input:focus,select:focus{
+      border-color:#71a4f3;
+      box-shadow:0 0 0 3px rgba(37,99,235,.10);
+    }
+
+    input[readonly]{
+      background:#f3f6fa;
+      color:#35679f;
+    }
+
+    .calcBtn{
+      width:100%;
+      height:45px;
+      margin-top:14px;
+      border:1px solid var(--blue);
+      border-radius:10px;
+      background:var(--blue);
+      color:#fff;
+      font-weight:1000;
+      font-size:14px;
+      box-shadow:0 7px 18px rgba(37,99,235,.18);
+      transition:.15s;
+    }
+
+    .calcBtn:hover{
+      filter:brightness(1.04);
+      box-shadow:0 9px 22px rgba(37,99,235,.22);
+    }
+
+    .quoteResults{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:14px;
+    }
+
+    .resultCard{
+      min-height:80px;
+      border:1px solid var(--line);
+      border-radius:11px;
+      background:#f8fafc;
+      padding:13px;
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .resultCard::after{
+      content:"";
+      position:absolute;
+      left:0;right:0;bottom:0;
+      height:3px;
+      background:#dbe7f6;
+    }
+
+    .resultCard.motor::after{background:#ef8a8a}
+    .resultCard.company::after{background:#6da3f7}
+
+    .resultCard .label{
+      color:var(--muted);
+      font-size:9px;
+      font-weight:950;
+      text-transform:uppercase;
+    }
+
+    .resultCard .value{
+      margin-top:10px;
+      font-size:20px;
+      font-weight:1000;
+    }
+
+    .resultCard.motor .value{color:#b43b3b}
+    .resultCard.company .value{color:#1e5fb8}
+
+    .formula{
+      margin-top:10px;
+      color:#6f8195;
+      font-size:9px;
+      line-height:1.55;
+    }
+
+    .hint{
+      margin-top:8px;
+      color:#6f8195;
+      font-size:9px;
+    }
+
+    .hint b{color:#9a7300}
+
+    /* MAP */
+    .mapPanel{
+      position:relative;
+      min-height:550px;
+    }
+
+    .mapToolbar{
+      position:absolute;
+      z-index:4;
+      left:13px;
+      top:58px;
+      width:min(270px,calc(100% - 26px));
+      padding:11px;
+      border:1px solid var(--line);
+      border-radius:11px;
+      background:rgba(255,255,255,.96);
+      backdrop-filter:blur(8px);
+      box-shadow:0 10px 24px rgba(27,49,78,.10);
+    }
+
+    .mapToolbar strong{
+      display:block;
+      font-size:11px;
+      color:var(--text);
+    }
+
+    .mapToolbar span{
+      display:block;
+      margin-top:5px;
+      font-size:9px;
+      color:var(--muted);
+    }
+
+    .mapFrame{
+      position:absolute;
+      left:10px;
+      right:10px;
+      top:58px;
+      bottom:10px;
+      border:1px solid var(--line);
+      border-radius:14px;
+      overflow:hidden;
+      background:#fff;
+    }
+
+    .mapFrame iframe{
+      width:100%;
+      height:100%;
+      border:0;
+      filter:none !important;
+      opacity:1;
+    }
+
+    .mapOverlay{
+      position:absolute;
+      left:17px;
+      bottom:20px;
+      z-index:4;
+      padding:9px 12px;
+      border:1px solid var(--line);
+      border-radius:10px;
+      background:rgba(255,255,255,.95);
+      box-shadow:0 8px 20px rgba(27,49,78,.08);
+    }
+
+    .mapOverlay small{
+      display:block;
+      margin-bottom:2px;
+      color:var(--muted);
+      font-size:8px;
+    }
+
+    .mapOverlay b{
+      font-size:15px;
+      color:var(--text);
+    }
+
+    .openMaps{
+      position:absolute;
+      right:17px;
+      bottom:20px;
+      z-index:4;
+      border:1px solid var(--blue);
+      border-radius:9px;
+      background:var(--blue);
+      color:#fff;
+      padding:9px 12px;
+      font-size:10px;
+      font-weight:900;
+      box-shadow:0 6px 16px rgba(37,99,235,.18);
+    }
+
+    /* HISTORY */
+    .statsGrid{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:7px;
+    }
+
+    .historyDateFilter{
+      display:grid;
+      grid-template-columns:1fr 1fr auto auto;
+      gap:8px;
+      align-items:end;
+      margin-top:9px;
+      padding:10px;
+      border:1px solid var(--line);
+      border-radius:10px;
+      background:#f8fafc;
+    }
+
+    .historyDateField label{
+      display:block;
+      margin:0 0 5px;
+      color:#6b7e94;
+      font-size:8px;
+      font-weight:950;
+      text-transform:uppercase;
+      letter-spacing:.05em;
+    }
+
+    .historyDateField input{
+      height:34px;
+      font-size:10px;
+      background:#fff;
+    }
+
+    .historyDateBtn{
+      height:34px;
+      padding:0 12px;
+      border:1px solid var(--blue);
+      border-radius:9px;
+      background:var(--blue);
+      color:#fff;
+      font-size:9px;
+      font-weight:950;
+    }
+
+    .historyDateBtn.clear{
+      border-color:#cfd9e5;
+      background:#fff;
+      color:#5f7389;
+    }
+
+    .stat{
+      min-width:0;
+      padding:9px;
+      border:1px solid var(--line);
+      border-radius:9px;
+      background:#f8fafc;
+    }
+
+    .stat span{
+      display:block;
+      color:var(--muted);
+      font-size:8px;
+      font-weight:950;
+      text-transform:uppercase;
+    }
+
+    .stat strong{
+      display:block;
+      margin-top:6px;
+      font-size:15px;
+      white-space:nowrap;
+    }
+
+    .stat.blue strong{color:#276bc9}
+    .stat.red strong{color:#c84a4a}
+    .stat.green strong{color:#0b8b56}
+    .stat.orange strong{color:#b87b00}
+
+    .historyBlock{
+      margin-top:9px;
+      overflow:hidden;
+      border:1px solid var(--line);
+      border-radius:10px;
+      background:#fff;
+    }
+
+    .subHead{
+      padding:8px 10px;
+      border-bottom:1px solid var(--line);
+      color:#4f647b;
+      font-size:9px;
+      font-weight:950;
+      text-transform:uppercase;
+      background:#f8fafc;
+    }
+
+    .scrollTable{
+      max-height:180px;
+      overflow:auto;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      background:#fff;
+    }
+
+    th,td{
+      padding:7px 9px;
+      border-bottom:1px solid #e8eef4;
+      font-size:9px;
+      text-align:left;
+      white-space:nowrap;
+      color:var(--text);
+    }
+
+    th{
+      position:sticky;
+      top:0;
+      z-index:2;
+      background:#f1f5f9;
+      color:#687c92;
+      text-transform:uppercase;
+      font-weight:900;
+    }
+
+    tr:hover td{
+      background:#fbfdff;
+    }
+
+    .historyBlock table th:nth-child(1),
+    .historyBlock table td:nth-child(1){width:82px}
+
+    .historyBlock table th:nth-child(2),
+    .historyBlock table td:nth-child(2){
+      min-width:125px;
+      max-width:190px;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    .historyBlock table th:nth-child(3),
+    .historyBlock table td:nth-child(3){
+      min-width:90px;
+      max-width:145px;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    .historyBlock table th:nth-child(4),
+    .historyBlock table td:nth-child(4),
+    .historyBlock table th:nth-child(5),
+    .historyBlock table td:nth-child(5){width:92px}
+
+    .historyBlock table th:nth-child(6),
+    .historyBlock table td:nth-child(6){
+      min-width:85px;
+      max-width:130px;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    td.num,th.num{text-align:right}
+
+    .motorValue{
+      color:#b43b3b;
+      font-weight:900;
+    }
+
+    .companyValue{
+      color:#1e5fb8;
+      font-weight:900;
+    }
+
+    .historyBottom{
+      display:grid;
+      grid-template-columns:.92fr 1.08fr;
+      gap:9px;
+      margin-top:9px;
+    }
+
+    .miniPanel{
+      overflow:hidden;
+      border:1px solid var(--line);
+      border-radius:10px;
+      background:#fff;
+    }
+
+    .clientList{padding:7px 10px}
+
+    .clientRow{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      padding:6px 0;
+      border-bottom:1px solid #e9eef4;
+      font-size:9px;
+      color:var(--text);
+    }
+
+    .clientRow:last-child{border-bottom:0}
+
+    .trendHeader{
+      display:flex;
+      justify-content:space-between;
+      gap:8px;
+      padding:7px 11px 0;
+      font-size:8px;
+      color:var(--muted);
+    }
+
+    .trendHeader strong{color:#0b8b56}
+    .trendWrap{height:138px;padding:5px 8px 8px}
+
+    .routeKpis{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:6px;
+      margin-top:9px;
+    }
+
+    .routeKpi{
+      padding:8px;
+      border:1px solid var(--line);
+      border-radius:8px;
+      background:#f8fafc;
+      text-align:center;
+    }
+
+    .routeKpi small{
+      display:block;
+      color:var(--muted);
+      font-size:7px;
+      text-transform:uppercase;
+    }
+
+    .routeKpi strong{
+      display:block;
+      margin-top:4px;
+      font-size:11px;
+      color:var(--text);
+    }
+
+    /* BOTTOM */
+    .bottomGrid{
+      display:grid;
+      grid-template-columns:minmax(0,1.9fr) minmax(300px,.72fr);
+      gap:11px;
+      margin-top:11px;
+    }
+
+    /* AÇÕES RÁPIDAS REMOVIDAS DA INTERFACE
+       Mantidas ocultas no DOM por compatibilidade com calculo-piso.js. */
+    .actionsPanel{
+      display:none!important;
+    }
+
+    .freightTableWrap{
+      max-height:248px;
+      overflow:auto;
+    }
+
+    .freightTable th,.freightTable td{
+      padding:8px 10px;
+      font-size:10px;
+    }
+
+    .freightTable tr{cursor:pointer}
+    .freightTable tr:hover td,
+    .freightTable tr.active td{
+      background:#eef5ff;
+    }
+
+    .weightWrap{
+      max-height:248px;
+      overflow:auto;
+    }
+
+    .weightRow{
+      display:grid;
+      grid-template-columns:1fr 115px;
+      gap:8px;
+      align-items:center;
+      padding:8px 11px;
+      border-bottom:1px solid #e8eef4;
+      font-size:10px;
+      color:var(--text);
+    }
+
+    .pesoInput{
+      max-width:112px;
+      height:32px;
+      text-align:right;
+      background:#fff;
+    }
+
+    .actionStack{
+      display:grid;
+      gap:8px;
+    }
+
+    .actionBtn{
+      min-height:50px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:7px 11px;
+      border:1px solid;
+      border-radius:10px;
+      color:#fff;
+      text-align:left;
+      font-weight:900;
+      box-shadow:0 5px 14px rgba(27,49,78,.08);
+    }
+
+    .actionBtn span{
+      display:block;
+      margin-top:2px;
+      font-size:8px;
+      font-weight:600;
+      opacity:.9;
+    }
+
+    .actionBtn.blue{
+      background:#2563eb;
+      border-color:#2563eb;
+    }
+
+    .actionBtn.green{
+      background:#0fa968;
+      border-color:#0fa968;
+    }
+
+    .actionBtn.purple{
+      background:#7158d9;
+      border-color:#7158d9;
+    }
+
+    .statusLine{
+      color:var(--muted);
+      font-size:9px;
+    }
+
+    .empty{
+      padding:20px;
+      color:var(--muted);
+      text-align:center;
+    }
+
+    /* MODAL */
+    .modal{
+      position:fixed;
+      inset:0;
+      z-index:9999;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:16px;
+      background:rgba(15,35,63,.34);
+      backdrop-filter:blur(5px);
+    }
+
+    .modal.show{display:flex}
+
+    .modalCard{
+      width:min(620px,100%);
+      padding:16px;
+      border:1px solid var(--line);
+      border-radius:16px;
+      background:#fff;
+      box-shadow:0 20px 50px rgba(27,49,78,.20);
+    }
+
+    .modalHead{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+
+    .modalHead h3{
+      margin:0;
+      color:var(--text);
+    }
+
+    .modalClose{
+      padding:8px 12px;
+      border:1px solid var(--line);
+      border-radius:9px;
+      background:#fff;
+      color:var(--text);
+    }
+
+    .modalActions{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:14px;
+    }
+
+    *{
+      scrollbar-width:thin;
+      scrollbar-color:#bac7d5 #eef2f6;
+    }
+
+    *::-webkit-scrollbar{width:10px;height:10px}
+    *::-webkit-scrollbar-track{background:#eef2f6;border-radius:999px}
+    *::-webkit-scrollbar-thumb{background:#bcc9d6;border-radius:999px}
+
+    @media(max-width:1450px){
+      .dashboard{grid-template-columns:1fr 1.08fr}
+      .historyPanel{grid-column:1/-1}
+      .bottomGrid{grid-template-columns:1.4fr .7fr}
+      .actionStack{grid-template-columns:repeat(4,1fr)}
+    }
+
+    @media(max-width:900px){
+      .dashboard,.bottomGrid{grid-template-columns:1fr}
+      .historyPanel{grid-column:auto}
+      .topbar{align-items:flex-start}
+      .topActions{justify-content:flex-start}
+      .formGrid{grid-template-columns:1fr}
+      .statsGrid,.routeKpis{grid-template-columns:repeat(2,1fr)}
+      .historyDateFilter{grid-template-columns:1fr 1fr}
+      .historyBottom{grid-template-columns:1fr}
+      .actionStack{grid-template-columns:1fr}
+      .mapPanel{min-height:500px}
+      .modalActions{grid-template-columns:1fr}
+    }
+  </style>
+  <link rel="stylesheet" href="../../assets/css/portal-preferences.css?v=8">
+<style>.commercial-preview{position:fixed;z-index:9999;top:0;left:0;right:0;height:48px;display:flex;align-items:center;justify-content:center;gap:14px;padding:0 14px;background:linear-gradient(90deg,#06162d,#0c3865);color:#fff;font:700 12px Arial,sans-serif;letter-spacing:.02em;box-shadow:0 5px 20px #06162d55}.commercial-preview a{color:#fff;text-decoration:none;padding:7px 12px;border:1px solid #ffffff55;border-radius:8px}</style></head>
+
+<body><div class="commercial-preview"><strong>PRÉVIA COMERCIAL</strong><span>Cálculo Piso • dados demonstrativos</span><a href="../index.html">← Voltar à loja</a></div>
+  <main class="app" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <img src="../../assets/img/logo-novafrota.png" alt="PORTAL FRETE"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+        <div class="brandFallback" style="display:none">🚚</div>
+        <div class="brandText">
+          <strong>PORTAL FRETE</strong>
+          <span>TRANSPORTES E LOGÍSTICA</span>
+        </div>
+      </div>
+
+      <div class="topActions">
+        <button class="topBtn" id="btnQuoteMode">
+          ⚡ Cotação Rápida
+          <span class="toggle" id="toggleQuote"></span>
+        </button>
+
+        <button class="topBtn" id="btnAdmin">🛠 Admin</button>
+        <button class="topBtn green" id="btnExportCSV">⬇ Exportar CSV</button>
+        <button class="topBtn green" id="btnExportJPG">▣ Exportar JPEG</button>
+
+        <div class="dateBox">
+          📅
+          <div>
+            <small>Tabela ANTT</small>
+            <strong>16/07/2026</strong>
+          </div>
+        </div>
+
+        <div class="userBox">
+          👤
+          <div>
+            <strong id="userName">LUZIANO</strong>
+            <small id="userRole">ADMINISTRADOR</small>
+          </div>
+        </div>
+
+        <button class="topBtn home" id="btnHome">🏠 Início</button>
+        <button class="topBtn" id="btnLogout">Sair</button>
+      </div>
+    </header>
+
+    <section class="dashboard">
+      <!-- DADOS DA COTAÇÃO -->
+      <article class="panel">
+        <div class="panelHead">
+          <div class="panelTitle">
+            <span class="icon">▣</span>
+            DADOS DA COTAÇÃO
+          </div>
+        </div>
+
+        <div class="panelBody">
+          <div class="formGrid">
+            <div class="field">
+              <label>Tipo de tabela</label>
+              <select id="tipoTabela">
+                <option>Tabela ANTT 16/07/2026</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Tipo de veículo</label>
+              <select id="tipo"></select>
+            </div>
+
+            <div class="field">
+              <label>Nº de eixos</label>
+              <input id="eixos" readonly>
+            </div>
+
+            <div class="field">
+              <label>Origem da rota</label>
+              <input id="origemRota" placeholder="Ex.: Rio Verde - GO">
+            </div>
+
+            <div class="field">
+              <label>Destino da rota</label>
+              <input id="destinoRota" placeholder="Ex.: Santos - SP">
+            </div>
+
+            <div class="field">
+              <label>KM total</label>
+              <input id="km" type="number" step="0.1" value="0">
+            </div>
+
+            <div class="field">
+              <label>Pedágio por eixo (R$)</label>
+              <input id="pedagio" type="number" step="0.01" value="0">
+            </div>
+
+            <div class="field">
+              <label>Margem de lucro (%)</label>
+              <input id="margem" type="number" step="0.01" value="10">
+            </div>
+
+            <div class="field">
+              <label>ICMS (%) opcional</label>
+              <input id="icms" type="number" step="0.01" value="0">
+            </div>
+
+            <div class="field">
+              <label>Peso médio (t)</label>
+              <input id="pesoSelecionado" readonly>
+            </div>
+          </div>
+
+          <button class="calcBtn" id="btnCalc">▦ Calcular</button>
+
+          <div class="quoteResults">
+            <div class="resultCard motor">
+              <div class="label">Frete Motorista (R$)</div>
+              <div class="value" id="outMotorista">R$ 0,00</div>
+            </div>
+
+            <div class="resultCard company">
+              <div class="label">Frete Empresa (R$)</div>
+              <div class="value" id="outEmpresa">R$ 0,00</div>
+            </div>
+          </div>
+
+          <div class="formula">
+            <b>Motorista:</b> ARREDONDAR.PARA.CIMA(((R$/KM × KM) + Custo CC + (Pedágio/Eixo × Eixos)) / Peso; 0)<br>
+            <b>Empresa:</b> Motorista / (1 - Margem) / (1 - ICMS)
+          </div>
+
+          <div class="hint">
+            💡 Dica: informe origem e destino para visualizar a rota e consultar o histórico comercial.
+          </div>
+        </div>
+      </article>
+
+      <!-- MAPA -->
+      <article class="panel mapPanel">
+        <div class="panelHead">
+          <div class="panelTitle">
+            <span class="icon">▣</span>
+            VISUALIZAÇÃO DA ROTA
+          </div>
+          <span class="statusLine" id="mapStatus">Mapa pronto</span>
+        </div>
+
+        <div class="mapToolbar">
+          <strong id="routeTitle">Informe origem e destino</strong>
+          <span id="routeDistance">📍 KM manual: 500 km</span>
+          <span id="routeRoads">🛣 Visualização pelo Google Maps</span>
+        </div>
+
+        <div class="mapFrame">
+          <iframe
+            id="mapIframe"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            title="Mapa da rota">
+          </iframe>
+        </div>
+
+        <div class="mapOverlay">
+          <small>Distância utilizada no cálculo</small>
+          <b id="mapKm">500 km</b>
+        </div>
+
+        <button class="openMaps" id="btnOpenMaps">▣ Ver detalhes da rota</button>
+      </article>
+
+      <!-- HISTÓRICO -->
+      <article class="panel historyPanel">
+        <div class="panelHead">
+          <div class="panelTitle">
+            <span class="icon">▥</span>
+            HISTÓRICO COMERCIAL DA ROTA
+          </div>
+          <span class="statusLine" id="historyStatus">Aguardando rota</span>
+        </div>
+
+        <div class="panelBody">
+          <div class="statsGrid">
+            <div class="stat blue">
+              <span>Média Empresa</span>
+              <strong id="histEmpresaAvg">R$ 0,00</strong>
+            </div>
+
+            <div class="stat red">
+              <span>Média Motorista</span>
+              <strong id="histMotorAvg">R$ 0,00</strong>
+            </div>
+
+            <div class="stat green">
+              <span>Maior Valor</span>
+              <strong id="histMax">R$ 0,00</strong>
+            </div>
+
+            <div class="stat orange">
+              <span>Menor Valor</span>
+              <strong id="histMin">R$ 0,00</strong>
+            </div>
+          </div>
+
+          <div class="historyDateFilter" aria-label="Filtro de período do histórico">
+            <div class="historyDateField">
+              <label for="historyDateFrom">Data inicial</label>
+              <input id="historyDateFrom" type="date">
+            </div>
+
+            <div class="historyDateField">
+              <label for="historyDateTo">Data final</label>
+              <input id="historyDateTo" type="date">
+            </div>
+
+            <button class="historyDateBtn" id="btnHistoryFilter" type="button">
+              Filtrar
+            </button>
+
+            <button class="historyDateBtn clear" id="btnHistoryClear" type="button">
+              Limpar
+            </button>
+          </div>
+
+          <div class="historyBlock">
+            <div class="subHead">Últimos fretes praticados</div>
+            <div class="scrollTable">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Coleta</th>
+                    <th>Produto</th>
+                    <th class="num">Empresa</th>
+                    <th class="num">Motorista</th>
+                    <th>Cliente</th>
+                  </tr>
+                </thead>
+                <tbody id="historyTable">
+                  <tr>
+                    <td colspan="6" class="empty">Informe origem e destino.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="historyBottom">
+            <div class="miniPanel">
+              <div class="subHead">Top clientes nesta rota</div>
+              <div class="clientList" id="topClients">
+                <div class="empty">Sem dados</div>
+              </div>
+            </div>
+
+            <div class="miniPanel">
+              <div class="subHead">Tendência de preço</div>
+              <div class="trendHeader">
+                <small>Últimos registros</small>
+                <strong id="trendValue">0,0%</strong>
+              </div>
+              <div class="trendWrap">
+                <canvas id="trendChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="routeKpis">
+            <div class="routeKpi">
+              <small>Fretes realizados</small>
+              <strong id="histCount">0</strong>
+            </div>
+
+            <div class="routeKpi">
+              <small>Clientes</small>
+              <strong id="histClients">0</strong>
+            </div>
+
+            <div class="routeKpi">
+              <small>KM médio</small>
+              <strong id="histKmAvg">0 km</strong>
+            </div>
+
+            <div class="routeKpi">
+              <small>Com pedágio</small>
+              <strong id="histTollPct">0%</strong>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- LINHA INFERIOR -->
+    <section class="bottomGrid">
+      <article class="panel">
+        <div class="panelHead">
+          <div class="panelTitle">
+            <span class="icon">▦</span>
+            TABELA DE FRETES (POR TIPO DE VEÍCULO)
+          </div>
+        </div>
+
+        <div class="freightTableWrap">
+          <table class="freightTable">
+            <thead>
+              <tr>
+                <th>Tipo</th>
+                <th class="num">Frete Motorista</th>
+                <th class="num">Frete Empresa</th>
+                <th class="num">Eixos</th>
+                <th class="num">Peso Médio (t)</th>
+              </tr>
+            </thead>
+            <tbody id="tblFretes"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panelHead">
+          <div class="panelTitle">PESO MÉDIO (EDITÁVEL)</div>
+        </div>
+        <div class="weightWrap" id="tblPesos"></div>
+      </article>
+
+      <article class="panel actionsPanel">
+        <div class="panelHead">
+          <div class="panelTitle">AÇÕES RÁPIDAS</div>
+        </div>
+
+        <div class="panelBody actionStack">
+          <button class="actionBtn blue" id="btnCopy">
+            ▣
+            <div>
+              Copiar Cotação
+              <span>Copia os valores para a área de transferência</span>
+            </div>
+          </button>
+
+          <button class="actionBtn green" id="btnSave">
+            ▣
+            <div>
+              Salvar Cotação
+              <span>Salva esta cotação no navegador</span>
+            </div>
+          </button>
+
+          <button class="actionBtn purple" id="btnPublish">
+            🚚
+            <div>
+              Publicar Frete
+              <span>Abre a página de fretes para captação</span>
+            </div>
+          </button>
+
+          <button class="actionBtn green" id="btnWhatsApp">
+            ◉
+            <div>
+              Enviar WhatsApp
+              <span>Envia a cotação via WhatsApp</span>
+            </div>
+          </button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- MODAL ADMIN -->
+  <div class="modal" id="adminModal" aria-hidden="true">
+    <div class="modalCard">
+      <div class="modalHead">
+        <h3>🛠 Administração do Cálculo</h3>
+        <button class="modalClose" id="btnAdminClose">Fechar</button>
+      </div>
+
+      <p class="statusLine">
+        Os pesos personalizados ficam salvos por usuário neste navegador.
+      </p>
+
+      <div class="modalActions">
+        <button class="actionBtn blue" id="btnResetPesos">
+          ↺
+          <div>
+            Resetar meus pesos
+            <span>Volta aos pesos padrão</span>
+          </div>
+        </button>
+
+        <button class="actionBtn purple" id="btnResetAllPesos">
+          ↺
+          <div>
+            Resetar todos
+            <span>Somente administrador</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  
+  
+  
+</body>
+</html>

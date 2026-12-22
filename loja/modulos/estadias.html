@@ -1,1 +1,789 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Estadias | Portal Frete</title><style>:root{--ink:#06162d;--blue:#4b8cf7;--muted:#607995;--line:#dbe7f3}*{box-sizing:border-box}body{margin:0;color:var(--ink);font-family:Arial,sans-serif;background:linear-gradient(145deg,#f7faff,#eaf3fc);min-height:100vh}.wrap{width:min(920px,calc(100% - 30px));margin:auto}.top{padding:18px 0}.top a{color:#2b6fd2;text-decoration:none;font-weight:700;font-size:13px}.main{padding:45px 0 70px}.eyebrow{color:#4b8cf7;text-transform:uppercase;letter-spacing:.12em;font-size:11px;font-weight:800}.card{margin-top:18px;padding:35px;border:1px solid var(--line);border-radius:24px;background:#fff;box-shadow:0 25px 70px #0a25461c}.icon{width:58px;height:58px;display:grid;place-items:center;border-radius:17px;background:#eaf3ff;color:#4b8cf7;font-size:25px}.card h1{margin:19px 0 10px;font-size:clamp(31px,5vw,50px);letter-spacing:-2px}.card p{color:var(--muted);line-height:1.65;max-width:650px}.points{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:28px 0}.point{padding:17px;border:1px solid var(--line);border-radius:14px;background:#f8fbff}.point b{display:block;margin-bottom:7px;font-size:13px}.point span{color:var(--muted);font-size:11px;line-height:1.5}.btn{display:inline-flex;padding:13px 17px;border-radius:10px;text-decoration:none;color:#fff;background:var(--blue);font-weight:800;font-size:13px}@media(max-width:650px){.card{padding:25px}.points{grid-template-columns:1fr}}</style></head><body><header class="wrap top"><a href="../index.html">← Voltar à loja</a></header><main class="wrap main"><span class="eyebrow">Módulo Portal Frete</span><section class="card"><div class="icon">▣</div><h1>Estadias</h1><p>Registre ocorrências, documentos e valores em um fluxo rastreável.</p><div class="points"><div class="point"><b>Dados da estadia</b><span>Mais clareza para a equipe comercial e operacional.</span></div><div class="point"><b>Anexos da operação</b><span>Uma rotina organizada dentro da plataforma.</span></div><div class="point"><b>Acompanhamento por status</b><span>Informações prontas para apoiar decisões.</span></div></div><a class="btn" href="../index.html#contato">Quero este módulo</a></section></main></body></html>
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Prévia comercial | Estadias | Portal Frete</title>
+
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  
+
+  <style>
+    :root{
+      --bg:#f3f6fb;
+      --card:#ffffff;
+      --navy:#07152f;
+      --navy-2:#0d2f69;
+      --blue:#2563eb;
+      --green:#119c61;
+      --green-soft:#e8f8ef;
+      --orange:#f59e0b;
+      --orange-soft:#fff5df;
+      --red:#e43d45;
+      --red-soft:#ffebed;
+      --purple:#7c3aed;
+      --line:#dfe6ef;
+      --text:#13213a;
+      --muted:#68778e;
+      --shadow:0 10px 30px rgba(15,23,42,.08);
+      --radius:16px;
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    }
+
+    *{box-sizing:border-box}
+    html,body{min-height:100%}
+    body{margin:0;background:var(--bg);color:var(--text)}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    a{text-decoration:none;color:inherit}
+
+    .topbar{
+      position:sticky;
+      top:0;
+      z-index:50;
+      min-height:66px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      padding:10px 20px;
+      background:#fff;
+      border-bottom:1px solid var(--line);
+      box-shadow:0 4px 18px rgba(15,23,42,.05);
+    }
+
+    .brandArea,.topActions,.userBox,.titleArea{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+
+    .brandArea img{height:38px;max-width:190px;object-fit:contain}
+    .titleArea h1{margin:0;font-size:20px;color:var(--navy)}
+    .titleArea small{display:block;margin-top:3px;color:var(--muted);font-size:10px}
+
+    .stateChip{
+      min-width:170px;
+      height:38px;
+      border:1px solid #ef4444;
+      border-radius:9px;
+      display:grid;
+      place-items:center;
+      background:#fff;
+      color:#dc2626;
+      font-size:11px;
+      font-weight:950;
+      letter-spacing:.04em;
+    }
+
+    .userBox{
+      padding:5px 10px 5px 6px;
+      border:1px solid var(--line);
+      border-radius:12px;
+      background:#fff;
+    }
+
+    .avatar{
+      width:34px;height:34px;border-radius:50%;
+      display:grid;place-items:center;
+      background:linear-gradient(135deg,var(--navy-2),var(--blue));
+      color:#fff;font-weight:950;font-size:11px;
+    }
+
+    .userBox strong{display:block;font-size:11px}
+    .userBox span{display:block;margin-top:2px;font-size:9px;color:var(--muted)}
+
+    .page{max-width:1840px;margin:0 auto;padding:16px}
+
+    .estadiasHero{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      margin-bottom:14px;
+    }
+
+    .estadiasHero::before,
+    .estadiasHero::after{
+      content:none !important;
+      display:none !important;
+      background:none !important;
+    }
+
+    .estadiasHero h2{margin:0;color:var(--navy);font-size:24px}
+    .estadiasHero p{margin:5px 0 0;color:var(--muted);font-size:12px}
+
+    .btn{
+      min-height:38px;
+      border:0;
+      border-radius:10px;
+      padding:0 14px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:7px;
+      font-size:10px;
+      font-weight:950;
+      color:#fff;
+      background:var(--navy);
+      transition:.15s ease;
+      white-space:nowrap;
+    }
+
+    .btn:hover{transform:translateY(-1px);filter:brightness(1.04)}
+    .btn.blue{background:var(--navy-2)}
+    .btn.green{background:var(--green)}
+    .btn.red{background:var(--red)}
+    .btn.orange{background:var(--orange);color:#3b2500}
+    .btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+    .btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+
+    .kpis{
+      display:grid;
+      grid-template-columns:repeat(6,minmax(0,1fr));
+      gap:12px;
+      margin-bottom:14px;
+    }
+
+    .kpi{
+      min-height:104px;
+      padding:15px;
+      display:flex;
+      align-items:center;
+      gap:13px;
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      background:#fff;
+      box-shadow:var(--shadow);
+    }
+
+    .kpiIcon{
+      width:52px;height:52px;border-radius:50%;
+      display:grid;place-items:center;
+      flex:0 0 auto;
+      font-size:22px;
+      font-weight:900;
+    }
+
+    .kpi.blue .kpiIcon{background:#e8efff;color:#3f68df}
+    .kpi.orange .kpiIcon{background:var(--orange-soft);color:var(--orange)}
+    .kpi.green .kpiIcon{background:var(--green-soft);color:var(--green)}
+    .kpi.red .kpiIcon{background:var(--red-soft);color:var(--red)}
+    .kpi.money .kpiIcon{background:#e7f8ef;color:#008f57}
+    .kpi.profit .kpiIcon{background:#e7f8ef;color:#008f57}
+    .kpi.profit .kpiValue{color:#008f57}
+
+    .kpiLabel{
+      color:#52627a;
+      font-size:9px;
+      font-weight:950;
+      text-transform:uppercase;
+      letter-spacing:.04em;
+    }
+
+    .kpiValue{
+      margin-top:6px;
+      color:var(--navy);
+      font-size:24px;
+      line-height:1;
+      font-weight:1000;
+    }
+
+    .kpiMeta{margin-top:7px;color:var(--muted);font-size:9px}
+
+    .filtersCard{
+      margin-bottom:14px;
+      padding:15px;
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      background:#fff;
+      box-shadow:var(--shadow);
+    }
+
+    .filterTop{
+      display:grid;
+      grid-template-columns:minmax(300px,1fr) auto auto;
+      gap:10px;
+      align-items:end;
+    }
+
+    .filterGrid{
+      display:grid;
+      grid-template-columns:1.15fr 1fr 1.25fr 1fr 1fr 1fr;
+      gap:10px;
+      margin-top:12px;
+    }
+
+    .field label{
+      display:block;
+      margin-bottom:5px;
+      color:#32435e;
+      font-size:9px;
+      font-weight:950;
+    }
+
+    .control{
+      width:100%;
+      height:38px;
+      border:1px solid var(--line);
+      border-radius:9px;
+      background:#fff;
+      color:var(--text);
+      padding:0 11px;
+      outline:none;
+      font-size:10px;
+    }
+
+    textarea.control{height:auto;min-height:76px;padding:10px;resize:vertical}
+
+    .control:focus{
+      border-color:#4d83f3;
+      box-shadow:0 0 0 3px rgba(37,99,235,.12);
+    }
+
+    .searchWrap{position:relative}
+    .searchWrap input{padding-left:38px}
+    .searchIcon{
+      position:absolute;left:13px;bottom:10px;
+      color:#8190a7;font-size:15px;pointer-events:none;
+    }
+
+    .workspace{
+      display:block;
+      width:100%;
+    }
+
+    .tableCard{
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      background:#fff;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+
+    .tableTop{
+      min-height:52px;
+      padding:10px 14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      border-bottom:1px solid var(--line);
+    }
+
+    .tableTop strong{font-size:12px;color:var(--navy)}
+    .tableTop span{color:var(--muted);font-size:9px}
+
+    .tableWrap{
+      overflow:auto;
+      min-height:560px;
+      max-height:calc(100vh - 335px);
+    }
+
+    table{
+      width:100%;
+      min-width:1480px;
+      border-collapse:collapse;
+    }
+
+    th,td{
+      padding:9px 10px;
+      border-bottom:1px solid #e8edf4;
+      font-size:9px;
+      text-align:left;
+      white-space:nowrap;
+    }
+
+    th{
+      position:sticky;top:0;z-index:2;
+      background:#f5f7fb;
+      color:#41516a;
+      text-transform:uppercase;
+      font-size:8px;
+      letter-spacing:.035em;
+    }
+
+    /* Ordenação dos cabeçalhos: botão acessível, mantendo a primeira linha fixa. */
+    th:has(.sortHeader){padding:0}
+    .sortHeader{
+      width:100%;min-height:38px;padding:9px 10px;border:0;background:transparent;
+      color:inherit;display:inline-flex;align-items:center;justify-content:space-between;
+      gap:7px;text-align:left;text-transform:inherit;letter-spacing:inherit;
+      font:inherit;font-weight:900;cursor:pointer;white-space:nowrap;
+    }
+    .sortHeader:hover{background:#e9f0fa;color:#164d91}
+    .sortHeader:focus-visible{outline:2px solid #2563eb;outline-offset:-3px;border-radius:4px}
+    th[aria-sort="ascending"],th[aria-sort="descending"]{background:#e9f2ff;color:#174c9f}
+    .sortIndicator{font-size:13px;font-weight:900;color:#71839c;min-width:10px;text-align:center}
+    th[aria-sort="ascending"] .sortIndicator,th[aria-sort="descending"] .sortIndicator{color:#174c9f}
+    .sortHeader:disabled{cursor:default;opacity:.65}
+    .sortHeader:disabled:hover{background:transparent;color:inherit}
+
+    tbody tr{cursor:pointer}
+    tbody tr:nth-child(even){background:#fbfcfe}
+    tbody tr:hover,tbody tr.selected{background:#eef4ff}
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-width:78px;
+      height:22px;
+      padding:0 8px;
+      border-radius:999px;
+      font-size:8px;
+      font-weight:1000;
+      text-transform:uppercase;
+    }
+
+    .badge.wait{background:var(--orange-soft);color:#b36a00;border:1px solid #ffd27d}
+    .badge.ok{background:var(--green-soft);color:#087e4b;border:1px solid #9be0bf}
+    .badge.no{background:var(--red-soft);color:#c9212b;border:1px solid #ffb2b8}
+    .badge.analysis{background:#e8efff;color:#255bd0}
+    .badge.correct{background:#f1ebff;color:#6b35d0}
+
+    .moneyCell{font-weight:900;color:#086f47}
+
+    .paidValueCell{min-width:118px}
+    .paidValueInput{
+      width:108px;height:30px;border:1px solid #cfd8e6;border-radius:8px;background:#fff;color:#086f47;
+      padding:0 8px;text-align:right;font-size:9px;font-weight:900;outline:none;
+    }
+    .paidValueInput:focus{border-color:#4d83f3;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+    .paidValueInput.saving{opacity:.6;cursor:wait}
+    .paidValueReadOnly{display:inline-block;min-width:90px;color:#086f47;font-weight:900;text-align:right}
+
+    .statusSelect{min-width:132px;height:28px;padding:0 28px 0 9px;border:1px solid var(--line);border-radius:999px;outline:none;font-size:8px;font-weight:1000;text-transform:uppercase;cursor:pointer;background:#fff}
+    .statusSelect.wait{background:var(--orange-soft);color:#a85f00;border-color:#ffd27d}
+    .statusSelect.analysis{background:#e8efff;color:#255bd0;border-color:#b8cbff}
+    .statusSelect.ok{background:var(--green-soft);color:#087e4b;border-color:#9be0bf}
+    .statusSelect.no{background:var(--red-soft);color:#c9212b;border-color:#ffb2b8}
+    .statusSelect.correct{background:#f1ebff;color:#6b35d0;border-color:#d9c8ff}
+    .statusSelect.paid{background:#e7f8ef;color:#006b44;border-color:#8ed8b4}
+
+    .accessNotice{display:none;align-items:center;gap:8px;min-height:38px;padding:0 12px;border:1px solid #bfdbfe;border-radius:10px;background:#eff6ff;color:#1e40af;font-size:10px;font-weight:850}
+    body.estadiasReadOnly .accessNotice{display:flex}
+    body.estadiasReadOnly [data-estadias-write]{display:none!important}
+
+    .calcPreview{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px;border:1px solid #cdd9ea;border-radius:12px;background:#f8fbff}
+    .calcCard{min-height:68px;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff}
+    .calcCard span{display:block;color:var(--muted);font-size:8px;font-weight:900;text-transform:uppercase}
+    .calcCard strong{display:block;margin-top:7px;color:var(--navy);font-size:17px;font-weight:1000}
+    .calcCard.money strong{color:var(--green)}
+
+    .modalReadOnlyNote{display:none;margin-bottom:12px;padding:10px 12px;border:1px solid #fde68a;border-radius:10px;background:#fffbeb;color:#92400e;font-size:10px;font-weight:800}
+    body.estadiasReadOnly .modalReadOnlyNote{display:block}
+
+    .empty{padding:45px;text-align:center;color:var(--muted);font-size:11px}
+
+    .pagination{
+      min-height:54px;
+      padding:8px 14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      border-top:1px solid var(--line);
+    }
+
+    .paginationControls{display:flex;align-items:center;gap:6px}
+    .pageBtn{
+      width:32px;height:32px;border:1px solid var(--line);border-radius:8px;
+      background:#fff;color:var(--navy);font-size:10px;font-weight:900;
+    }
+    .pageBtn.active{background:var(--navy);color:#fff}
+    .pageBtn:disabled{opacity:.4;cursor:not-allowed}
+
+
+    .modal{
+      position:fixed;inset:0;z-index:1000;
+      display:none;align-items:center;justify-content:center;
+      padding:18px;background:rgba(7,21,47,.62);backdrop-filter:blur(5px);
+    }
+
+    .modal.show{display:flex}
+
+    .modalCard{
+      width:min(980px,100%);
+      max-height:calc(100vh - 36px);
+      display:flex;flex-direction:column;
+      overflow:hidden;background:#fff;border-radius:18px;
+      box-shadow:0 28px 80px rgba(0,0,0,.3);
+    }
+
+    .modalHead,.modalFoot{
+      padding:14px 16px;
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      border-bottom:1px solid var(--line);
+    }
+
+    .modalHead h3{margin:0;color:var(--navy);font-size:15px}
+
+    .modalHeadTools{
+      margin-left:auto;
+      display:flex;
+      align-items:center;
+      justify-content:flex-end;
+      gap:14px;
+      flex-wrap:wrap;
+    }
+
+    .modalSwitchGroup{
+      display:flex;
+      align-items:center;
+      gap:7px;
+      color:var(--navy);
+      font-size:10px;
+      font-weight:950;
+      text-transform:uppercase;
+      letter-spacing:.03em;
+    }
+
+    .miniSwitch{
+      width:42px;
+      height:24px;
+      padding:2px;
+      border:0;
+      border-radius:999px;
+      background:#ef4444;
+      display:flex;
+      align-items:center;
+      justify-content:flex-start;
+      transition:.18s ease;
+      box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);
+    }
+
+    .miniSwitch::after{
+      content:"";
+      width:20px;
+      height:20px;
+      border-radius:50%;
+      background:#fff;
+      box-shadow:0 1px 4px rgba(15,23,42,.25);
+      transition:.18s ease;
+    }
+
+    .miniSwitch[aria-checked="true"]{
+      background:#10b981;
+      justify-content:flex-end;
+    }
+
+    .chamadoHead{
+      display:flex;
+      align-items:center;
+      gap:7px;
+    }
+    .chamadoHead label{
+      color:var(--navy);
+      font-size:10px;
+      font-weight:950;
+      text-transform:uppercase;
+    }
+    .chamadoHead input{
+      width:145px;
+      height:30px;
+      border:1px solid var(--line);
+      border-radius:8px;
+      background:#fff;
+      color:var(--text);
+      padding:0 9px;
+      outline:none;
+      font-size:10px;
+      font-weight:800;
+    }
+    .chamadoHead input:focus{
+      border-color:#4d83f3;
+      box-shadow:0 0 0 3px rgba(37,99,235,.12);
+    }
+    .modalBody{padding:16px;overflow:auto}
+    .modalFoot{border-top:1px solid var(--line);border-bottom:0;justify-content:flex-end}
+
+    .formGrid{
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:12px;
+    }
+
+    .span2{grid-column:span 2}
+    .span4{grid-column:1/-1}
+
+    .closeBtn{
+      width:34px;height:34px;border:1px solid var(--line);border-radius:9px;
+      background:#fff;color:var(--navy);font-weight:900;
+    }
+
+    .loading{
+      position:fixed;inset:0;z-index:1500;display:none;
+      align-items:center;justify-content:center;
+      background:rgba(255,255,255,.72);backdrop-filter:blur(2px);
+    }
+    .loading.show{display:flex}
+    .loadingBox{
+      padding:16px 20px;border:1px solid var(--line);border-radius:12px;
+      background:#fff;box-shadow:var(--shadow);font-size:11px;font-weight:900;color:var(--navy);
+    }
+
+    @media(max-width:1350px){
+      .kpis{grid-template-columns:repeat(3,1fr)}
+      .filterGrid{grid-template-columns:repeat(3,1fr)}
+    }
+
+    @media(max-width:820px){
+      .topbar{align-items:flex-start;flex-wrap:wrap}
+      .stateChip{order:3;width:100%}
+      .kpis{grid-template-columns:1fr 1fr}
+      .filterTop,.filterGrid,.formGrid{grid-template-columns:1fr}
+      .span2,.span4{grid-column:auto}
+      .estadiasHero{align-items:flex-start;flex-direction:column}
+      .userBox{display:none}
+      .modalHead{align-items:flex-start;flex-wrap:wrap}
+      .modalHeadTools{order:3;width:100%;margin-left:0;justify-content:flex-start;gap:10px}
+      .chamadoHead{width:100%}
+      .chamadoHead input{flex:1;width:auto}
+    }
+  </style>
+  <link rel="stylesheet" href="../../assets/css/portal-preferences.css?v=8">
+<style>.commercial-preview{position:fixed;z-index:9999;top:0;left:0;right:0;height:48px;display:flex;align-items:center;justify-content:center;gap:14px;padding:0 14px;background:linear-gradient(90deg,#06162d,#0c3865);color:#fff;font:700 12px Arial,sans-serif;letter-spacing:.02em;box-shadow:0 5px 20px #06162d55}.commercial-preview a{color:#fff;text-decoration:none;padding:7px 12px;border:1px solid #ffffff55;border-radius:8px}</style></head>
+
+<body><div class="commercial-preview"><strong>PRÉVIA COMERCIAL</strong><span>Estadias • dados demonstrativos</span><a href="../index.html">← Voltar à loja</a></div>
+  <header class="topbar">
+    <div class="brandArea">
+      <a href="./home.html" class="btn ghost" title="Voltar para Home">🏠</a>
+      <img src="../../assets/img/logo-novafrota.png" alt="PORTAL FRETE">
+      
+    <div class="stateChip">GOIÁS</div>
+
+    <div class="topActions">
+      <div class="userBox">
+        <div class="avatar" id="userInitials">NF</div>
+        <div>
+          <strong id="userName">USUÁRIO</strong>
+          <span id="userRole">PERFIL</span>
+        </div>
+      </div>
+      <button class="btn green" id="btnNovaEstadia">Lançar Estadia</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="estadiasHero">
+      <div>
+        <h2>Controle de Estadias</h2>
+        <p>Solicitações registradas no Google Sheets e disponíveis para acompanhamento de toda a equipe.</p>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <div class="accessNotice" id="accessNotice">🔒 Perfil com acesso somente para consulta</div>
+        <button class="btn ghost" id="btnAtualizar">↻ Atualizar</button>
+        <button class="btn blue" id="btnExportar">⇩ Exportar CSV</button>
+      </div>
+    </section>
+
+    <section class="kpis">
+      <article class="kpi blue">
+        <div class="kpiIcon">▤</div>
+        <div><div class="kpiLabel">Total de solicitações</div><div class="kpiValue" id="kpiTotal">0</div><div class="kpiMeta">Solicitações registradas</div></div>
+      </article>
+
+      <article class="kpi orange">
+        <div class="kpiIcon">◷</div>
+        <div><div class="kpiLabel">Aguardando</div><div class="kpiValue" id="kpiAguardando">0</div><div class="kpiMeta">Pendentes de análise</div></div>
+      </article>
+
+      <article class="kpi green">
+        <div class="kpiIcon">✓</div>
+        <div><div class="kpiLabel">Liberadas</div><div class="kpiValue" id="kpiLiberadas">0</div><div class="kpiMeta">Solicitações liberadas</div></div>
+      </article>
+
+      <article class="kpi red">
+        <div class="kpiIcon">✕</div>
+        <div><div class="kpiLabel">Negadas</div><div class="kpiValue" id="kpiNegadas">0</div><div class="kpiMeta">Solicitações negadas</div></div>
+      </article>
+
+      <article class="kpi money">
+        <div class="kpiIcon">$</div>
+        <div><div class="kpiLabel">Valor total</div><div class="kpiValue" id="kpiValor">R$ 0,00</div><div class="kpiMeta">Valor no período filtrado</div></div>
+      </article>
+
+      <article class="kpi profit">
+        <div class="kpiIcon">↗</div>
+        <div><div class="kpiLabel">Lucro</div><div class="kpiValue" id="kpiLucro">R$ 0,00</div><div class="kpiMeta">Valor total menos valor pago</div></div>
+      </article>
+    </section>
+
+    <section class="filtersCard">
+      <div class="filterTop">
+        <div class="field searchWrap">
+          <label>Pesquisa rápida</label>
+          <span class="searchIcon">⌕</span>
+          <input class="control" id="busca" placeholder="Buscar por Chamado, Placa, CTe, NF, Cliente, Motorista, Origem ou Destino...">
+        </div>
+        <button class="btn ghost" id="btnLimparFiltros">Limpar</button>
+        <button class="btn blue" id="btnFiltrar">⏷ Filtrar</button>
+      </div>
+
+      <div class="filterGrid">
+        <div class="field"><label>Cliente</label><select class="control" id="filtroCliente"><option value="">Todos</option></select></div>
+        <div class="field"><label>Status</label>
+          <select class="control" id="filtroStatus">
+            <option value="">Todos</option>
+            <option>AGUARDANDO</option>
+            <option>EM ANÁLISE</option>
+            <option>LIBERADA</option>
+            <option>NEGADA PELO CLIENTE</option>
+            <option>SOLICITAR CORREÇÃO</option>
+                <option>PAGA</option>
+            <option>PAGA</option>
+          </select>
+        </div>
+        <div class="field"><label>Período inicial</label><input class="control" id="dataInicio" type="date"></div>
+        <div class="field"><label>Período final</label><input class="control" id="dataFim" type="date"></div>
+        <div class="field"><label>Produto</label><select class="control" id="filtroProduto"><option value="">Todos</option></select></div>
+        <div class="field"><label>Responsável</label><select class="control" id="filtroResponsavel"><option value="">Todos</option></select></div>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <article class="tableCard">
+        <div class="tableTop">
+          <div><strong id="tableTitle">Solicitações de estadia</strong><br><span id="tableMeta">0 registro(s)</span></div>
+          <span id="syncStatus">Aguardando sincronização</span>
+        </div>
+
+        <div class="tableWrap">
+          <table>
+            <thead>
+              <tr>
+                <th aria-sort="none"><button type="button" class="sortHeader" data-sort="status" data-title="Status" aria-label="Ordenar por Status"><span>Status</span><span class="sortIndicator" aria-hidden="true">↕</span></button></th>
+                <th aria-sort="none"><button type="button" class="sortHeader" data-sort="cliente" data-title="Cliente" aria-label="Ordenar por Cliente"><span>Cliente</span><span class="sortIndicator" aria-hidden="true">↕</span></button></th>
+                <th aria-sort="none"><button type="button" class="sortHeader" data-sort="cte" data-title="CTe" aria-label="Ordenar por CTe"><span>CTe</span><span class="sortIndicator" aria-hidden="true">↕</span></button></th>
+                <th aria-sort="none"><button type="button" class="sortHeader" data-sort="nf" data-title="NF" aria-label="Ordenar por NF"><span>NF</span><span class="sortIndicator" aria-hidden="true">↕</span></button></th>
+                <th aria-sort="none"><button type="button" class="sortHeader" data-sort="placa" data-title="Placa" aria-label="Ordenar por Placa"><span>Placa</span><span class="sortIndicator" aria-hidden="true">↕</span></button></th>
+                <th aria-sort="none"><button type="button" class="sortHeader" data-sort="origem" data-title="Origem" aria-label="Ordenar por Origem"><span>Origem</span><span class="sortIndicator" aria-hidden="true">↕</span></button></th>
+                <th aria-sort="none"><button type="button" class="sortHeader" data-sort="destino" data-title="Destino" aria-label="Ordenar por Destino"><span>Destino</span><span class="sortIndicator" aria-hidden="true">↕</span></button></th>
+                <th aria-sort="none"><button type="button" class="sortHeader" data-sort="dataHoraChegada" data-title="Chegada" aria-label="Ordenar por Chegada"><span>Chegada</span><span class="sortIndicator" aria-hidden="true">↕</span></button></th>
+                <th aria-sort="none"><button type="button" class="sortHeader" data-sort="dataHoraSaida" data-title="Saída" aria-label="Ordenar por Saída"><span>Saída</span><span class="sortIndicator" aria-hidden="true">↕</span></button></th>
+                <th aria-sort="none"><button type="button" class="sortHeader" data-sort="horasPagar" data-title="Horas a pagar" aria-label="Ordenar por Horas a pagar"><span>Horas a pagar</span><span class="sortIndicator" aria-hidden="true">↕</span></button></th>
+                <th aria-sort="none"><button type="button" class="sortHeader" data-sort="valorTotal" data-title="Valor" aria-label="Ordenar por Valor"><span>Valor</span><span class="sortIndicator" aria-hidden="true">↕</span></button></th>
+                <th aria-sort="none"><button type="button" class="sortHeader" data-sort="valorPago" data-title="Valor Pago" aria-label="Ordenar por Valor Pago"><span>Valor Pago</span><span class="sortIndicator" aria-hidden="true">↕</span></button></th>
+                <th aria-sort="none"><button type="button" class="sortHeader" data-sort="responsavel" data-title="Responsável" aria-label="Ordenar por Responsável"><span>Responsável</span><span class="sortIndicator" aria-hidden="true">↕</span></button></th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaEstadias">
+              <tr><td colspan="14" class="empty">Carregando dados...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination">
+          <div class="field" style="display:flex;align-items:center;gap:7px">
+            <span style="font-size:9px;color:var(--muted)">Exibir</span>
+            <select class="control" id="porPagina" style="width:74px;height:32px"><option>10</option><option>20</option><option>50</option></select>
+          </div>
+          <div class="paginationControls" id="paginacao"></div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div class="modal" id="modalEstadia">
+    <div class="modalCard">
+      <div class="modalHead">
+        <h3 id="modalTitulo">Nova Solicitação de Estadia</h3>
+
+        <div class="modalHeadTools" data-estadias-write>
+          <div class="modalSwitchGroup">
+            <span>Recibo</span>
+            <button type="button" class="miniSwitch" id="toggleRecibo" role="switch" aria-checked="false" title="Marcar recebimento do recibo"></button>
+          </div>
+
+          <div class="modalSwitchGroup">
+            <span>Pago</span>
+            <button type="button" class="miniSwitch" id="togglePago" role="switch" aria-checked="false" title="Marcar estadia como paga"></button>
+          </div>
+
+          <div class="modalSwitchGroup">
+            <span>CTE</span>
+            <button type="button" class="miniSwitch" id="toggleCteRecebido" role="switch" aria-checked="false" title="Marcar recebimento do CTE"></button>
+          </div>
+
+          <div class="chamadoHead">
+            <label for="chamado">Chamado</label>
+            <input id="chamado" type="text" maxlength="60" placeholder="Nº Chamado" autocomplete="off">
+          </div>
+        </div>
+
+        <button class="closeBtn" id="btnFecharModal">✕</button>
+      </div>
+
+      <div class="modalBody">
+        <div class="modalReadOnlyNote">Este perfil possui acesso somente para consulta. Os campos não podem ser alterados.</div>
+        <form id="formEstadia">
+          <input type="hidden" id="registroId">
+
+          <div class="formGrid">
+            <div class="field"><label>Cliente *</label><input class="control" id="cliente" required></div>
+            <div class="field"><label>CTe *</label><input class="control" id="cte" required></div>
+            <div class="field"><label>NF</label><input class="control" id="nf"></div>
+            <div class="field"><label>Data da NF</label><input class="control" id="dataNf" type="date"></div>
+
+            <div class="field"><label>Placa *</label><input class="control" id="placa" required></div>
+            <div class="field"><label>Motorista</label><input class="control" id="motorista"></div>
+            <div class="field"><label>Origem *</label><input class="control" id="origem" required></div>
+            <div class="field"><label>Destino *</label><input class="control" id="destino" required></div>
+
+            <div class="field"><label>Produto</label><input class="control" id="produto"></div>
+            <div class="field"><label>Peso no destino (kg)</label><input class="control" id="pesoDestino" type="number" step="0.01"></div>
+            <div class="field"><label>Data e hora de chegada *</label><input class="control" id="dataHoraChegada" type="datetime-local" required></div>
+            <div class="field"><label>Data e hora de saída</label><input class="control" id="dataHoraSaida" type="datetime-local"></div>
+
+            <div class="field"><label>Tempo retroativo (h)</label><input class="control" id="tempoRetroativo" type="number" step="0.01" value="0"></div>
+            <div class="field"><label>Valor da estadia por hora</label><input class="control" id="valorHora" type="number" step="0.01" value="0"></div>
+            <div class="field"><label>Status</label>
+              <select class="control" id="status" data-estadias-write>
+                <option>AGUARDANDO</option>
+                <option>EM ANÁLISE</option>
+                <option>LIBERADA</option>
+                <option>NEGADA PELO CLIENTE</option>
+                <option>SOLICITAR CORREÇÃO</option>
+              </select>
+            </div>
+            <div class="field"><label>Responsável</label><input class="control" id="responsavel"></div>
+
+            <div class="calcPreview">
+              <div class="calcCard"><span>Tempo total de espera</span><strong id="calcTempoEspera">0,00 h</strong></div>
+              <div class="calcCard"><span>Horas a pagar</span><strong id="calcHorasPagar">0,00 h</strong></div>
+              <div class="calcCard money"><span>Valor calculado</span><strong id="calcValorTotal">R$ 0,00</strong></div>
+            </div>
+
+            <div class="field span2"><label>Motivo da estadia</label><textarea class="control" id="motivo"></textarea></div>
+            <div class="field span2"><label>Observações</label><textarea class="control" id="observacoes"></textarea></div>
+            <div class="field span4"><label>Link do anexo (e-mail, PDF ou Google Drive)</label><input class="control" id="anexoUrl" type="url" placeholder="https://..."></div>
+          </div>
+        </form>
+      </div>
+
+      <div class="modalFoot">
+        <button class="btn ghost" id="btnCancelarModal">Cancelar</button>
+        <button class="btn green" id="btnSalvarEstadia" data-estadias-write>Salvar Solicitação</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="loading" id="loading"><div class="loadingBox" id="loadingText">Processando...</div></div>
+
+  
+  <script>
+    (async()=>{
+      try{
+        if(await awaitPortalFeatureAuth("estadias","Controle de Estadias não liberado para este perfil.")){
+          if(typeof bindLogoutButton==="function")bindLogoutButton();
+        }
+      }catch(e){console.warn("[ESTADIAS] Falha na verificação da sessão.",e);}
+    })();
+  </script>
+  
+  
+</body>
+</html>

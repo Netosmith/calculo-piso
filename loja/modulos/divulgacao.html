@@ -1,1 +1,461 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Divulgação | Portal Frete</title><style>:root{--ink:#06162d;--blue:#4b8cf7;--muted:#607995;--line:#dbe7f3}*{box-sizing:border-box}body{margin:0;color:var(--ink);font-family:Arial,sans-serif;background:linear-gradient(145deg,#f7faff,#eaf3fc);min-height:100vh}.wrap{width:min(920px,calc(100% - 30px));margin:auto}.top{padding:18px 0}.top a{color:#2b6fd2;text-decoration:none;font-weight:700;font-size:13px}.main{padding:45px 0 70px}.eyebrow{color:#4b8cf7;text-transform:uppercase;letter-spacing:.12em;font-size:11px;font-weight:800}.card{margin-top:18px;padding:35px;border:1px solid var(--line);border-radius:24px;background:#fff;box-shadow:0 25px 70px #0a25461c}.icon{width:58px;height:58px;display:grid;place-items:center;border-radius:17px;background:#eaf3ff;color:#4b8cf7;font-size:25px}.card h1{margin:19px 0 10px;font-size:clamp(31px,5vw,50px);letter-spacing:-2px}.card p{color:var(--muted);line-height:1.65;max-width:650px}.points{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:28px 0}.point{padding:17px;border:1px solid var(--line);border-radius:14px;background:#f8fbff}.point b{display:block;margin-bottom:7px;font-size:13px}.point span{color:var(--muted);font-size:11px;line-height:1.5}.btn{display:inline-flex;padding:13px 17px;border-radius:10px;text-decoration:none;color:#fff;background:var(--blue);font-weight:800;font-size:13px}@media(max-width:650px){.card{padding:25px}.points{grid-template-columns:1fr}}</style></head><body><header class="wrap top"><a href="../index.html">← Voltar à loja</a></header><main class="wrap main"><span class="eyebrow">Módulo Portal Frete</span><section class="card"><div class="icon">▣</div><h1>Divulgação</h1><p>Transforme dados do frete em uma apresentação comercial pronta para compartilhar.</p><div class="points"><div class="point"><b>Cards padronizados</b><span>Mais clareza para a equipe comercial e operacional.</span></div><div class="point"><b>Origem e destino em destaque</b><span>Uma rotina organizada dentro da plataforma.</span></div><div class="point"><b>Compartilhamento com parceiros</b><span>Informações prontas para apoiar decisões.</span></div></div><a class="btn" href="../index.html#contato">Quero este módulo</a></section></main></body></html>
+<!-- ndivulgacao.html -->
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Prévia comercial | Divulgação | Portal Frete</title>
+  <link rel="stylesheet" href="../../assets/css/app.css" />
+  <link rel="stylesheet" href="../../assets/css/divulgacao.css?v=19" />
+
+  <style>
+    /* MODELO 2 - ajuste fino para artes 1024 x 1536 */
+    [data-template-preview="2"]{
+      position:relative;
+      overflow:hidden;
+      aspect-ratio:2 / 3;
+    }
+
+    [data-template-preview="2"] .previewBg{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+      z-index:0;
+    }
+
+    [data-template-preview="2"] .previewColeta,
+    [data-template-preview="2"] .previewDescarga,
+    [data-template-preview="2"] .previewPrice,
+    [data-template-preview="2"] .previewNote,
+    [data-template-preview="2"] .previewFilial,
+    [data-template-preview="2"] .previewContacts{
+      position:absolute;
+      z-index:2;
+      box-sizing:border-box;
+      margin:0;
+      padding:0;
+      font-family:Arial, Helvetica, sans-serif;
+      text-shadow:none !important;
+      filter:none !important;
+    }
+
+    /* COLETA */
+    [data-template-preview="2"] .previewColeta{
+      top:47.8%;
+      left:26.0%;
+      width:67.5%;
+      text-align:left;
+    }
+
+    /* DESCARGA */
+    [data-template-preview="2"] .previewDescarga{
+      top:57.25%;
+      left:26.0%;
+      width:67.5%;
+      text-align:left;
+    }
+
+    /* Cidade/UF: azul, sem cortar */
+    [data-template-preview="2"] .previewValue{
+      color:#082f6b !important;
+      font-size:clamp(9px,1.55vw,23px);
+      line-height:1.02;
+      font-weight:900;
+      letter-spacing:0;
+      text-transform:uppercase;
+      white-space:nowrap;
+      overflow:visible;
+      text-overflow:clip;
+      text-shadow:none !important;
+    }
+
+    /* Local: verde escuro, menor e sem cortar */
+    [data-template-preview="2"] .previewSmall{
+      margin-top:2px;
+      color:#17662a !important;
+      font-size:clamp(7px,1.02vw,15px);
+      line-height:1.04;
+      font-weight:800;
+      letter-spacing:0;
+      text-transform:uppercase;
+      white-space:nowrap;
+      overflow:visible;
+      text-overflow:clip;
+      text-shadow:none !important;
+    }
+
+    /* Produto já faz parte da arte */
+    [data-template-preview="2"] .previewProduct{
+      display:none !important;
+    }
+
+    /* FRETE: deixa a palavra da arte livre e posiciona apenas o valor */
+    [data-template-preview="2"] .previewPrice{
+      top:76.5%;
+      left:50.0%;
+      width:39.5%;
+      color:#ffffff !important;
+      font-size:clamp(13px,1.55vw,23px);
+      line-height:1;
+      font-weight:900;
+      letter-spacing:0;
+      text-align:left;
+      text-transform:uppercase;
+      white-space:nowrap;
+      overflow:visible;
+      text-overflow:clip;
+      text-shadow:none !important;
+    }
+
+    /* FILIAL: nome menor, abaixo do rótulo FILIAL da arte */
+    [data-template-preview="2"] .previewFilial{
+      top:87.7%;
+      left:18.3%;
+      width:31%;
+      color:#082f6b !important;
+      font-size:clamp(6px,.86vw,13px);
+      line-height:1.02;
+      font-weight:900;
+      letter-spacing:0;
+      text-align:left;
+      text-transform:uppercase;
+      white-space:nowrap;
+      overflow:visible;
+      text-overflow:clip;
+      text-shadow:none !important;
+    }
+
+    /* CONTATOS: azul, usando quase toda a margem direita */
+    [data-template-preview="2"] .previewContacts{
+      top:83.65%;
+      left:56.0%;
+      width:41.5%;
+      color:#082f6b !important;
+      font-size:clamp(5.2px,.70vw,10.5px);
+      line-height:1.28;
+      font-weight:900;
+      letter-spacing:0;
+      text-transform:uppercase;
+      text-align:left;
+      text-shadow:none !important;
+      overflow:visible;
+    }
+
+    [data-template-preview="2"] .previewContactLine{
+      color:#082f6b !important;
+      min-height:1.25em;
+      white-space:nowrap;
+      overflow:visible;
+      text-overflow:clip;
+      text-shadow:none !important;
+    }
+
+    /* OBSERVAÇÕES: dentro do retângulo azul inferior */
+    [data-template-preview="2"] .previewNote{
+      top:94.15%;
+      left:8.6%;
+      width:82.8%;
+      min-height:3.9%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#ffffff !important;
+      font-size:clamp(6px,.86vw,13px);
+      line-height:1.12;
+      font-weight:800;
+      letter-spacing:0;
+      text-align:center;
+      text-transform:uppercase;
+      white-space:normal;
+      overflow:hidden;
+      text-overflow:clip;
+      text-shadow:none !important;
+      padding:0 3%;
+    }
+
+    /* Sem placeholders artificiais */
+    [data-template-preview="2"] [data-bind]:empty::before{
+      content:"" !important;
+    }
+  </style>
+
+  <link rel="stylesheet" href="../../assets/css/portal-preferences.css?v=8">
+<style>.commercial-preview{position:fixed;z-index:9999;top:0;left:0;right:0;height:48px;display:flex;align-items:center;justify-content:center;gap:14px;padding:0 14px;background:linear-gradient(90deg,#06162d,#0c3865);color:#fff;font:700 12px Arial,sans-serif;letter-spacing:.02em;box-shadow:0 5px 20px #06162d55}.commercial-preview a{color:#fff;text-decoration:none;padding:7px 12px;border:1px solid #ffffff55;border-radius:8px}</style></head>
+<body><div class="commercial-preview"><strong>PRÉVIA COMERCIAL</strong><span>Divulgação • dados demonstrativos</span><a href="../index.html">← Voltar à loja</a></div>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <a class="burger" href="./home.html" title="Voltar">🏠</a>
+        <img src="../../assets/img/logo-novafrota.png" alt="PORTAL FRETE" />
+      </div>
+
+      <div class="actions">
+        <div class="icon-btn" title="Sair" data-logout>↩️</div>
+      </div>
+    </div>
+  </div>
+
+  <main class="container divulgacao-page">
+    <header class="page-header">
+      <div>
+        <h1>Divulgação</h1>
+        <p>Escolha um modelo, preencha os campos e salve a imagem em JPG.</p>
+      </div>
+
+      <a class="btnTiny ghost" href="./home.html">Voltar</a>
+    </header>
+
+    <!-- MODELO 3 -->
+    <section class="templateCard templateCard3" data-template="3">
+      <div class="templateHeader">
+        <div>
+          <h2>Modelo 3 - Status WhatsApp</h2>
+          <p>Arte compacta 3:4 (1080 x 1440), otimizada para visualização direta nos grupos do WhatsApp.</p>
+        </div>
+        <span class="model3Badge">PRINCIPAL</span>
+      </div>
+
+      <div class="templateBody">
+        <div class="templateForm templateForm3">
+          <div class="formField">
+            <label>Local de coleta (Cidade-UF)</label>
+            <input data-template="3" data-field="coletaCidade" placeholder="Ex: SÃO JOÃO D'ALIANÇA-GO" />
+          </div>
+
+          <div class="formField">
+            <label>Local de coleta (Detalhe)</label>
+            <input data-template="3" data-field="coletaLocal" placeholder="Ex: Fazenda Ouro Verde" />
+          </div>
+
+          <div class="formField">
+            <label>Local de descarga (Cidade-UF)</label>
+            <input data-template="3" data-field="descargaCidade" placeholder="Ex: SÃO BERNARDO DO CAMPO-SP" />
+          </div>
+
+          <div class="formField">
+            <label>Local de descarga (Detalhe)</label>
+            <input data-template="3" data-field="descargaLocal" placeholder="Ex: Unidade Industrial" />
+          </div>
+
+          <div class="formField">
+            <label>Produto</label>
+            <input data-template="3" data-field="produto" placeholder="Ex: MILHO" />
+          </div>
+
+          <div class="formField">
+            <label>Valor por tonelada</label>
+            <input data-template="3" data-field="valor" placeholder="Ex: R$ 90,00 / A COMBINAR" />
+          </div>
+
+          <div class="formField">
+            <label>Filial</label>
+            <select data-template="3" data-field="filial">
+              <option value="">Selecione...</option>
+              <option value="RIOVERDE">RIO VERDE</option>
+              <option value="MESAOPERACIONAL">MESA OPERACIONAL</option>
+              <option value="BOMJESUS">BOM JESUS</option>
+              <option value="FERTILIZANTE">FERTILIZANTE</option>
+              <option value="MONTIVIDIU">MONTIVIDIU</option>
+              <option value="MINEIROS">MINEIROS</option>
+              <option value="INDIARA">INDIARA</option>
+              <option value="FORMOSA">FORMOSA</option>
+              <option value="CRISTALINA">CRISTALINA</option>
+              <option value="CGOMG">CGO MG</option>
+              <option value="ANAPOLIS">ANÁPOLIS</option>
+              <option value="URUACU">URUAÇU</option>
+              <option value="ITUMBIARA">ITUMBIARA</option>
+              <option value="SAOPAULO">SÃO PAULO</option>
+              <option value="VIANOPOLIS">VIANÓPOLIS</option>
+              <option value="CHAPEU">CHAPÉU</option>
+              <option value="ARAGUARI">ARAGUARI</option>
+              <option value="JATAI">JATAÍ</option>
+            </select>
+          </div>
+
+          <div class="model3ContactsEditor formFieldFull">
+            <div class="contactsEditorHead">
+              <div>
+                <strong>Contatos da filial</strong>
+                <span>Até 5 contatos. O sistema tenta carregar primeiro os contatos ativos cadastrados no Portal.</span>
+              </div>
+              <span class="contactsLimit">máx. 5</span>
+            </div>
+
+            <div class="contactsEditorGrid">
+              <div class="formField">
+                <label>Contato 1</label>
+                <input data-template="3" data-field="contato1" placeholder="Nome + telefone" />
+              </div>
+              <div class="formField">
+                <label>Contato 2</label>
+                <input data-template="3" data-field="contato2" placeholder="Nome + telefone" />
+              </div>
+              <div class="formField">
+                <label>Contato 3</label>
+                <input data-template="3" data-field="contato3" placeholder="Nome + telefone" />
+              </div>
+              <div class="formField">
+                <label>Contato 4</label>
+                <input data-template="3" data-field="contato4" placeholder="Nome + telefone" />
+              </div>
+              <div class="formField">
+                <label>Contato 5</label>
+                <input data-template="3" data-field="contato5" placeholder="Nome + telefone" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="model3PreviewColumn">
+          <div class="model3PreviewLabel">
+            <strong>Prévia do Status</strong>
+            <span>saída 1080 × 1440</span>
+          </div>
+
+          <div class="templatePreview3Shell">
+            <div class="templatePreview templatePreview3" data-template-preview="3">
+              <section class="m3Hero">
+                <img class="m3HeroImg" src="/assets/img/divulgacao/hero-global.jpg?v=2" alt="" crossorigin="anonymous" decoding="async" />
+                <div class="m3HeroWash"></div>
+                <img class="m3Logo" src="../../assets/img/logo-novafrota.png" alt="PORTAL FRETE" crossorigin="anonymous" />
+
+                <div class="m3Headline">
+                  <span>FRETE</span>
+                  <strong>DISPONÍVEL</strong>
+                  <small>QUALIDADE QUE TE LEVA MAIS LONGE</small>
+                </div>
+              </section>
+
+              <section class="m3Content">
+                <div class="m3RouteRow">
+                  <article class="m3RouteCard">
+                    <div class="m3RouteLabel"><span class="m3Pin">●</span> ORIGEM / COLETA</div>
+                    <div class="m3RouteCity" data-bind="coletaCidade" data-fit data-fit-max="56" data-fit-min="28" data-fit-lines="2"></div>
+                    <div class="m3RouteLocal" data-bind="coletaLocal" data-fit data-fit-max="28" data-fit-min="18" data-fit-lines="1"></div>
+                  </article>
+
+                  <div class="m3Arrow">→</div>
+
+                  <article class="m3RouteCard">
+                    <div class="m3RouteLabel"><span class="m3Pin">●</span> DESTINO / DESCARGA</div>
+                    <div class="m3RouteCity" data-bind="descargaCidade" data-fit data-fit-max="56" data-fit-min="28" data-fit-lines="2"></div>
+                    <div class="m3RouteLocal" data-bind="descargaLocal" data-fit data-fit-max="28" data-fit-min="18" data-fit-lines="1"></div>
+                  </article>
+                </div>
+
+                <div class="m3MetaGrid">
+                  <div class="m3MetaCard">
+                    <div class="m3MetaIcon">◌</div>
+                    <div class="m3MetaText">
+                      <span>PRODUTO</span>
+                      <strong data-bind="produto" data-fit data-fit-max="42" data-fit-min="24" data-fit-lines="1"></strong>
+                    </div>
+                  </div>
+                  <div class="m3MetaCard">
+                    <div class="m3MetaIcon">▣</div>
+                    <div class="m3MetaText">
+                      <span>FILIAL</span>
+                      <strong data-bind="filial" data-fit data-fit-max="42" data-fit-min="23" data-fit-lines="1"></strong>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="m3PriceCard">
+                  <div class="m3PriceLabel"><span class="m3Currency">R$</span><b>VALOR DO<br>FRETE</b></div>
+                  <div class="m3PriceValue" data-bind="valor" data-fit data-fit-max="92" data-fit-min="52" data-fit-lines="1"></div>
+                </div>
+
+                <div class="m3ContactsCard">
+                  <div class="m3ContactsIntro">
+                    <div class="m3WhatsappIcon">☎</div>
+                    <div>
+                      <strong>FALE COM<br>NOSSA EQUIPE</strong>
+                      <span>ATENDIMENTO VIA WHATSAPP</span>
+                    </div>
+                  </div>
+                  <div class="m3ContactsList">
+                    <div class="m3ContactLine" data-bind="contato1" data-fit data-fit-max="24" data-fit-min="16" data-fit-lines="1"></div>
+                    <div class="m3ContactLine" data-bind="contato2" data-fit data-fit-max="24" data-fit-min="16" data-fit-lines="1"></div>
+                    <div class="m3ContactLine" data-bind="contato3" data-fit data-fit-max="24" data-fit-min="16" data-fit-lines="1"></div>
+                    <div class="m3ContactLine" data-bind="contato4" data-fit data-fit-max="24" data-fit-min="16" data-fit-lines="1"></div>
+                    <div class="m3ContactLine" data-bind="contato5" data-fit data-fit-max="24" data-fit-min="16" data-fit-lines="1"></div>
+                  </div>
+                </div>
+              </section>
+
+              <footer class="m3Footer">
+                <div class="m3FooterQuote"><span></span>O Brasil produz.<br><strong>A PORTAL FRETE conecta.</strong></div>
+                <div class="m3Benefits">
+                  <div class="m3Benefit"><b>♢</b><span><strong>SEGURANÇA</strong>EM TODA OPERAÇÃO</span></div>
+                  <div class="m3Benefit"><b>◈</b><span><strong>TRANSPORTE</strong>QUE IMPULSIONA O AGRO</span></div>
+                  <div class="m3Benefit"><b>▥</b><span><strong>PARCERIA</strong>PARA MAIS RESULTADOS</span></div>
+                </div>
+              </footer>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="templateActions">
+        <button class="btnTiny green" data-action="save" data-template="3">Salvar JPG 1080×1440</button>
+        <button class="btnTiny ghost" data-action="reset" data-template="3">Resetar</button>
+      </div>
+    </section>
+
+
+    <!-- MODELO 4 - MULTI FRETES MANUAL -->
+    <section class="templateCard multiTemplateCard" data-multi-count="2">
+      <div class="templateHeader">
+        <div>
+          <h2>Modelo 4A - 2 Fretes</h2>
+          <p>Arte multi-frete manual para divulgar dois fretes na mesma postagem.</p>
+        </div>
+        <span class="multiBadge">2 FRETES</span>
+      </div>
+      <div class="multiManualMount"></div>
+    </section>
+
+    <section class="templateCard multiTemplateCard" data-multi-count="3">
+      <div class="templateHeader">
+        <div>
+          <h2>Modelo 4B - 3 Fretes</h2>
+          <p>Arte multi-frete manual para divulgar três fretes na mesma postagem.</p>
+        </div>
+        <span class="multiBadge">3 FRETES</span>
+      </div>
+      <div class="multiManualMount"></div>
+    </section>
+
+    <section class="templateCard multiTemplateCard" data-multi-count="4">
+      <div class="templateHeader">
+        <div>
+          <h2>Modelo 4C - 4 Fretes</h2>
+          <p>Arte multi-frete manual para divulgar quatro fretes na mesma postagem.</p>
+        </div>
+        <span class="multiBadge">4 FRETES</span>
+      </div>
+      <div class="multiManualMount"></div>
+    </section>
+
+  </main>
+
+  
+  
+  
+  
+  
+
+  <script>
+    (async()=>{
+      if(await awaitPortalFeatureAuth("divulgacao","Divulgação não liberada para este perfil.")){
+        bindLogoutButton();
+      }
+    })();
+  </script>
+  
+  
+</body>
+</html>

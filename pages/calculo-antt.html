@@ -48,12 +48,12 @@ body.quoteMode .grid{grid-template-columns:1fr!important}body.quoteMode .quoteHi
 
 .routePanel{margin-top:14px;padding:14px;border:1px solid #cfe0f5;border-radius:14px;background:linear-gradient(135deg,#f7fbff,#f4fff9)}
 .routePanel .routeTitle{font-size:13px;font-weight:900;color:#12345b}
-.routePanel .routeHint{margin-top:5px;font-size:11px;line-height:1.45;color:#60758b}
 .routeGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}@media(max-width:640px){.routeGrid{grid-template-columns:1fr}}
 .routeField label{margin-top:0}.routeField input{background:#fff}
 .routeActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.routeActions .smallBtn{flex:1 1 180px}.routeActions .smallBtn:disabled{opacity:.55;cursor:not-allowed}
 .routeStatus{min-height:18px;margin-top:9px;font-size:11px;color:#60758b}.routeStatus.ok{color:#08794b}.routeStatus.error{color:#b43b3b}.routeStatus.busy{color:#1f5fb8}
 .routeMeta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.routeMeta span{display:inline-flex;padding:5px 8px;border-radius:999px;background:#fff;border:1px solid #d7e5f4;font-size:10px;font-weight:800;color:#46627d}
+.routeOptions{margin-top:12px;padding-top:10px;border-top:1px solid #d7e5f4}.routeOptionsTitle{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;color:#46627d}.routeOptionsList{display:grid;gap:8px;margin-top:8px}.routeOption{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid #d7e5f4;border-radius:11px;background:#fff;transition:border-color .15s,box-shadow .15s,background .15s}.routeOption.selected{border-color:#66c99f;background:#f6fffa;box-shadow:0 0 0 2px rgba(15,169,104,.08)}.routeOption.external{border-style:dashed;background:#fbfcfe}.routeOptionMain{min-width:0}.routeOptionName{font-size:11px;font-weight:900;color:#17385e}.routeOptionMeta{margin-top:3px;font-size:10px;color:#60758b}.routeUse{flex:0 0 auto;min-height:32px;padding:6px 9px;border-radius:8px;border:1px solid #bcd4fb;background:#eef5ff;color:#1f5fb8;cursor:pointer;font-size:10px;font-weight:900}.routeOption.selected .routeUse{border-color:#9fdfbf;background:#eaf8f1;color:#08794b}.routeOption.external .routeUse{border-color:#d8c28a;background:#fff9e8;color:#8b6200}
 .autoKm{border-color:#66c99f!important;box-shadow:0 0 0 3px rgba(15,169,104,.09)!important;background:#fbfffd!important}
 #userBadge{background:#f2f6fb;border-color:#d7e2ee;color:#52677e;text-transform:none;letter-spacing:0}
 *{scrollbar-width:thin;scrollbar-color:#b9c6d4 #eef2f6}*::-webkit-scrollbar{width:10px;height:10px}*::-webkit-scrollbar-track{background:#eef2f6;border-radius:999px}*::-webkit-scrollbar-thumb{background:#bcc9d6;border-radius:999px}
@@ -120,7 +120,6 @@ body.quoteMode .grid{grid-template-columns:1fr!important}body.quoteMode .quoteHi
 
         <div class="routePanel">
           <div class="routeTitle">📍 Cotação por origem e destino</div>
-          <div class="routeHint">Informe as cidades para buscar a distância rodoviária automaticamente. A rota é calculada por OpenStreetMap/OSRM nesta primeira etapa; o botão ao lado abre a mesma rota no Google Maps para conferência.</div>
           <div class="routeGrid">
             <div class="routeField">
               <label for="origem">Origem</label>
@@ -140,6 +139,10 @@ body.quoteMode .grid{grid-template-columns:1fr!important}body.quoteMode .quoteHi
             <span id="routeKm">Distância: -</span>
             <span id="routeTime">Tempo estimado: -</span>
             <span>Pedágio: manual</span>
+          </div>
+          <div class="routeOptions" id="routeOptions" style="display:none;">
+            <div class="routeOptionsTitle">3 opções de rota</div>
+            <div class="routeOptionsList" id="routeOptionsList"></div>
           </div>
         </div>
 
@@ -361,7 +364,7 @@ function getInputs(){
 }
 
 /* ================== ROTA (DISTÂNCIA SEM PEDÁGIO AUTOMÁTICO) ================== */
-let routeState={origin:"",destination:"",distanceKm:null,durationMin:null,source:""};
+let routeState={origin:"",destination:"",distanceKm:null,durationMin:null,source:"",options:[],selectedRouteIndex:0};
 let settingKmFromRoute=false;
 
 function routeText(){
@@ -403,6 +406,53 @@ async function geocodeRoutePlace(query){
   const label=[props.name,props.state,props.country].filter(Boolean).join(", ")||query;
   return {lat:Number(coords[1]),lon:Number(coords[0]),label};
 }
+function openGoogleRoute(){
+  const {origin,destination}=routeText();
+  if(origin.length<3||destination.length<3) return;
+  const url=`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}&travelmode=driving`;
+  window.open(url,"_blank","noopener,noreferrer");
+}
+function renderRouteOptions(options){
+  const wrap=$("routeOptions"), list=$("routeOptionsList");
+  if(!wrap||!list) return;
+  list.innerHTML="";
+  if(!Array.isArray(options)||!options.length){ wrap.style.display="none"; return; }
+  wrap.style.display="block";
+  options.forEach((option,index)=>{
+    const item=document.createElement("div");
+    const selected=index===Number(routeState.selectedRouteIndex||0)&&option.kind!=="google";
+    item.className=`routeOption${selected?" selected":""}${option.kind==="google"?" external":""}`;
+    const meta=option.kind==="google"
+      ? "Abra o Google Maps para conferir outra alternativa"
+      : `${option.distanceKm.toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})} km · ${formatRouteTime(option.durationMin)} · sem pedágio`;
+    item.innerHTML=`<div class="routeOptionMain"><div class="routeOptionName">${option.label}</div><div class="routeOptionMeta">${meta}</div></div><button class="routeUse" type="button">${option.kind==="google"?"Abrir Google Maps":selected?"Selecionada":"Usar esta rota"}</button>`;
+    item.querySelector(".routeUse")?.addEventListener("click",()=>{
+      if(option.kind==="google"){ openGoogleRoute(); return; }
+      applyRouteOption(index);
+    });
+    list.appendChild(item);
+  });
+}
+function applyRouteOption(index,silent=false){
+  const option=routeState.options?.[index];
+  if(!option) return;
+  if(option.kind==="google"){ openGoogleRoute(); return; }
+  routeState.selectedRouteIndex=index;
+  routeState.distanceKm=option.distanceKm;
+  routeState.durationMin=option.durationMin;
+  routeState.source="OpenStreetMap/OSRM";
+  settingKmFromRoute=true;
+  $("km").value=option.distanceKm.toFixed(1);
+  $("km").classList.add("autoKm");
+  settingKmFromRoute=false;
+  const meta=$("routeMeta"); if(meta) meta.style.display="flex";
+  $("routeKm").textContent=`Distância: ${option.distanceKm.toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})} km`;
+  $("routeTime").textContent=`Tempo estimado: ${formatRouteTime(option.durationMin)}`;
+  renderRouteOptions(routeState.options);
+  if(!silent) setRouteStatus(`${option.label} selecionada. Confira no Google Maps antes de fechar a cotação.`,"ok");
+  calc();
+}
+
 async function calculateRoute(){
   const {origin,destination}=routeText();
   setGoogleMapsLink();
@@ -422,23 +472,24 @@ async function calculateRoute(){
     const response=await fetch(url,{headers:{"Accept":"application/json"}});
     if(!response.ok) throw new Error(`Roteador indisponível (${response.status})`);
     const data=await response.json();
-    const route=data?.routes?.[0];
-    if(!route||!Number.isFinite(Number(route.distance))) throw new Error("Não foi possível encontrar uma rota entre essas cidades.");
-    const distanceKm=Math.round((Number(route.distance)/1000)*10)/10;
-    const durationMin=Number(route.duration)/60;
-    routeState={origin,destination,distanceKm,durationMin,source:"OpenStreetMap/OSRM"};
-    settingKmFromRoute=true;
-    $("km").value=distanceKm.toFixed(1);
-    $("km").classList.add("autoKm");
-    settingKmFromRoute=false;
-    const meta=$("routeMeta");
-    if(meta) meta.style.display="flex";
-    $("routeKm").textContent=`Distância: ${distanceKm.toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})} km`;
-    $("routeTime").textContent=`Tempo estimado: ${formatRouteTime(durationMin)}`;
-    setRouteStatus(`Rota encontrada: ${a.label.split(",").slice(0,2).join(",")} → ${b.label.split(",").slice(0,2).join(",")}. Confira no Google Maps antes de fechar a cotação.`,"ok");
-    calc();
+    const rawRoutes=Array.isArray(data?.routes)?data.routes.slice(0,3):[];
+    if(!rawRoutes.length||!Number.isFinite(Number(rawRoutes[0]?.distance))) throw new Error("Não foi possível encontrar uma rota entre essas cidades.");
+    const options=rawRoutes.map((route,index)=>({
+      kind:"osrm",
+      label:index===0?"Rota recomendada":`Rota alternativa ${index}`,
+      distanceKm:Math.round((Number(route.distance)/1000)*10)/10,
+      durationMin:Number(route.duration)/60
+    }));
+    // O roteador pode devolver menos alternativas. Preenchemos as opções restantes com conferência externa, sem inventar distância.
+    while(options.length<3) options.push({kind:"google",label:`Opção ${options.length+1} no Google Maps`});
+    routeState={origin,destination,distanceKm:null,durationMin:null,source:"",options,selectedRouteIndex:0};
+    renderRouteOptions(options);
+    applyRouteOption(0,true);
+    const googleCount=options.filter(option=>option.kind==="google").length;
+    setRouteStatus(`3 opções disponíveis: ${rawRoutes.length} calculada(s) aqui${googleCount?` e ${googleCount} para conferir no Google Maps`:""}.`,"ok");
   }catch(error){
-    routeState={origin,destination,distanceKm:null,durationMin:null,source:""};
+    routeState={origin,destination,distanceKm:null,durationMin:null,source:"",options:[],selectedRouteIndex:0};
+    renderRouteOptions([]);
     setRouteStatus(error?.message||"Não foi possível calcular a rota. Digite o KM manualmente.","error");
   }finally{
     if(btn) btn.disabled=false;

@@ -119,7 +119,7 @@ body.quoteMode .grid{grid-template-columns:1fr!important}body.quoteMode .quoteHi
         </div>
 
         <div class="routePanel">
-          <div class="routeTitle">📍 Cotação por origem e destino</div>
+          <div class="routeTitle">📍 Cotação por origem e destino • Google Maps</div>
           <div class="routeGrid">
             <div class="routeField">
               <label for="origem">Origem</label>
@@ -131,13 +131,13 @@ body.quoteMode .grid{grid-template-columns:1fr!important}body.quoteMode .quoteHi
             </div>
           </div>
           <div class="routeActions">
-            <button class="smallBtn home" id="btnRoute" type="button">🧭 Calcular distância da rota</button>
-            <button class="smallBtn" id="btnGoogleMaps" type="button" disabled>↗️ Conferir no Google Maps</button>
+            <button class="smallBtn home" id="btnRoute" type="button">↗️ Abrir 3 opções no Google Maps</button>
+            <button class="smallBtn" id="btnGoogleMaps" type="button" disabled>↗️ Abrir novamente</button>
           </div>
-          <div class="routeStatus" id="routeStatus">A distância também pode ser digitada manualmente no campo KM total.</div>
+          <div class="routeStatus" id="routeStatus">Escolha uma das rotas no Google Maps e informe o KM final abaixo.</div>
           <div class="routeMeta" id="routeMeta" style="display:none;">
-            <span id="routeKm">Distância: -</span>
-            <span id="routeTime">Tempo estimado: -</span>
+            <span id="routeKm">Distância: informar do Google Maps</span>
+            <span id="routeTime">Tempo: conforme Google Maps</span>
             <span>Pedágio: manual</span>
           </div>
           <div class="routeOptions" id="routeOptions" style="display:none;">
@@ -148,7 +148,7 @@ body.quoteMode .grid{grid-template-columns:1fr!important}body.quoteMode .quoteHi
 
         <div class="row">
           <div>
-            <label for="km">KM total <span style="font-weight:700;color:#08794b">(rota ou manual)</span></label>
+            <label for="km">KM total <span style="font-weight:700;color:#08794b">(Google Maps)</span></label>
             <input id="km" type="number" step="0.1" value="500" />
           </div>
           <div>
@@ -181,7 +181,7 @@ body.quoteMode .grid{grid-template-columns:1fr!important}body.quoteMode .quoteHi
         </div>
 
         <div class="muted" style="margin-top:10px;">
-          Dica: o pedágio permanece manual nesta versão. Depois podemos conectar uma fonte oficial de praças e tarifas.
+          Dica: informe aqui exatamente a distância da rota escolhida no Google Maps. O pedágio permanece manual.
         </div>
       </div>
 
@@ -376,133 +376,62 @@ function setRouteStatus(message,kind=""){
   el.className=`routeStatus ${kind}`.trim();
   el.textContent=message;
 }
-function setGoogleMapsLink(){
+function googleMapsUrl(){
   const {origin,destination}=routeText();
-  const btn=$("btnGoogleMaps");
-  if(!btn) return;
-  const ready=origin.length>2&&destination.length>2;
-  btn.disabled=!ready;
-  btn.onclick=ready?()=>{
-    const url=`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}&travelmode=driving`;
-    window.open(url,"_blank","noopener,noreferrer");
-  }:null;
-}
-function formatRouteTime(minutes){
-  const m=Math.max(0,Math.round(Number(minutes)||0));
-  if(m<60) return `${m} min`;
-  const h=Math.floor(m/60), rest=m%60;
-  return rest?`${h}h${String(rest).padStart(2,"0")}`:`${h}h`;
-}
-async function geocodeRoutePlace(query){
-  const url=`https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=1`;
-  const response=await fetch(url,{headers:{"Accept":"application/json"}});
-  if(!response.ok) throw new Error(`Geocodificação indisponível (${response.status})`);
-  const data=await response.json();
-  const feature=Array.isArray(data?.features)?data.features[0]:null;
-  const coords=feature?.geometry?.coordinates;
-  if(!feature||!Array.isArray(coords)||coords.length<2) throw new Error(`Cidade não encontrada: ${query}`);
-  const props=feature.properties||{};
-  if(props.countrycode && String(props.countrycode).toUpperCase()!=="BR") throw new Error(`Informe uma cidade brasileira: ${query}`);
-  const label=[props.name,props.state,props.country].filter(Boolean).join(", ")||query;
-  return {lat:Number(coords[1]),lon:Number(coords[0]),label};
+  if(origin.length<3||destination.length<3) return "";
+  return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}&travelmode=driving`;
 }
 function openGoogleRoute(){
-  const {origin,destination}=routeText();
-  if(origin.length<3||destination.length<3) return;
-  const url=`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}&travelmode=driving`;
-  window.open(url,"_blank","noopener,noreferrer");
+  const url=googleMapsUrl();
+  if(url) window.open(url,"_blank","noopener,noreferrer");
 }
-function renderRouteOptions(options){
+function setGoogleMapsLink(){
+  const btn=$("btnGoogleMaps");
+  if(!btn) return;
+  const ready=Boolean(googleMapsUrl());
+  btn.disabled=!ready;
+  btn.onclick=ready?openGoogleRoute:null;
+}
+function renderGoogleRouteOptions(){
   const wrap=$("routeOptions"), list=$("routeOptionsList");
   if(!wrap||!list) return;
+  const labels=["Rota 1 • Google Maps","Rota 2 • Google Maps","Rota 3 • Google Maps"];
   list.innerHTML="";
-  if(!Array.isArray(options)||!options.length){ wrap.style.display="none"; return; }
   wrap.style.display="block";
-  options.forEach((option,index)=>{
+  labels.forEach(label=>{
     const item=document.createElement("div");
-    const selected=index===Number(routeState.selectedRouteIndex||0)&&option.kind!=="google";
-    item.className=`routeOption${selected?" selected":""}${option.kind==="google"?" external":""}`;
-    const meta=option.kind==="google"
-      ? "Abra o Google Maps para conferir outra alternativa"
-      : `${option.distanceKm.toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})} km · ${formatRouteTime(option.durationMin)} · sem pedágio`;
-    item.innerHTML=`<div class="routeOptionMain"><div class="routeOptionName">${option.label}</div><div class="routeOptionMeta">${meta}</div></div><button class="routeUse" type="button">${option.kind==="google"?"Abrir Google Maps":selected?"Selecionada":"Usar esta rota"}</button>`;
-    item.querySelector(".routeUse")?.addEventListener("click",()=>{
-      if(option.kind==="google"){ openGoogleRoute(); return; }
-      applyRouteOption(index);
-    });
+    item.className="routeOption external";
+    item.innerHTML=`<div class="routeOptionMain"><div class="routeOptionName">${label}</div><div class="routeOptionMeta">Compare no Google Maps e digite o KM da opção escolhida</div></div><button class="routeUse" type="button">Abrir Google Maps</button>`;
+    item.querySelector(".routeUse")?.addEventListener("click",openGoogleRoute);
     list.appendChild(item);
   });
 }
-function applyRouteOption(index,silent=false){
-  const option=routeState.options?.[index];
-  if(!option) return;
-  if(option.kind==="google"){ openGoogleRoute(); return; }
-  routeState.selectedRouteIndex=index;
-  routeState.distanceKm=option.distanceKm;
-  routeState.durationMin=option.durationMin;
-  routeState.source="OpenStreetMap/OSRM";
-  settingKmFromRoute=true;
-  $("km").value=option.distanceKm.toFixed(1);
-  $("km").classList.add("autoKm");
-  settingKmFromRoute=false;
-  const meta=$("routeMeta"); if(meta) meta.style.display="flex";
-  $("routeKm").textContent=`Distância: ${option.distanceKm.toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})} km`;
-  $("routeTime").textContent=`Tempo estimado: ${formatRouteTime(option.durationMin)}`;
-  renderRouteOptions(routeState.options);
-  if(!silent) setRouteStatus(`${option.label} selecionada. Confira no Google Maps antes de fechar a cotação.`,"ok");
-  calc();
-}
-
-async function calculateRoute(){
+function calculateRoute(){
   const {origin,destination}=routeText();
   setGoogleMapsLink();
   if(origin.length<3||destination.length<3){
     setRouteStatus("Informe origem e destino com cidade e UF. Ex.: Rio Verde - GO.","error");
     return;
   }
-  const btn=$("btnRoute");
-  if(btn) btn.disabled=true;
-  setRouteStatus("Localizando as cidades e calculando a rota rodoviária...","busy");
-  try{
-    const a=await geocodeRoutePlace(origin);
-    // Pequeno intervalo para evitar excesso de consultas ao geocodificador público.
-    await new Promise(resolve=>setTimeout(resolve,350));
-    const b=await geocodeRoutePlace(destination);
-    const url=`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=false&alternatives=true&steps=false`;
-    const response=await fetch(url,{headers:{"Accept":"application/json"}});
-    if(!response.ok) throw new Error(`Roteador indisponível (${response.status})`);
-    const data=await response.json();
-    const rawRoutes=Array.isArray(data?.routes)?data.routes.slice(0,3):[];
-    if(!rawRoutes.length||!Number.isFinite(Number(rawRoutes[0]?.distance))) throw new Error("Não foi possível encontrar uma rota entre essas cidades.");
-    const options=rawRoutes.map((route,index)=>({
-      kind:"osrm",
-      label:index===0?"Rota recomendada":`Rota alternativa ${index}`,
-      distanceKm:Math.round((Number(route.distance)/1000)*10)/10,
-      durationMin:Number(route.duration)/60
-    }));
-    // O roteador pode devolver menos alternativas. Preenchemos as opções restantes com conferência externa, sem inventar distância.
-    while(options.length<3) options.push({kind:"google",label:`Opção ${options.length+1} no Google Maps`});
-    routeState={origin,destination,distanceKm:null,durationMin:null,source:"",options,selectedRouteIndex:0};
-    renderRouteOptions(options);
-    applyRouteOption(0,true);
-    const googleCount=options.filter(option=>option.kind==="google").length;
-    setRouteStatus(`3 opções disponíveis: ${rawRoutes.length} calculada(s) aqui${googleCount?` e ${googleCount} para conferir no Google Maps`:""}.`,"ok");
-  }catch(error){
-    routeState={origin,destination,distanceKm:null,durationMin:null,source:"",options:[],selectedRouteIndex:0};
-    renderRouteOptions([]);
-    setRouteStatus(error?.message||"Não foi possível calcular a rota. Digite o KM manualmente.","error");
-  }finally{
-    if(btn) btn.disabled=false;
-  }
+  routeState={origin,destination,distanceKm:null,durationMin:null,source:"Google Maps (manual)",options:[],selectedRouteIndex:null};
+  renderGoogleRouteOptions();
+  const meta=$("routeMeta");
+  if(meta) meta.style.display="flex";
+  $("routeKm").textContent="Distância: informar do Google Maps";
+  $("routeTime").textContent="Tempo: conforme Google Maps";
+  $("km")?.classList.remove("autoKm");
+  openGoogleRoute();
+  setRouteStatus("O Google Maps foi aberto. Escolha uma das três rotas e digite o KM exato no campo abaixo para calcular o frete.","ok");
+  calc();
 }
+
 function markManualKm(){
   if(settingKmFromRoute) return;
   $("km")?.classList.remove("autoKm");
-  if(routeState.distanceKm!==null){
+  if(routeState.origin && routeState.destination){
     routeState.distanceKm=null;
-    routeState.source="manual";
-    const meta=$("routeMeta"); if(meta) meta.style.display="none";
-    setRouteStatus("KM ajustado manualmente. Use ‘Calcular distância da rota’ para recalcular.");
+    routeState.source="Google Maps (manual)";
+    setRouteStatus("KM informado manualmente com base na rota escolhida no Google Maps.","ok");
   }
 }
 

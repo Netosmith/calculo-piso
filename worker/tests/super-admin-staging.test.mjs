@@ -8,7 +8,9 @@ import {Script} from "node:vm";
 const root="https://portalfrete-super-admin-staging.example.workers.dev";
 const env={
   TENANTS_DB:{prepare(sql){assert.match(sql,/portal_tenants/);return {first:async()=>null};}},
-  TENANT_BRANDS:{}
+  // Bucket vazio: módulos da Nova Frota caem nos defaults legados.
+  // Sem get(), a leitura do catálogo falha fechada com 503.
+  TENANT_BRANDS:{get:async()=>null}
 };
 function req(path,method="GET",headers={}){
   return new Request(root+path,{method,headers});
@@ -237,7 +239,9 @@ test("Nova Frota is protected from administrative mutations in staging",async()=
  const config=writableEnv(),ctx=accessCtx();
  const existing=await staging.fetch(mutation("/v1/super-admin/transportadoras/nova-frota","PATCH",
   {name:"Nao alterar"}),config,ctx);
- assert.equal(existing.status,404);
+ // 405 (não 404): nova-frota existe no catálogo e aceita PUT .../modules,
+ // mas PATCH de nome/status continua indisponível para a legada.
+ assert.equal(existing.status,405);
  const created=await staging.fetch(mutation("/v1/super-admin/transportadoras","POST",
   {id:"nova-frota",name:"Nao alterar"}),config,ctx);
  assert.equal(created.status,400);

@@ -1,6 +1,6 @@
 # MODELO-01 | Páginas reutilizáveis
 
-Estes 49 arquivos são modelos **sem empresa associada**. Contêm o identificador `__TENANT_ID__`, que intencionalmente impede login e acesso aos dados.
+Estes 56 arquivos são modelos **sem empresa associada**. Contêm o identificador `__TENANT_ID__`, que intencionalmente impede login e acesso aos dados.
 
 Para uma nova transportadora, não edite esta pasta. Use:
 

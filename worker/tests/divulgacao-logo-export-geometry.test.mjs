@@ -6,7 +6,7 @@ const root=new URL("../../",import.meta.url);
 const read=p=>readFileSync(new URL(p,root),"utf8");
 
 test("All art export pages include the proportional raster before their scripts",()=>{
-  for(const [page,version] of [["divulgacao",21],["fretes",43],["fretes2",38]]){
+  for(const [page,version] of [["divulgacao","21"],["fretes","49-ultima-alteracao"],["fretes2","42"]]){
     const html=read("pages/"+page+".html");
     const code=read("assets/js/"+page+".js");
     const raster=html.indexOf("../assets/js/art-logo-raster.js?v=20261107-fix-1");

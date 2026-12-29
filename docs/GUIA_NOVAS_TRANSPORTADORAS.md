@@ -6,8 +6,8 @@
 
 | Local | Função |
 | --- | --- |
-| `pages/gnova/` | 50 entradas oficiais da GNOVA, inclusive a rota antiga e inativa `fretes2.html` |
-| `pages/modelo01/` | 49 entradas genéricas, sem acesso real ou dados de nenhuma empresa |
+| `pages/gnova/` | 57 entradas oficiais da GNOVA, inclusive a rota antiga e inativa `fretes2.html` |
+| `pages/modelo01/` | 56 entradas genéricas, sem acesso real ou dados de nenhuma empresa |
 | `pages/<slug>/` | Novo endereço público gerado para cada empresa |
 | `pages/transportadora-teste/` | Redirecionamentos dos antigos endereços da GNOVA para `pages/gnova/` |
 | `assets/` e `pages/*.html` | Código de interface compartilhado entre todas as transportadoras |
@@ -55,7 +55,7 @@ node scripts/criar-transportadora-modelo.mjs empresa-exemplo empresa-02 --dry-ru
 node scripts/criar-transportadora-modelo.mjs empresa-exemplo empresa-02
 ```
 
-O gerador lê **`pages/modelo01/`**, substitui `__TENANT_ID__` pelo ID da empresa e cria `pages/empresa-exemplo/` com 49 páginas, sem tocar na GNOVA.
+O gerador lê **`pages/modelo01/`**, substitui `__TENANT_ID__` pelo ID da empresa e cria `pages/empresa-exemplo/` com 56 páginas (todas as páginas atuais do modelo), sem tocar na GNOVA.
 
 - URL de login: `https://portalfrete.net.br/pages/empresa-exemplo/login.html`.
 - URL da Home: `https://portalfrete.net.br/pages/empresa-exemplo/home.html`.

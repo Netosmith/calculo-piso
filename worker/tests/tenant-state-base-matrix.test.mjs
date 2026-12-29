@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {readFileSync} from "node:fs";
+import {readFileSync,existsSync} from "node:fs";
 import {resolve,dirname} from "node:path";
 import {fileURLToPath} from "node:url";
 import {Script} from "node:vm";
@@ -26,7 +26,9 @@ test("each optional freight base has a private route and module grant",()=>{
   assert.ok(reg.includes('"fretes-'+uf.toLowerCase()+'"'),uf);
   assert.ok(panel.includes("...FREIGHT_UFS.map"),uf);
   assert.ok(panel.includes('"' + uf + '"'),uf);
-  assert.ok(generator.includes('"fretes-'+uf+'"'),uf);
+  // Generator derives pages from pages/modelo01, so each UF base page must
+  // exist in the model to be copied to a new transportadora.
+  assert.ok(existsSync(resolve(root,"pages/modelo01/fretes-"+uf+".html")),uf);
  }
  assert.ok(!panel.includes("['fretes2'"),"Legacy Fretes2 must not be offered to tenant admins");
  assert.ok(panel.includes("Fretes Operacional (unificado)"));

@@ -5,7 +5,9 @@ import { createSessionToken } from '../src/services/session.js';
 import { superAdminController } from '../src/controllers/super-admin.js';
 
 globalThis.crypto ??= webcrypto;
-const envBase={PORTAL_KEY:'test-secret',SUPER_ADMIN_USER:'LUZIANO'};
+// TENANT_BRANDS (R2) guarda os módulos gerenciados da Nova Frota; bucket vazio
+// = defaults legados. Sem o binding, o catálogo falha fechado com 503.
+const envBase={PORTAL_KEY:'test-secret',SUPER_ADMIN_USER:'LUZIANO',TENANT_BRANDS:{get:async()=>null}};
 async function authorizedRequest(){
  const token=await createSessionToken(envBase,{usuario:'LUZIANO',transportadoraId:'nova-frota',expiresAt:new Date(Date.now()+60000).toISOString()});
  return new Request('https://example.test/v1/super-admin/transportadoras',{headers:{Cookie:'__Host-portal_session='+token}});

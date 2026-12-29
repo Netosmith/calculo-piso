@@ -12,6 +12,10 @@ import { errorResponse, success } from "../utils/response.js";
 
 const FREIGHT_READ_CACHE_PREFIX = "gateway:freights:v1:";
 const FREIGHT_READ_CACHE_TTL_SECONDS = 6 * 60 * 60;
+// Intervalo mínimo entre regravações do cache de fretes quando o conteúdo
+// não mudou. Sem isso, cada leitura (poll de 60s da tela) consumia uma
+// gravação do KV e estourava a cota diária gratuita.
+const FREIGHT_READ_CACHE_MIN_REWRITE_MS = 5 * 60 * 1000;
 
 function freightReadCacheKey(session, moduleName) {
   const estado = String(session?.estado || "GLOBAL").trim().toUpperCase() || "GLOBAL";
@@ -36,6 +40,32 @@ async function readFreightReadCache(env, session, moduleName) {
   }
 }
 
+// Decide se vale regravar o cache de fretes: só quando não há cache válido,
+// quando passou o intervalo mínimo desde a última gravação ou quando o
+// conteúdo mudou. A comparação é por JSON serializado; ordem de chaves
+// diferente gera falso positivo (regrava), nunca falso negativo.
+export function shouldRewriteFreightCache(cached, data, now = Date.now()) {
+  if (!cached || typeof cached !== "object" || !cached.data) return true;
+  const cachedAt = Number(cached.cachedAt || 0);
+  if (!cachedAt || now - cachedAt >= FREIGHT_READ_CACHE_MIN_REWRITE_MS) return true;
+  try {
+    return JSON.stringify(cached.data) !== JSON.stringify(data);
+  } catch {
+    return true;
+  }
+}
+
+// Agenda a gravação de cache fora do caminho da resposta quando o contexto
+// do Worker está disponível; sem ctx (testes/ambientes sem waitUntil),
+// aguarda a gravação para não perdê-la no encerramento do processo.
+async function scheduleCacheWrite(ctx, writePromise) {
+  if (ctx?.waitUntil) {
+    ctx.waitUntil(writePromise);
+    return;
+  }
+  await writePromise;
+}
+
 async function writeFreightReadCache(env, session, moduleName, data) {
   if (!env?.SESSIONS || data == null) return;
   try {
@@ -57,7 +87,9 @@ function isFreightRead(moduleName, actionName) {
 }
 
 const HOME_METRICS_CACHE_PREFIX = "home:metrics:v2:";
-const HOME_METRICS_FRESH_MS = 45 * 1000;
+// Frescor de 10 min: o poll da Home é de 60s; com 45s, praticamente todo
+// poll disparava uma regravação no KV em background.
+const HOME_METRICS_FRESH_MS = 10 * 60 * 1000;
 const HOME_METRICS_STALE_MS = 12 * 60 * 60 * 1000;
 
 function homeMetricsCacheKey(session) {
@@ -748,11 +780,21 @@ export async function portalGatewayController(request, env, ctx) {
     }
 
     if (isFreightRead(moduleName, actionName)) {
-      await writeFreightReadCache(env, session, moduleName, result.data ?? result);
+      const freightData = result.data ?? result;
+      const cached = await readFreightReadCache(env, session, moduleName);
+      if (shouldRewriteFreightCache(cached, freightData)) {
+        await scheduleCacheWrite(
+          ctx,
+          writeFreightReadCache(env, session, moduleName, freightData)
+        );
+      }
     }
 
     if (moduleName === "home" && actionName === "read") {
-      await writeHomeMetricsCache(env, session, result.data ?? result);
+      await scheduleCacheWrite(
+        ctx,
+        writeHomeMetricsCache(env, session, result.data ?? result)
+      );
     }
 
     // O Apps Script legado normaliza datas de ESTADIAS em HH:mm e elimina

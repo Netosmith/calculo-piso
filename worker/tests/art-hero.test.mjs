@@ -27,8 +27,8 @@ test("Art hero asset exists; only Divulgação Modelo 3 and Fretes use corrected
   assert.ok(rule,key+" must have a hero rule");
   assert.doesNotMatch(rule[1],/background[^;]*url\(/,key+" must not duplicate hero image in CSS");
  }
- assert.match(page,/divulgacao[.]css[?]v=14/);
- assert.match(load("pages/super-admin.html"),/divulgacao[.]css[?]v=14/);
+ assert.match(page,/divulgacao[.]css[?]v=19/);
+ assert.match(load("pages/super-admin.html"),/divulgacao[.]css[?]v=19/);
  assert.ok(shared.includes('const HERO="/assets/img/divulgacao/hero-global.jpg?v=2"'));
  assert.ok(load("assets/js/divulgacao.js").includes("await window.PortalArtHero.ready(preview)"));
  assert.doesNotThrow(()=>new Script(shared));
@@ -49,24 +49,26 @@ test("Both art exporters wait for real hero loading before html2canvas",()=>{
  assert.doesNotThrow(()=>new Script(fretes2));
 });
 
-test("Modelo 3 and both Fretes bases match the subdued 4A/4B/4C hero treatment",()=>{
+test("Modelo 3 and both Fretes bases match the subdued hero treatment (M3 .72, M4/multi .60)",()=>{
  const css=load("assets/css/divulgacao.css");
  const multiImage=css.match(/\.multiArtHeroImg\{([^}]*)\}/);
  const multiWash=css.match(/\.multiArtHeroWash\{([^}]*)\}/);
- assert.ok(multiImage?.[1]?.includes("opacity:.72"));
+ // Multi-frete (4A/4B/4C) e nfM4 usam hero mais suave (.60, center 55%);
+ // Modelo 3 (m3/nfM3) mantém .72 (center 48%). O wash é o mesmo em todos.
+ assert.ok(multiImage?.[1]?.includes("opacity:.60"));
  const correctWash=multiWash?.[1]?.match(/background:([^;}]*)/)?.[1];
  assert.ok(correctWash?.includes("rgba(255,255,255,.98)"));
  // Existing multi-freight design from Divulgação remains the source of truth.
- for(const [source,img,overlay] of [
-  [css,"m3HeroImg","m3HeroWash"],
-  [load("pages/fretes.html"),"nfM3HeroImg","nfM3HeroWash"],
-  [load("pages/fretes.html"),"nfM4HeroImg","nfM4HeroWash"],
-  [load("pages/fretes2.html"),"nfM3HeroImg","nfM3HeroWash"],
-  [load("pages/fretes2.html"),"nfM4HeroImg","nfM4HeroWash"]
+ for(const [source,img,overlay,opacity] of [
+  [css,"m3HeroImg","m3HeroWash","opacity:.72"],
+  [load("pages/fretes.html"),"nfM3HeroImg","nfM3HeroWash","opacity:.72"],
+  [load("pages/fretes.html"),"nfM4HeroImg","nfM4HeroWash","opacity:.60"],
+  [load("pages/fretes2.html"),"nfM3HeroImg","nfM3HeroWash","opacity:.72"],
+  [load("pages/fretes2.html"),"nfM4HeroImg","nfM4HeroWash","opacity:.60"]
  ]){
   const picture=source.match(new RegExp("\\."+img+"\\{([^}]*)\\}"));
   const wash=source.match(new RegExp("\\."+overlay+"\\{([^}]*)\\}"));
-  assert.ok(picture?.[1]?.includes("opacity:.72"),img);
+  assert.ok(picture?.[1]?.includes(opacity),img+" must use "+opacity);
   assert.equal(wash?.[1]?.match(/background:([^;}]*)/)?.[1]?.trim(),
    correctWash.trim(),overlay+" matches Divulgação multi-frete overlay");
  }

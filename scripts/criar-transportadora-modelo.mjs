@@ -9,7 +9,7 @@
  * Example (synthetic IDs): node scripts/criar-transportadora-modelo.mjs empresa-exemplo empresa-02
  * Provision tenant, users, isolated Sheet and Apps Script in Super Admin first.
  */
-import {readFileSync,writeFileSync,mkdirSync,existsSync} from "node:fs";
+import {readFileSync,writeFileSync,mkdirSync,existsSync,readdirSync} from "node:fs";
 import {resolve,dirname} from "node:path";
 import {fileURLToPath} from "node:url";
 
@@ -25,10 +25,16 @@ if(!valid(slug)||!valid(id)||reserved.has(slug)||reserved.has(id)||
  const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
  const from=resolve(root,"pages","modelo01");
  const to=resolve(root,"pages",slug);
- const modules=["login","home","fretes","fretes-GO","fretes-MT","fretes-SP","fretes-MS","fretes-BA","fretes-PR","fretes-SC","fretes-RO","fretes-TO","fretes-MA","fretes-AC","fretes-AL","fretes-AP","fretes-AM","fretes-CE","fretes-DF","fretes-ES","fretes-MG","fretes-PA","fretes-PB","fretes-PE","fretes-PI","fretes-RJ","fretes-RN","fretes-RS","fretes-RR","fretes-SE","bi","divulgacao","share-clientes",
-  "controle","administrativo","cadastros","estadias","fretes-mercado","embarques",
-  "chamados","patrimonio-br","relatorio","custo-filial","custo-frota-pesada",
-  "monitoramento","calculo-piso","calculo-antt","calculo-antt2","ordem"];
+ // Derive the module list from pages/modelo01 itself instead of a fixed
+ // list: a hardcoded list silently fell behind (49 of the current 56 pages)
+ // when new modules were added to the model. Every .html in the model is
+ // copied, and the placeholder/foreign-identifier checks below fail loudly
+ // if a page is ever added without the __TENANT_ID__ placeholder.
+ const modules=readdirSync(from)
+  .filter(name=>name.endsWith(".html"))
+  .map(name=>name.slice(0,-".html".length))
+  .sort();
+ if(!modules.length)throw Error("Modelo vazio: "+from);
  const entries=modules.map(name=>{
   const source=readFileSync(resolve(from,name+".html"),"utf8");
   const placeholder='data-tenant-id="__TENANT_ID__"';

@@ -55,6 +55,11 @@ test("GNOVA and TRANSVALE use identical saved geometry without clamping",()=>{
  assert.match(preview,/const h=savedHeight/);
  assert.doesNotMatch(route,/Math\.min\(savedWidth,440\)|Math\.min\(savedHeight,125\)/);
  assert.doesNotMatch(preview,/Math\.min\(savedWidth,440\)|Math\.min\(savedHeight,125\)/);
- for(const script of ["fretes","fretes2","divulgacao"])
-  assert.match(read("assets/js/"+script+".js"),/objectPosition:getComputedStyle\(image\)\.objectPosition/);
+ // Exportação respeita o object-position salvo (sem clamp): Fretes lê o
+ // computed style no raster inline; Divulgação delega ao helper compartilhado,
+ // que lê computed.objectPosition em art-logo-raster.js.
+ for(const script of ["fretes","fretes2"])
+  assert.match(read("assets/js/"+script+".js"),/getComputedStyle\(image\)\.objectPosition/,script);
+ assert.match(read("assets/js/divulgacao.js"),/window\.PortalArtLogoRaster\.prepare\(source,\{/);
+ assert.match(read("assets/js/art-logo-raster.js"),/positionFractions\(computed\.objectPosition\)/);
 });

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {execFileSync,spawnSync} from "node:child_process";
-import {existsSync,readFileSync} from "node:fs";
+import {existsSync,readFileSync,readdirSync} from "node:fs";
 import {resolve,dirname} from "node:path";
 import {fileURLToPath} from "node:url";
 
@@ -15,7 +15,12 @@ test("model generator is dry-run safe and creates no private data",()=>{
  const response=execFileSync(process.execPath,[generator,slug,tenantId,"--dry-run"],{
   cwd:root,encoding:"utf8"
  });
- assert.match(response,/Preparadas 49 páginas/);
+ // The generator derives its module list from pages/modelo01, so the count
+ // must track the model directory instead of a fixed number that goes stale.
+ const modelPages=readdirSync(resolve(root,"pages","modelo01"))
+  .filter(name=>name.endsWith(".html")).length;
+ assert.ok(modelPages>0);
+ assert.match(response,new RegExp("Preparadas "+modelPages+" páginas"));
  assert.equal(existsSync(path),false);
  const source=readFileSync(generator,"utf8");
  assert.ok(source.includes('data-tenant-id="__TENANT_ID__"'));

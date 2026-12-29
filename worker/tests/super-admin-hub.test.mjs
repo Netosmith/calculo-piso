@@ -33,6 +33,7 @@ test('registry includes Nova Frota, scopes links to each tenant and handles sear
 test('production markup retains owner gate and compiles all scripts',()=>{
  const html=read('pages/super-admin.html');assert.ok(html.indexOf('id="app" hidden')<html.indexOf('id="adminHome"'));
  assert.ok(html.indexOf("auth?.superAdmin!==true")<html.indexOf('initializeAdminHome();'));
- for(const label of ['Transportadoras','Games','Manual Códigos Retro','Cadastros Geral'])assert.ok(html.includes('<strong>'+label+'</strong>'));
+ for(const label of ['Transportadoras','Nova Frota Games','Cadastros Geral','Acervo Retrô · Portal Retrô Games'])assert.ok(html.includes('<strong>'+label+'</strong>'),label);
+ assert.ok(html.includes('<h2 id="manualTitle" tabindex="-1">Manual Códigos Retro</h2>'));
  for(const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))new Script(match[1]);new Script(code);
 });

@@ -133,7 +133,7 @@ test("Tenant styling is scoped and preserves Nova Frota's native KPI markup",()=
  assert.match(source,/body\.pf-tenant-mode \.pf-tenant-vehicle-divider/);
  assert.match(source,/body\.pf-tenant-mode \.pf-tenant-vehicle-lines/);
  assert.match(source,/body\.pf-tenant-mode \.pf-tenant-freight-detail/);
- assert.match(source,/tenant-workspace[.]js[?]v=7/);
+ assert.match(source,/tenant-workspace[.]js[?]v=20261112-modules-visible-3/);
  assert.match(source,/id="homeVeiculosGOPorta"/);
  assert.match(source,/id="homeVeiculosMTPorta"/);
  assert.match(source,/id="homeFretesAtivos"/);

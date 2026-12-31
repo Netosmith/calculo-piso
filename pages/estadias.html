@@ -773,7 +773,23 @@
 
   <div class="loading" id="loading"><div class="loadingBox" id="loadingText">Processando...</div></div>
 
-  <script src="../assets/js/estadias.js?v=20261125-sort-v1"></script>
+  <dialog id="estadiasReauthDlg" aria-labelledby="estadiasReauthTitle" style="border:1px solid #dfe6ef;border-radius:14px;padding:24px;width:min(440px,calc(100vw - 32px));color:#17283c;box-shadow:0 12px 45px #14233444">
+    <form id="estadiasReauthForm">
+      <h2 id="estadiasReauthTitle" style="margin:0 0 8px;font-size:19px">Sua sessão expirou</h2>
+      <p style="font-size:13px;margin:0 0 14px">Confirme sua senha para continuar. Os dados da estadia permanecem preenchidos nesta aba.</p>
+      <label for="estadiasReauthUser">Usuário</label>
+      <input class="control" id="estadiasReauthUser" autocomplete="username" readonly style="width:100%;margin:5px 0 9px">
+      <p id="estadiasReauthScope" style="font-size:12px;color:#5b6776;margin:0 0 12px"></p>
+      <label for="estadiasReauthPassword">Senha</label>
+      <input class="control" id="estadiasReauthPassword" type="password" autocomplete="current-password" required style="width:100%;margin:5px 0 10px">
+      <p id="estadiasReauthMessage" role="status" aria-live="polite" style="min-height:18px;font-size:12px;color:#9c3434;margin:0 0 12px"></p>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn ghost" id="estadiasReauthCancel" type="button">Cancelar</button>
+        <button class="btn green" id="estadiasReauthSubmit" type="submit">Entrar e continuar</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="../assets/js/estadias.js?v=20261231-session-recovery-1"></script>
   <script>
     (async()=>{
       try{

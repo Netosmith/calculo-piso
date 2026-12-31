@@ -29,8 +29,9 @@ let direcaoOrdenacao="asc";
 
 const ESTADIAS_CACHE_TTL_MS=10*60*1000;
 function estadiasCacheKey(){
-  const a=authContext();
-  return `nf_estadias_cache_v1_${up(a.estado||"GO")}`;
+  const a=estadiasIdentity;
+  if(!a)throw new Error("Cache sem sessão confirmada.");
+  return "nf_estadias_cache_v2_"+[a.empresa,a.usuario,a.estado].map(encodeURIComponent).join(":");
 }
 function saveEstadiasCache(){
   try{
@@ -182,7 +183,150 @@ function normalizeRow(r,index){
     anexoUrl:txt(r.anexoUrl??r.ANEXO_URL??r.anexo)
   };
 }
-async function portalCall(action,params={}){const session=window.portalAuthReady?await window.portalAuthReady:null;if(!session)throw new Error("Sessão inválida ou expirada.");if(!window.PortalAPI)throw new Error("API segura do Portal indisponível.");return window.PortalAPI.call("estadias",action,params)}
+// A autorização continua no Worker. A identidade original vem da sessão
+// autenticada que abriu o módulo, nunca de dados editáveis do localStorage.
+let estadiasIdentity=null;
+let estadiasReauth=null;
+let estadiasSaving=false;
+function identityFromSession(session){
+  const usuario=up(session?.usuario),empresa=txt(session?.transportadoraId||"nova-frota"),estado=up(session?.estado);
+  if(!session||!usuario||!empresa||!estado)throw new Error("Não foi possível identificar a sessão autenticada. Entre novamente no Portal.");
+  return {usuario,empresa,estado,tenant:session.tenantMode===true,ownerSupport:session.ownerSupport===true};
+}
+function sameIdentity(session,expected=estadiasIdentity){
+  if(!expected||!session)return false;
+  try{
+    const actual=identityFromSession(session);
+    return actual.usuario===expected.usuario&&actual.empresa===expected.empresa&&actual.estado===expected.estado&&actual.tenant===expected.tenant&&actual.ownerSupport===expected.ownerSupport;
+  }catch{return false}
+}
+function requireSameIdentity(session,expected){
+  if(!sameIdentity(session,expected))throw new Error("A conta, transportadora ou estado da sessão mudou. Não foi enviado nenhum registro nesta tentativa. Volte ao usuário e estado que abriram a página; o formulário permanece preenchido.");
+  return session;
+}
+function applyVerifiedSession(session){
+  // Só espelhar dados vindos da API e pertencentes ao contexto original.
+  requireSameIdentity(session,estadiasIdentity);
+  if(typeof mirrorServerSession==="function")mirrorServerSession(session);
+  window.portalAuthReady=Promise.resolve(session);
+  if(typeof applyEstadiasAccessUI==="function")applyEstadiasAccessUI();
+  renderUser();
+  return session;
+}
+async function estadiasExpired(error,expected){
+  if(Number(error?.status)===401)return true;
+  // O endpoint de contexto de tenant responde 403 também quando o cookie
+  // expira. Diferenciar expiração real de troca/negativa de transportadora.
+  if(Number(error?.status)===403&&expected?.tenant&&typeof portalApiRequest==="function"){
+    try{await portalApiRequest("/v1/session");return false}catch(e){return Number(e?.status)===401}
+  }
+  return false;
+}
+async function authenticateEstadias(expected,senha){
+  const api=window.PortalAPI;
+  if(!api)throw new Error("API segura do Portal indisponível.");
+  // O proprietário em modo suporte autentica em Nova Frota, não como
+  // usuário de uma empresa acessada. A API decide se o suporte é permitido.
+  const loginCompany=expected.ownerSupport?"nova-frota":expected.empresa;
+  const result=await api.login(expected.usuario,senha,loginCompany);
+  const login=result?.session;
+  if(!login||up(login.usuario)!==expected.usuario||txt(login.transportadoraId||"nova-frota")!==loginCompany)
+    throw new Error("A autenticação retornou outra conta ou transportadora.");
+  // O contexto virtual de suporte (GERAL) não usa a seleção de UF do legado.
+  if(!expected.tenant){
+    if(!Array.isArray(login.estados)||!login.estados.map(up).includes(expected.estado))
+      throw new Error("O estado desta estadia não está mais liberado para o usuário.");
+    await api.selectState(expected.estado);
+  }
+  const verified=(await api.session()).session;
+  requireSameIdentity(verified,expected);
+  applyVerifiedSession(verified);
+  if(typeof refreshNovaFrotaModuleGrants==="function")await refreshNovaFrotaModuleGrants(verified);
+  return verified;
+}
+function pedirReauthEstadias(expected){
+  if(estadiasReauth)return estadiasReauth;
+  // Modal nativo: não redireciona a página, não serializa o formulário e
+  // nunca guarda senha em storage ou em logs.
+  const dlg=$("estadiasReauthDlg"),form=$("estadiasReauthForm"),secret=$("estadiasReauthPassword"),submit=$("estadiasReauthSubmit"),cancel=$("estadiasReauthCancel"),msg=$("estadiasReauthMessage");
+  if(!dlg||!form||typeof dlg.showModal!=="function")
+    return Promise.reject(new Error("Sessão expirada. Entre novamente em outra aba com o mesmo usuário e estado e retorne ao formulário."));
+  $("estadiasReauthUser").value=expected.usuario;
+  $("estadiasReauthScope").textContent="Estado: "+expected.estado+" · Transportadora: "+expected.empresa;
+  secret.value="";msg.textContent="";submit.disabled=false;cancel.disabled=false;
+  let busy=false,finished=false,resolveAuth,rejectAuth;
+  const pending=new Promise((resolve,reject)=>{resolveAuth=resolve;rejectAuth=reject});
+  estadiasReauth=pending;
+  function cleanup(err,session){
+    if(finished)return;finished=true;secret.value="";form.onsubmit=null;cancel.onclick=null;dlg.oncancel=null;dlg.onclose=null;
+    if(dlg.open)dlg.close();estadiasReauth=null;
+    if(err)rejectAuth(err);else resolveAuth(session);
+  }
+  function abort(){if(!busy)cleanup(new Error("Autenticação cancelada. Os dados digitados continuam no formulário."))}
+  dlg.oncancel=e=>{e.preventDefault();abort()};
+  dlg.onclose=()=>{if(!finished)cleanup(new Error("Autenticação encerrada. Os dados digitados continuam no formulário."))};
+  cancel.onclick=abort;
+  form.onsubmit=async e=>{
+    e.preventDefault();if(busy||!secret.value)return;
+    busy=true;submit.disabled=true;cancel.disabled=true;msg.textContent="Validando com o servidor...";
+    const senha=secret.value;secret.value="";
+    try{
+      const verified=await authenticateEstadias(expected,senha);
+      cleanup(null,verified);
+    }catch(error){
+      if(finished)return;
+      // A senha não é enviada a outro destino e jamais entra no log.
+      msg.textContent=error?.message||"Não foi possível validar a sessão. Tente novamente.";
+      busy=false;submit.disabled=false;cancel.disabled=false;secret.focus();
+    }
+  };
+  try{dlg.showModal();secret.focus()}catch{cleanup(new Error("Não foi possível abrir a confirmação de sessão. Entre novamente em outra aba."))}
+  return pending;
+}
+async function ensureEstadiasSession(interactive=false){
+  const initial=window.portalAuthReady?await window.portalAuthReady:null;
+  if(!estadiasIdentity)estadiasIdentity=identityFromSession(initial);
+  const expected=estadiasIdentity;
+  const api=window.PortalAPI;
+  if(!api)throw new Error("API segura do Portal indisponível.");
+  let session;
+  try{session=(await api.session()).session}
+  catch(error){
+    if(!await estadiasExpired(error,expected))throw error;
+    if(!interactive)throw new Error("Sessão expirada. Revalide ao salvar ou entre novamente no Portal.");
+    session=await pedirReauthEstadias(expected);
+  }
+  requireSameIdentity(session,expected);
+  const perfilAnterior=up(initial?.perfil);
+  applyVerifiedSession(session);
+  if(up(session.perfil)!==perfilAnterior&&typeof refreshNovaFrotaModuleGrants==="function")
+    await refreshNovaFrotaModuleGrants(session);
+  if(typeof canAccessFeature==="function"&&!canAccessFeature("estadias"))
+    throw new Error("Controle de Estadias não liberado para este perfil. Consulte o administrador.");
+  return session;
+}
+async function portalCall(action,params={}){
+  const write=action!=="read";
+  // Verificação anterior ao envio: se o cookie venceu, pedir autenticação
+  // mantendo todos os campos e só então enviar a operação uma única vez.
+  const session=await ensureEstadiasSession(write);
+  if(write&&(action==="delete"?!canDelete():!canWrite()))
+    throw new Error("Seu perfil não possui permissão para esta operação em Estadias.");
+  // Recalcular metadados do autor a partir da sessão recém-confirmada, sem
+  // substituir o responsável escolhido no formulário.
+  const currentParams=write?{...params,usuario:up(session.usuario),nomeUsuario:up(session.nome||session.usuario),
+    perfil:up(session.perfil),estado:up(session.estado),atualizadoPor:up(session.nome||session.usuario),atualizadoEm:new Date().toISOString()}:params;
+  try{return await window.PortalAPI.call("estadias",action,currentParams)}
+  catch(error){
+    if(write&&await estadiasExpired(error,estadiasIdentity)){
+      // A API foi chamada. Evitar uma segunda gravação automática, mesmo
+      // que a falha tenha sido 401, pois o resultado pode ser ambíguo.
+      await ensureEstadiasSession(true);
+      throw new Error("Sessão conferida. Verifique se o registro apareceu na lista antes de salvar novamente; nenhum reenvio automático foi realizado. Seus dados foram mantidos.");
+    }
+    throw error;
+  }
+}
 async function readApi(params={}){const {action,...filters}=params;return portalCall("read",{...filters,resource:"registros"})}
 async function postApi(payload={}){const action=payload.action;if(action===ACTIONS.save||action===ACTIONS.update){const operation=action===ACTIONS.save?"create":"update";return portalCall(operation,{...(payload.data||{}),resource:"registros"})}if(action===ACTIONS.status){const current=dados.find(item=>item.id===payload.id);if(!current)throw new Error("Registro não encontrado.");return portalCall("update",{...current,status:payload.status,responsavel:payload.responsavel||current.responsavel,resource:"registros"})}if(action===ACTIONS.remove)return portalCall("delete",{id:payload.id,resource:"registros"});throw new Error(`Operação de estadia inválida: ${action||"vazia"}.`)}
 async function updateValorPago(id,valorPago,inputEl=null){if(!ensureWrite())return false;const item=dados.find(r=>r.id===id);if(!item){alert("Registro não encontrado.");return false}const novoValor=Math.max(0,roundMoney(valorPago));const valorAnterior=Math.max(0,roundMoney(item.valorPago));if(novoValor===valorAnterior){if(inputEl)inputEl.value=moneyInput(novoValor);return true}if(inputEl){inputEl.disabled=true;inputEl.classList.add("saving")}try{const res=await portalCall("update",{...item,valorPago:novoValor,resource:"registros",...auditPayload()});if(!res||res.ok===false)throw new Error(res?.error||"Falha ao atualizar o valor pago.");item.valorPago=novoValor;aplicarFiltros();return true}catch(error){console.error("[ESTADIAS] Erro ao atualizar valor pago:",error);item.valorPago=valorAnterior;if(inputEl)inputEl.value=moneyInput(valorAnterior);alert(`Não foi possível atualizar o Valor Pago.\n\n${error.message}`);return false}finally{if(inputEl){inputEl.disabled=false;inputEl.classList.remove("saving")}}}
@@ -393,9 +537,11 @@ function formPayload(){
   };
 }
 async function saveItem(){
-  if(!ensureWrite())return;
+  if(estadiasSaving||!ensureWrite())return;
   if(!$("formEstadia").reportValidity())return;
   const payload=formPayload();
+  estadiasSaving=true;
+  $("btnSalvarEstadia").disabled=true;
   const isEdit=!!payload.id;
   loading(true,isEdit?"Atualizando solicitação...":"Salvando solicitação...");
   try{
@@ -419,6 +565,8 @@ async function saveItem(){
     console.error("[ESTADIAS] Erro ao salvar:",error);
     alert(`Não foi possível ${isEdit?"atualizar":"salvar"} a estadia.\n\n${error.message}`);
   }finally{
+    estadiasSaving=false;
+    $("btnSalvarEstadia").disabled=!canWrite();
     loading(false);
   }
 }
@@ -475,6 +623,7 @@ window.addEventListener("DOMContentLoaded",async()=>{
  const session=window.portalAuthReady?await window.portalAuthReady:null;
  if(!session)return;
  if(typeof requireEstadiasAuth==="function"&&requireEstadiasAuth()!==true)return;
+ try{estadiasIdentity=identityFromSession(session)}catch(error){console.warn("[ESTADIAS] Sessão inicial indisponível.");return;}
  bind();const restored=restoreEstadiasCache();loadData({silent:restored});
 });
 })();

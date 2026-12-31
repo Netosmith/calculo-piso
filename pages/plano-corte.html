@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Plano de Corte | Portal Frete</title>
+<style>
+:root{color-scheme:light;--bg:#eef2f6;--ink:#15283a;--muted:#53677b;--white:#fff;--line:#d8e2eb;--navy:#102d46;--blue:#24699a;--part:#cce8fa;--scrap:#d1ebd9;--kerf:#b33c30;--accent:#147c60}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer;min-height:44px;padding:10px 14px;border:1px solid #b9c9d7;border-radius:8px;background:white;color:var(--ink);font-weight:650}button:hover{background:#e7f2fa}button:disabled{opacity:.5;cursor:not-allowed}button.primary{background:#14628e;border-color:#14628e;color:white}button.primary:hover{background:#104c70}button.small{padding:8px 12px}button.danger{color:#a12b22}header{background:var(--navy);color:#fff;padding:25px max(20px,calc((100vw - 1450px)/2));display:flex;align-items:center;justify-content:space-between;gap:20px}header h1{font-size:clamp(25px,4vw,36px);margin:0;letter-spacing:-.7px}header p{margin:4px 0 0;color:#cde5f4}header .tag{border:1px solid #66839a;padding:6px 12px;border-radius:30px;font-size:12px;white-space:nowrap}main{max-width:1450px;margin:auto;padding:22px}.grid{display:grid;grid-template-columns: minmax(300px,385px) minmax(0,1fr);gap:18px;align-items:start}.panel{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 15px #19334c0b;padding:18px;margin-bottom:18px;min-width:0}.panel h2{font-size:19px;margin:0 0 8px}.eyebrow{text-transform:uppercase;font-size:11px;letter-spacing:1.4px;font-weight:750;color:#2d6e98;margin-bottom:4px}.muted{color:var(--muted);font-size:13px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:block;font-size:13px;font-weight:700}input,select{width:100%;min-height:44px;background:#f8fafc;border:1px solid #c6d4df;border-radius:7px;padding:9px 10px;color:var(--ink)}input:focus,select:focus,button:focus-visible{outline:3px solid #86c9ee;outline-offset:1px}.wide{grid-column:1/-1}.rowflex{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.rows{margin:10px 0}.part-row{padding:10px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:7px;align-items:end}.part-row .name{grid-column:1/4}.part-row .remove{grid-column:4;grid-row:1;align-self:end;min-width:44px}.part-row input{min-width:0}.piece-rotate{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:13px}.piece-rotate input{width:20px;min-height:20px;accent-color:#147c60}.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}.stat{border:1px solid var(--line);border-radius:10px;padding:11px;background:#f7fafc}.stat strong{display:block;font-size:clamp(19px,2.2vw,25px);line-height:1.2;margin:3px 0}.stat .muted{font-size:12px}.stat.use{background:#e8f4fd}.stat.left{background:#e6f4e9}.stat.loss{background:#fff0ec}.bar{height:14px;display:flex;border-radius:8px;overflow:hidden;background:#dce4ea;margin:10px 0}.bar span{height:100%}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:10px 0}.legend i{width:12px;height:12px;display:inline-block;border:1px solid #647b8b;margin-right:5px;vertical-align:middle}.sheet-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.sheet-tabs button.active{background:#143e5c;color:#fff;border-color:#143e5c}.diagram-area{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,250px);gap:14px}.diagram{min-width:0;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;align-items:center;justify-content:center;min-height:160px}.diagram svg{width:100%;height:auto;max-height:540px;display:block}.side{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0;overflow-wrap:anywhere}.side h3{margin:0 0 8px;font-size:15px}.side dl{margin:0}.side dt{color:var(--muted);font-size:12px}.side dd{margin:0 0 10px;font-size:16px;font-weight:700}.tablewrap{overflow:auto;max-height:400px;border:1px solid var(--line);border-radius:8px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th{background:#e9f0f5;color:#25425a;position:sticky;top:0}tbody tr:hover{background:#f0f8fd}.cut-grid{display:grid;grid-template-columns: minmax(230px,.9fr) minmax(0,1.1fr);gap:12px;margin:10px 0}.stepinfo{background:#f7fafc;border:1px solid var(--line);padding:12px;border-radius:10px}.stepinfo h3{margin:0 0 8px}.cut-list tbody tr{cursor:pointer}.cut-list tr.selected{background:#cce7fa}.note{border-left:4px solid #c68a2f;background:#fff7e6;padding:10px 12px;margin:12px 0;font-size:13px;color:#704609}.error{padding:10px;background:#fce7e5;color:#95221a;border-radius:8px;font-weight:600}.ok{color:#12684a;font-size:13px}.hidden{display:none!important}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.actions .primary{flex:1}.results h3{font-size:16px;margin:18px 0 7px}.subhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.comparison{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.compare-card{background:#f4f8fb;border:1px solid var(--line);border-radius:9px;padding:10px;text-align:left;font-weight:400}.compare-card b{display:block;font-size:13px}.compare-card.selected{background:#e7f5ed;border:2px solid #247558}.compare-card span{font-size:12px;display:block;color:var(--muted)}.footer{margin:15px 0 5px;color:var(--muted);font-size:12px}.piece-svg{cursor:pointer}.piece-svg:hover rect{stroke:#113e5c;stroke-width:2.5}.piece-svg:focus-visible rect{stroke:#163a58;stroke-width:3}.selected-shape rect{stroke:#163a58!important;stroke-width:2.5!important}
+@media(max-width:1100px){.grid{grid-template-columns:320px minmax(0,1fr)}.diagram-area{grid-template-columns:1fr}.summary{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:800px){header{padding:20px}header .tag{display:none}main{padding:12px}.grid{grid-template-columns:1fr}.panel{padding:14px}.diagram-area,.cut-grid{grid-template-columns:1fr}.comparison{grid-template-columns:1fr}.stat strong{font-size:22px}.part-row{grid-template-columns:1fr 1fr 1fr 44px}.part-row .name{grid-column:1/4}}
+@media print{body{background:white;font-size:12px}header{background:white;color:#111;padding:0 0 12px}header p{color:#555}main{padding:0}.grid{display:block}.no-print,aside,.sheet-tabs,.actions,.comparison{display:none!important}.panel{box-shadow:none;border:1px solid #ccc;break-inside:avoid;padding:12px}.diagram-area{grid-template-columns: minmax(0,1fr) 200px}.summary{grid-template-columns:repeat(4,1fr)}.tablewrap{max-height:none;overflow:visible}.cut-grid{grid-template-columns:1fr 1fr}th{position:static}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<header><div><div class="eyebrow" style="color:#80c5ed">FERRAMENTAS · MARCENARIA</div><h1>Plano de Corte</h1><p>Otimize chapas, preserve sobras e organize cada corte.</p></div><div class="tag">Portal Frete · ferramenta independente</div></header>
+<main><div class="grid">
+<aside class="no-print">
+<section class="panel"><div class="eyebrow">01 · Matéria-prima</div><h2>Chapa e serra</h2><div class="fields"><label class="wide">Unidade de trabalho<select id="unit"><option value="mm">Milímetros (mm)</option><option value="cm">Centímetros (cm)</option></select></label>
+<label>Comprimento <span class="u">(mm)</span><input id="sw" inputmode="decimal" value="2750"></label><label>Largura <span class="u">(mm)</span><input id="sh" inputmode="decimal" value="1850"></label>
+<label>Espessura da chapa <span class="u">(mm)</span><input id="th" inputmode="decimal" value="15"></label><label>Largura do corte <span class="u">(mm)</span><input id="kerf" inputmode="decimal" value="2,5"></label>
+<label class="wide">Prioridade<select id="goal"><option value="large">Maior sobra inteira</option><option value="waste">Menor desperdício</option><option value="cuts">Menos cortes</option></select></label>
+</div><label class="piece-rotate"><input id="rotate" type="checkbox" checked> Permitir girar as peças em 90°</label><p class="muted">Digite medidas sem separador de milhar. Desmarque para preservar o sentido dos veios. A espessura identifica a chapa; a largura da serra é descontada em cada corte.</p></section>
+<section class="panel"><div class="eyebrow">02 · Lista de peças</div><div class="subhead"><h2>Peças e quantidades</h2><button class="small" id="add">+ Peça</button></div><div class="rows" id="rows"></div><button id="example">Carregar exemplo do rack</button> <button id="clear" class="danger">Limpar</button>
+<div class="actions"><button class="primary" id="calc">Calcular plano de corte</button></div><p id="msg" role="status" aria-live="polite" class="muted">Exemplo inicial: rack UniFi, MDF 15 mm.</p></section></aside>
+<div class="results">
+<section class="panel" id="result"><div class="subhead"><div><div class="eyebrow">03 · Resultado</div><h2>Aproveitamento e sobras</h2></div><button id="print" class="no-print" disabled>Imprimir chapa / PDF</button></div>
+<div id="resultbody"><p class="muted">Informe as peças e calcule para ver o plano.</p></div>
+</section>
+<section class="panel" id="cutsPanel"><div class="eyebrow">04 · Fabricação</div><h2>Faixas e sequência de corte</h2><div id="cutbody"><p class="muted">A sequência será gerada junto com o plano.</p></div></section>
+<section class="panel" id="tablesPanel"><div class="eyebrow">05 · Conferência</div><h2>Posições e sobras por chapa</h2><div id="tablesbody"><p class="muted">As dimensões acabadas são mostradas sem descontar a largura da serra das peças.</p></div></section>
+</div></div><div class="footer">Cálculos feitos neste navegador, sem enviar as medidas ao servidor. Otimização por heurísticas de cortes retos (guilhotina); não é garantia de ótimo matemático. Confirme as medidas reais, esquadro e eventual refilo antes de fabricar.</div></main>
+<script id="engine">
+"use strict";
+const SCALE=100, AREA=SCALE*SCALE*1000000;
+const area=r=>r.w*r.h;
+const rect=(x,y,w,h)=>({x,y,w,h});
+const positive=r=>r.w>0&&r.h>0;
+const sum=(a,f)=>a.reduce((v,r)=>v+f(r),0);
+function split(r,pw,ph,k,dir){
+  if(pw>r.w||ph>r.h||pw<=0||ph<=0)return null;
+  const dw=r.w-pw,dh=r.h-ph;
+  if((dw>0&&dw<k)||(dh>0&&dh<k))return null;
+  const cuts=[],free=[];
+  function cut(block,axis,size){
+    const horizontal=axis==="H",range=horizontal?block.h:block.w;
+    if(size===range)return block;
+    const first=rect(block.x,block.y,horizontal?block.w:size,horizontal?size:block.h);
+    const other=rect(horizontal?block.x:block.x+size+k,horizontal?block.y+size+k:block.y,horizontal?block.w:range-size-k,horizontal?range-size-k:block.h);
+    const loss=rect(horizontal?block.x:block.x+size,horizontal?block.y+size:block.y,horizontal?block.w:k,horizontal?k:block.h);
+    cuts.push({parent:block,axis,size,first,other,loss,length:horizontal?block.w:block.h});
+    if(positive(other))free.push(other);return first;
+  }
+  let a=r;
+  if(dir==="V"){a=cut(a,"V",pw);a=cut(a,"H",ph)}
+  else{a=cut(a,"H",ph);a=cut(a,"V",pw)}
+  return {piece:a,cuts,free};
+}
+function orient(p,rotate){return rotate&&p.w!==p.h?[[p.w,p.h,false],[p.h,p.w,true]]:[[p.w,p.h,false]]}
+function makeSheet(w,h){return {free:[rect(0,0,w,h)],pieces:[],cuts:[]}}
+function rankCandidate(r,s,pw,ph,rule,dir,pattern){
+  const waste=area(r)-pw*ph,shape=Math.min(r.w-pw,r.h-ph),largest=Math.max(0,...s.free.map(area)),count=s.cuts.length;
+  // Score smaller fitting blocks first, then vary direction and split geometry.
+  if(rule===0)return [waste,shape,-largest,count];
+  if(rule===1)return [shape,waste,-largest,count];
+  if(rule===2)return [waste,-largest,count,shape];
+  if(rule===3)return [count,waste,-largest,shape];
+  if(rule===4)return [waste,dir===pattern?0:1,-largest,shape];
+  if(rule===5)return [waste,Math.max(r.w-pw,r.h-ph),-largest,count];
+  return [waste,dir===pattern?0:1,pattern==="V"?pw:ph,-largest];
+}
+function cmp(a,b){for(let i=0;i<Math.min(a.length,b.length);i++){if(a[i]!==b[i])return a[i]-b[i]}return 0}
+function pack(config,ordered,rule,pattern){
+  const {w,h,k,rotate}=config,sheets=[];
+  for(const p of ordered){
+    let best=null;
+    function inspect(s,si){
+      s.free.forEach((r,ri)=>{
+        for(const [pw,ph,rot] of orient(p,rotate))for(const dir of [pattern,pattern==="V"?"H":"V"]){
+          const sp=split(r,pw,ph,k,dir);if(!sp)continue;
+          const score=rankCandidate(r,sp,pw,ph,rule,dir,pattern).concat([si,ri,rot?1:0]);
+          if(!best||cmp(score,best.score)<0)best={s,si,ri,sp,score,rot};
+        }
+      });
+    }
+    sheets.forEach(inspect);
+    if(!best){const s=makeSheet(w,h);sheets.push(s);inspect(s,sheets.length-1)}
+    if(!best)return null;
+    const {s,ri,sp,rot}=best;
+    s.free.splice(ri,1,...sp.free);
+    s.pieces.push({...sp.piece,id:p.id,label:p.label,rot});
+    s.cuts.push(...sp.cuts);
+  }
+  return summarize(sheets,config);
+}
+function summarize(sheets,config){
+  const actual=sum(sheets,s=>sum(s.pieces,area)),kerf=sum(sheets,s=>sum(s.cuts,c=>area(c.loss))),left=sum(sheets,s=>sum(s.free,area)),total=sheets.length*config.w*config.h;
+  const largest=Math.max(0,...sheets.flatMap(s=>s.free.map(area))),cuts=sum(sheets,s=>s.cuts.length);
+  return {sheets,actual,kerf,left,total,largest,cuts};
+}
+function valid(plan,cfg,pieces){
+  if(!plan||plan.actual+plan.kerf+plan.left!==plan.total)return false;
+  const seen=new Map();
+  for(const sh of plan.sheets){
+    const all=sh.pieces.concat(sh.free,sh.cuts.map(c=>c.loss).filter(positive));
+    for(const a of all){if(a.x<0||a.y<0||a.w<=0||a.h<=0||a.x+a.w>cfg.w||a.y+a.h>cfg.h)return false}
+    for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const a=all[i],b=all[j];if(a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h)return false}
+    for(const p of sh.pieces){if(seen.has(p.id))return false;seen.set(p.id,p)}
+  }
+  return seen.size===pieces.length&&pieces.every(p=>{const a=seen.get(p.id);return a&&(p.w===a.w&&p.h===a.h||cfg.rotate&&p.w===a.h&&p.h===a.w)});
+}
+function optimize(config,pieces){
+  const orders=[
+    p=>-p.w*p.h,p=>-Math.max(p.w,p.h),p=>-Math.min(p.w,p.h),p=>-p.w,p=>-p.h,
+    p=>-(p.w+p.h),p=>Math.min(p.w,p.h),p=>-Math.abs(p.w-p.h)
+  ];
+  const candidates=[];
+  for(let o=0;o<orders.length;o++){
+    const order=pieces.slice().sort((a,b)=>orders[o](a)-orders[o](b)||area(b)-area(a)||a.id.localeCompare(b.id));
+    for(let r=0;r<7;r++)for(const dir of ["V","H"]){const p=pack(config,order,r,dir);if(p)candidates.push(p)}
+  }
+  if(!candidates.length)throw Error("Não foi possível encaixar as peças.");
+  const goals={
+    large:p=>[p.sheets.length,-p.largest,p.kerf,p.cuts],
+    waste:p=>[p.sheets.length,p.kerf,-p.largest,p.cuts],
+    cuts:p=>[p.sheets.length,p.cuts,p.kerf,-p.largest]
+  };
+  const result={};for(const key of Object.keys(goals)){result[key]=candidates.reduce((a,b)=>cmp(goals[key](a),goals[key](b))<=0?a:b);if(!valid(result[key],config,pieces))throw Error("Falha de conferência geométrica. Nenhum plano foi exibido.")}
+  return result;
+}
+</script>
+<script id="ui">
+"use strict";
+const $=id=>document.getElementById(id), num=(v,d=2)=>v.toLocaleString("pt-BR",{maximumFractionDigits:d});
+let unit="mm",config=null,plans=null,plan=null,sheetIndex=0,step=0,selected=null,serial=0,dirty=false;
+const storageKey="portal-frete-plano-corte-v1";
+const defaults=[["A · Tampo/base",500,360,2],["B · Laterais",320,360,2],["C · Divisória",320,220,1],["D · Prateleiras",275,220,3],["E · Travessas",470,50,2],["F · Fundo falso",470,320,1]];
+const goalNames={large:"Maior sobra inteira",waste:"Menor desperdício",cuts:"Menos cortes"};
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function readDecimal(v){v=String(v).trim().replace(",",".");if(!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(v))return NaN;return Number(v)}
+function toInternal(v){return Math.round(readDecimal(v)*SCALE*(unit==="cm"?10:1))}
+function dim(v){return num(v/SCALE/(unit==="cm"?10:1),unit==="cm"?3:2)}
+function dimension(w,h){return dim(w)+" × "+dim(h)+" "+unit}
+function aText(a){return num(a/AREA,6)+" m²"}
+function pct(n,d){return num(d?n/d*100:0,2)+"%"}
+function inputValue(n){return String(Number(n.toFixed(3))).replace(".",",")}
+function value(mm){return inputValue(mm/(unit==="cm"?10:1))}
+function labels(){document.querySelectorAll(".u").forEach(el=>el.textContent="("+unit+")")}
+function addRow(row){
+  serial++;const n=serial,div=document.createElement("div");div.className="part-row";
+  div.innerHTML='<label class="name">Nome da peça<input class="pname" maxlength="60" value="'+esc(row[0])+'" placeholder="Peça '+n+'"></label><button type="button" class="remove danger" aria-label="Remover peça">×</button><label>Comp. <span class="u">('+unit+')</span><input class="pw" inputmode="decimal" value="'+esc(row[1])+'"></label><label>Largura <span class="u">('+unit+')</span><input class="ph" inputmode="decimal" value="'+esc(row[2])+'"></label><label>Qtd.<input class="pq" type="number" min="1" max="300" step="1" value="'+esc(row[3])+'"></label>';
+  div.querySelector(".remove").addEventListener("click",()=>{div.remove();changed()});$("rows").append(div);
+}
+function inputRows(){return Array.from($("rows").children).map(r=>[r.querySelector(".pname").value,r.querySelector(".pw").value,r.querySelector(".ph").value,r.querySelector(".pq").value])}
+function save(){try{localStorage.setItem(storageKey,JSON.stringify({unit,sw:$("sw").value,sh:$("sh").value,th:$("th").value,kerf:$("kerf").value,goal:$("goal").value,rotate:$("rotate").checked,rows:inputRows()}))}catch(e){}}
+function changed(){dirty=true;save();$("msg").className="muted";$("msg").textContent="Dados alterados. Calcule novamente para atualizar o plano.";$("print").disabled=true;if(plans){$("resultbody").innerHTML='<div class="note">O plano anterior foi ocultado porque as medidas mudaram. Clique em Calcular.</div>';$("cutbody").innerHTML="";$("tablesbody").innerHTML="";plans=null;plan=null}}
+function loadExample(){ $("sw").value=value(2750);$("sh").value=value(1850);$("th").value=value(15);$("kerf").value=value(2.5);$("goal").value="large";$("rotate").checked=true;$("rows").innerHTML="";defaults.forEach(r=>addRow([r[0],value(r[1]),value(r[2]),r[3]]));changed();calculate()}
+function restore(){try{const s=JSON.parse(localStorage.getItem(storageKey));if(!s||!Array.isArray(s.rows)||s.rows.length>300)return false;unit=s.unit==="cm"?"cm":"mm";$("unit").value=unit;for(const k of ["sw","sh","th","kerf"])$(k).value=s[k];$("goal").value=goalNames[s.goal]?s.goal:"large";$("rotate").checked=!!s.rotate;s.rows.forEach(addRow);labels();return true}catch(e){return false}}
+function parse(){
+  const w=toInternal($("sw").value),h=toInternal($("sh").value),k=toInternal($("kerf").value),th=toInternal($("th").value),rotate=$("rotate").checked;
+  if(![w,h,th].every(v=>Number.isSafeInteger(v)&&v>0&&v<=10000*SCALE)||!Number.isSafeInteger(k)||k<0||k>=Math.min(w,h))throw Error("Confira as medidas da chapa, espessura e largura da serra. Use números positivos (serra pode ser 0 apenas para simulação).");
+  const cfg={w,h,k,th,rotate},parts=[];let i=0;
+  for(const [name,a,b,qv] of inputRows()){i++;const pw=toInternal(a),ph=toInternal(b),q=Number(qv);if(!Number.isSafeInteger(pw)||!Number.isSafeInteger(ph)||pw<=0||ph<=0||!Number.isInteger(q)||q<1||q>300)throw Error("Confira medidas e quantidade da linha "+i+".");
+    if(!orient({w:pw,h:ph},rotate).some(([x,y])=>split(rect(0,0,w,h),x,y,k,"V")))throw Error("A peça "+(name||i)+" não cabe na chapa com a largura de corte informada.");
+    if(parts.length+q>300)throw Error("Limite de 300 peças por cálculo. Divida projetos maiores.");
+    for(let j=1;j<=q;j++)parts.push({id:"P"+i+"."+j,label:(name.trim()||"Peça "+i)+(q>1?" #"+j:""),w:pw,h:ph});
+  }
+  if(!parts.length)throw Error("Adicione pelo menos uma peça.");
+  return {cfg,parts};
+}
+function calculate(){
+  $("calc").disabled=true;$("msg").className="muted";$("msg").textContent="Comparando diversas distribuições...";
+  setTimeout(()=>{try{const {cfg,parts}=parse();config=cfg;plans=optimize(config,parts);dirty=false;sheetIndex=0;step=0;selected=null;choose($("goal").value);$("msg").className="ok";$("msg").textContent=parts.length+" peças conferidas. Planos calculados.";save();$("print").disabled=false}catch(e){plans=null;plan=null;$("msg").className="error";$("msg").textContent=e.message;$("resultbody").innerHTML="<p class='muted'>Corrija os dados e calcule novamente.</p>";$("cutbody").innerHTML="";$("tablesbody").innerHTML="";$("print").disabled=true}finally{$("calc").disabled=false}},20)
+}
+function choose(goal){if(!plans)return;plan=plans[goal];sheetIndex=Math.min(sheetIndex,plan.sheets.length-1);step=0;selected=null;$("goal").value=goal;save();render()}
+function svg(tag,attrs={},content=""){return "<"+tag+" "+Object.entries(attrs).map(([k,v])=>k+'="'+esc(v)+'"').join(" ")+">"+content+"</"+tag+">"}
+function diagram(sh){
+  const w=config.w,h=config.h,s=Math.min(680/w,480/h),m=34,ww=w*s,hh=h*s;
+  let body=svg("rect",{x:m,y:m,width:ww,height:hh,fill:"#fff",stroke:"#132d43","stroke-width":1.5});
+  const item=(r,kind,index)=>{
+    const label=kind==="P"?r.label:"Sobra "+(index+1),id=kind==="P"?r.id:"S"+index,fill=kind==="P"?"#cce8fa":"#d1ebd9",stroke=kind==="P"?"#537d99":"#6da17d";
+    const x=m+r.x*s,y=m+r.y*s,rw=r.w*s,rh=r.h*s;
+    let c=svg("title",{},esc(label+" · "+dimension(r.w,r.h)+" · X "+dim(r.x)+" / Y "+dim(r.y)));
+    c+=svg("rect",{x,y,width:rw,height:rh,fill,stroke,"stroke-width":.6});
+    if(rw>30&&rh>16){const name=kind==="P"?r.id:"S"+(index+1);c+=svg("text",{x:x+rw/2,y:y+rh/2-(rh>40?3:0),"text-anchor":"middle","font-size":Math.min(12,rw/3),"font-weight":700,fill:"#18354b"},esc(name));if(rw>85&&rh>40)c+=svg("text",{x:x+rw/2,y:y+rh/2+12,"text-anchor":"middle","font-size":10,fill:"#18354b"},esc(dimension(r.w,r.h)))}
+    return svg("g",{"class":"piece-svg"+(selected===id?" selected-shape":""),"data-shape":id,tabindex:"0",role:"button","aria-label":label},c)
+  };
+  sh.free.forEach((r,i)=>body+=item(r,"S",i));sh.pieces.forEach((r,i)=>body+=item(r,"P",i));
+  sh.cuts.forEach(c=>{const r=c.loss;body+=svg("rect",{x:m+r.x*s,y:m+r.y*s,width:Math.max(c.axis==="V"?.7:0,r.w*s),height:Math.max(c.axis==="H"?.7:0,r.h*s),fill:"#b33c30","pointer-events":"none"})});
+  body+=svg("text",{x:m+ww/2,y:m-12,"text-anchor":"middle","font-size":12,"font-weight":700,fill:"#203b50"},esc(dim(w)+" "+unit));
+  body+=svg("text",{x:16,y:m+hh/2,transform:"rotate(-90 16 "+(m+hh/2)+")","text-anchor":"middle","font-size":12,"font-weight":700,fill:"#203b50"},esc(dim(h)+" "+unit));
+  return svg("svg",{viewBox:"0 0 "+(ww+2*m)+" "+(hh+2*m),role:"img","aria-label":"Mapa proporcional da chapa"},body)
+}
+function render(){
+  const sh=plan.sheets[sheetIndex],n=plan.sheets.length,nParts=sum(plan.sheets,s=>s.pieces.length),used=pct(plan.actual,plan.total);
+  const metrics=[["Chapas necessárias",n,"Área total: "+aText(plan.total),""],["Área das peças",aText(plan.actual),used,"use"],["Perda da serra",aText(plan.kerf),pct(plan.kerf,plan.total)+" · "+plan.cuts+" cortes","loss"],["Sobra sólida",aText(plan.left),pct(plan.left,plan.total),"left"]];
+  let comp=Object.keys(plans).map(g=>'<button class="compare-card '+($("goal").value===g?"selected":"")+'" data-goal="'+g+'"><b>'+goalNames[g]+'</b><span>'+plans[g].sheets.length+' chapa(s) · '+plans[g].cuts+' cortes</span><span>Maior sobra: '+aText(plans[g].largest)+'</span><span>Serra: '+aText(plans[g].kerf)+'</span></button>').join("");
+  const tabs=plan.sheets.map((_,i)=>'<button data-sheet="'+i+'" class="'+(i===sheetIndex?"active":"")+'">Chapa '+(i+1)+'</button>').join("");
+  $("resultbody").innerHTML='<p class="muted">'+esc(dimension(config.w,config.h))+' · espessura '+dim(config.th)+' '+unit+' · serra '+dim(config.k)+' '+unit+' · '+nParts+' peças</p><div class="summary">'+metrics.map(m=>'<div class="stat '+m[3]+'"><span class="muted">'+m[0]+'</span><strong>'+m[1]+'</strong><span class="muted">'+m[2]+'</span></div>').join("")+'</div><div class="bar" role="img" aria-label="Distribuição da área"><span style="width:'+(plan.actual/plan.total*100)+'%;background:#6ca7cd"></span><span style="width:'+(plan.kerf/plan.total*100)+'%;background:#b33c30"></span><span style="width:'+(plan.left/plan.total*100)+'%;background:#75ae88"></span></div><div class="legend"><span><i style="background:#cce8fa"></i>Peças</span><span><i style="background:#d1ebd9"></i>Sobras</span><span><i style="background:#b33c30"></i>Serra</span></div><div class="comparison no-print">'+comp+'</div><div class="sheet-tabs no-print">'+tabs+'</div><div class="diagram-area"><div class="diagram" id="mainmap">'+diagram(sh)+'</div><div class="side" id="detail"></div></div><div class="note">Todas as opções priorizam o menor número de chapas encontrado. Cada linha vermelha representa a perda da serra. A escala visual das linhas pode ser ampliada para leitura. Se houver refilo de bordas, reduza as medidas úteis da chapa antes de calcular.</div>';
+  document.querySelectorAll("[data-goal]").forEach(el=>el.onclick=()=>choose(el.dataset.goal));
+  document.querySelectorAll("[data-sheet]").forEach(el=>el.onclick=()=>{sheetIndex=Number(el.dataset.sheet);step=0;selected=null;render()});
+  wireMap();detail();renderCuts();renderTables()
+}
+function wireMap(){document.querySelectorAll("[data-shape]").forEach(el=>{let fn=()=>{selected=el.dataset.shape;$("mainmap").innerHTML=diagram(plan.sheets[sheetIndex]);wireMap();detail()};el.onclick=fn;el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();fn()}}})}
+function detail(){
+  const sh=plan.sheets[sheetIndex],best=sh.free.slice().sort((a,b)=>area(b)-area(a))[0],p=selected?(selected.startsWith("S")?sh.free[+selected.slice(1)]:sh.pieces.find(r=>r.id===selected)):null;
+  $("detail").innerHTML='<h3>Chapa '+(sheetIndex+1)+'</h3><dl><dt>Peças nesta chapa</dt><dd>'+sh.pieces.length+' · '+aText(sum(sh.pieces,area))+'</dd><dt>Sobras nesta chapa</dt><dd>'+aText(sum(sh.free,area))+' · '+pct(sum(sh.free,area),config.w*config.h)+'</dd><dt>Maior sobra inteira</dt><dd>'+(best?esc(dimension(best.w,best.h)):"Nenhuma")+'</dd><dt>Cortes nesta chapa</dt><dd>'+sh.cuts.length+' · '+aText(sum(sh.cuts,c=>area(c.loss)))+'</dd></dl>'+(p?'<hr><h3>'+esc(p.label||"Sobra "+(+selected.slice(1)+1))+'</h3><dl><dt>Dimensões</dt><dd>'+esc(dimension(p.w,p.h))+'</dd><dt>Posição a partir do canto superior esquerdo</dt><dd>X '+dim(p.x)+' · Y '+dim(p.y)+' '+unit+'</dd><dt>Área</dt><dd>'+aText(area(p))+'</dd></dl>':'<p class="muted">Toque em uma peça ou sobra para ver sua posição e medidas.</p>');
+}
+function cutDiagram(c){
+ const p=c.parent,s=Math.min(300/p.w,180/p.h),w=p.w*s,h=p.h*s,m=24;
+ const rr=(r,fill)=>svg("rect",{x:m+(r.x-p.x)*s,y:m+(r.y-p.y)*s,width:r.w*s,height:r.h*s,fill,stroke:"#617b8e","stroke-width":.7});
+ let a=rr(c.first,"#cce8fa");if(positive(c.other))a+=rr(c.other,"#d1ebd9");
+ const l=c.loss;a+=svg("rect",{x:m+(l.x-p.x)*s,y:m+(l.y-p.y)*s,width:Math.max(l.w*s,c.axis==="V"?1:0),height:Math.max(l.h*s,c.axis==="H"?1:0),fill:"#b33c30"});
+ a+=svg("text",{x:m+w/2,y:15,"text-anchor":"middle","font-size":10,fill:"#18354b"},esc(dim(p.w)+" "+unit));a+=svg("text",{x:12,y:m+h/2,transform:"rotate(-90 12 "+(m+h/2)+")","text-anchor":"middle","font-size":10,fill:"#18354b"},esc(dim(p.h)+" "+unit));
+ return svg("svg",{viewBox:"0 0 "+(w+2*m)+" "+(h+2*m),role:"img","aria-label":"Detalhe do corte "+(step+1)},a)
+}
+function renderCuts(){
+ const sh=plan.sheets[sheetIndex],cs=sh.cuts;
+ if(!cs.length){$("cutbody").innerHTML="<p>Nenhum corte necessário nesta chapa.</p>";return}
+ step=Math.max(0,Math.min(step,cs.length-1));const c=cs[step],axis=c.axis==="V"?"Vertical":"Horizontal";
+ const rows=cs.map((r,i)=>'<tr data-step="'+i+'" class="'+(i===step?"selected":"")+'"><td><button class="small" type="button" aria-label="Ver corte '+(i+1)+'">'+(i+1)+'</button></td><td>'+(r.axis==="V"?"Vertical":"Horizontal")+'</td><td>'+dimension(r.parent.w,r.parent.h)+'</td><td>'+dim(r.size)+' '+unit+'</td><td>'+dim(r.length)+' '+unit+'</td></tr>').join("");
+ $("cutbody").innerHTML='<p class="muted">Chapa '+(sheetIndex+1)+' · Cada passo divide um bloco existente de borda a borda. A posição é medida a partir da borda esquerda ou superior do bloco.</p><div class="cut-grid"><div class="diagram">'+cutDiagram(c)+'</div><div class="stepinfo"><div class="subhead"><h3>Corte '+(step+1)+' de '+cs.length+'</h3><div class="rowflex no-print"><button id="prev" '+(step===0?"disabled":"")+' aria-label="Corte anterior">‹</button><button id="next" '+(step===cs.length-1?"disabled":"")+' aria-label="Próximo corte">›</button></div></div><b>'+axis+' a '+dim(c.size)+' '+unit+' da '+(c.axis==="V"?"esquerda":"borda superior")+'</b><p>Bloco original: '+dimension(c.parent.w,c.parent.h)+'<br>Origem do bloco: X '+dim(c.parent.x)+' · Y '+dim(c.parent.y)+' '+unit+'<br>Comprimento do corte: '+dim(c.length)+' '+unit+'</p><p>Primeira faixa: <b>'+dimension(c.first.w,c.first.h)+'</b><br>Segunda faixa: <b>'+(positive(c.other)?dimension(c.other.w,c.other.h):"sem sobra")+'</b></p></div></div><div class="tablewrap cut-list"><table><thead><tr><th>#</th><th>Direção</th><th>Bloco</th><th>Posição no bloco</th><th>Comprimento</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+ $("prev").onclick=()=>{step--;renderCuts()};$("next").onclick=()=>{step++;renderCuts()};document.querySelectorAll("[data-step]").forEach(el=>el.onclick=()=>{step=Number(el.dataset.step);renderCuts()})
+}
+function renderTables(){
+ const sh=plan.sheets[sheetIndex];
+ const pr=sh.pieces.map(p=>'<tr><td>'+esc(p.id)+'</td><td>'+esc(p.label)+'</td><td>'+dimension(p.w,p.h)+'</td><td>'+dim(p.x)+'</td><td>'+dim(p.y)+'</td><td>'+(p.rot?"Sim":"Não")+'</td></tr>').join("");
+ const sr=sh.free.map((r,i)=>'<tr><td>S'+(i+1)+'</td><td>'+dimension(r.w,r.h)+'</td><td>'+dim(r.x)+'</td><td>'+dim(r.y)+'</td><td>'+aText(area(r))+'</td></tr>').join("");
+ $("tablesbody").innerHTML='<p class="muted">Chapa '+(sheetIndex+1)+' · Coordenadas X/Y em '+unit+', origem no canto superior esquerdo. As dimensões refletem a orientação no plano.</p><h3>Peças acabadas</h3><div class="tablewrap"><table><thead><tr><th>Código</th><th>Peça</th><th>Dimensões</th><th>X</th><th>Y</th><th>Girada</th></tr></thead><tbody>'+pr+'</tbody></table></div><h3>Sobras sólidas</h3><div class="tablewrap"><table><thead><tr><th>ID</th><th>Dimensões</th><th>X</th><th>Y</th><th>Área</th></tr></thead><tbody>'+sr+'</tbody></table></div><p class="muted">Sobras muito estreitas podem não ser reutilizáveis com segurança. Verifique a largura mínima de trabalho do seu equipamento.</p>'
+}
+$("unit").onchange=()=>{const next=$("unit").value;if(next===unit)return;const fields=[$("sw"),$("sh"),$("th"),$("kerf"),...document.querySelectorAll(".pw,.ph")];const vals=fields.map(f=>toInternal(f.value));unit=next;fields.forEach((f,i)=>{if(Number.isFinite(vals[i]))f.value=inputValue(vals[i]/SCALE/(unit==="cm"?10:1))});labels();save();if(plans&&!dirty)render()};
+$("goal").onchange=()=>{if(plans)choose($("goal").value);else changed()};
+$("rotate").onchange=changed;
+["sw","sh","th","kerf"].forEach(id=>$(id).addEventListener("input",changed));
+$("rows").addEventListener("input",changed);
+$("add").onclick=()=>{addRow(["","","",1]);changed()};
+$("clear").onclick=()=>{$("rows").innerHTML="";addRow(["","","",1]);changed()};
+$("example").onclick=loadExample;$("calc").onclick=calculate;$("print").onclick=()=>window.print();
+if(restore())calculate();else loadExample();
+</script></body></html>

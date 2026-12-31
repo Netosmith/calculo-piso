@@ -7,6 +7,35 @@
 @media(max-width:1100px){.grid{grid-template-columns:320px minmax(0,1fr)}.diagram-area{grid-template-columns:1fr}.summary{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:800px){header{padding:20px}header .tag{display:none}main{padding:12px}.grid{grid-template-columns:1fr}.panel{padding:14px}.diagram-area,.cut-grid{grid-template-columns:1fr}.comparison{grid-template-columns:1fr}.stat strong{font-size:22px}.part-row{grid-template-columns:1fr 1fr 1fr 44px}.part-row .name{grid-column:1/4}}
 @media print{body{background:white;font-size:12px}header{background:white;color:#111;padding:0 0 12px}header p{color:#555}main{padding:0}.grid{display:block}.no-print,aside,.sheet-tabs,.actions,.comparison{display:none!important}.panel{box-shadow:none;border:1px solid #ccc;break-inside:avoid;padding:12px}.diagram-area{grid-template-columns: minmax(0,1fr) 200px}.summary{grid-template-columns:repeat(4,1fr)}.tablewrap{max-height:none;overflow:visible}.cut-grid{grid-template-columns:1fr 1fr}th{position:static}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+/* Compact worksheet, mobile-first and independent of a particular project. */
+.grid{grid-template-columns:minmax(330px,440px) minmax(0,1fr)}
+.pieces-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+.pieces-head .unit-inline{display:flex;align-items:center;gap:6px;font-size:12px}
+.pieces-head .unit-inline select{width:84px;min-height:40px;padding:6px 8px}
+.sheet-input{width:100%;overflow:hidden;border:1px solid #c6d4df;border-radius:9px;margin:0 0 10px}
+.sheet-input table{table-layout:fixed;width:100%;border-collapse:collapse;font-size:13px}
+.sheet-input th,.sheet-input td{padding:3px;border:1px solid #d3dce5;white-space:normal}
+.sheet-input th{padding:8px 3px;text-align:center;font-size:12px;position:static;line-height:1.2;background:#e9f0f5}
+.sheet-input th:first-child{text-align:left;padding-left:7px}
+.sheet-input th:last-child{border-right:0}
+.sheet-input td{background:white;vertical-align:middle}
+.sheet-input tr.part-row{display:table-row;padding:0;border:none}
+.sheet-input .part-row input{width:100%;min-width:0;background:white;border:1px solid transparent;border-radius:4px;padding:5px 5px;min-height:40px;font-weight:500;font-size:14px;text-overflow:ellipsis}
+.sheet-input .part-row input:focus{outline:2px solid #3b82bb;border-color:#3b82bb;background:#eef7fe;text-overflow:clip}
+.sheet-input .part-row .pq{text-align:center}
+.sheet-input .part-row .remove{min-width:0;width:100%;height:40px;min-height:40px;padding:0;border:0;background:transparent;border-radius:4px;font-size:20px;font-weight:500;color:#a12b22}
+.sheet-input .part-row .remove:hover{background:#fde8e4}
+.project-input{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.project-input input{font-size:16px;font-weight:600}
+.project-title{font-size:20px;font-weight:750;color:#1f5577;margin:9px 0 4px;overflow-wrap:anywhere}
+.zoomrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:5px 0 8px;flex-wrap:wrap}
+.zoomrow select{width:auto;padding:5px 8px;min-height:40px}
+#mainmap{overflow:auto;display:block;min-width:0}
+#mainmap svg.zoomed{max-height:none;max-width:none}
+@media(max-width:1100px){.grid{grid-template-columns:330px minmax(0,1fr)}}
+@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}.sheet-input .part-row input{font-size:16px;min-height:42px;padding:4px 3px}.sheet-input .part-row .remove{height:42px}.sheet-input th{font-size:11px;padding:6px 2px}.pieces-head{gap:6px}.pieces-head .unit-inline{font-size:11px}}
+@media print{.grid{display:block}#mainmap svg.zoomed{width:100%!important;max-height:540px!important}.project-title{color:#132d43}}
 </style></head><body>
 <header><div><div class="eyebrow" style="color:#80c5ed">FERRAMENTAS · MARCENARIA</div><h1>Plano de Corte</h1><p>Otimize chapas, preserve sobras e organize cada corte.</p></div><div class="tag">Portal Frete · ferramenta independente</div></header>
 <main><div class="grid">
@@ -16,11 +45,16 @@
 <label>Espessura da chapa <span class="u">(mm)</span><input id="th" inputmode="decimal" value="15"></label><label>Largura do corte <span class="u">(mm)</span><input id="kerf" inputmode="decimal" value="2,5"></label>
 <label class="wide">Prioridade<select id="goal"><option value="large">Maior sobra inteira</option><option value="waste">Menor desperdício</option><option value="cuts">Menos cortes</option></select></label>
 </div><label class="piece-rotate"><input id="rotate" type="checkbox" checked> Permitir girar as peças em 90°</label><p class="muted">Digite medidas sem separador de milhar. Desmarque para preservar o sentido dos veios. A espessura identifica a chapa; a largura da serra é descontada em cada corte.</p></section>
-<section class="panel"><div class="eyebrow">02 · Lista de peças</div><div class="subhead"><h2>Peças e quantidades</h2><button class="small" id="add">+ Peça</button></div><div class="rows" id="rows"></div><button id="example">Carregar exemplo do rack</button> <button id="clear" class="danger">Limpar</button>
-<div class="actions"><button class="primary" id="calc">Calcular plano de corte</button></div><p id="msg" role="status" aria-live="polite" class="muted">Exemplo inicial: rack UniFi, MDF 15 mm.</p></section></aside>
+<section class="panel"><div class="eyebrow">02 · Lista de peças</div><h2>Peças e quantidades</h2>
+<div class="pieces-head"><label class="unit-inline">Unidade da chapa e peças<select id="pieceUnit" aria-label="Unidade da chapa e peças"><option value="mm">mm</option><option value="cm">cm</option></select></label><button class="small" id="add">+ Linha</button></div>
+<div class="sheet-input"><table aria-label="Planilha de peças"><colgroup><col style="width:34%"><col style="width:21%"><col style="width:21%"><col style="width:12%"><col style="width:12%"></colgroup><thead><tr><th>Nome</th><th>Comp. <span class="u">(mm)</span></th><th>Larg. <span class="u">(mm)</span></th><th>Qtd.</th><th aria-label="Remover"></th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="muted" style="margin:6px 0 12px">Digite em cada célula ou cole as quatro colunas diretamente do Excel. Use Enter para avançar para a próxima linha.</p>
+<div class="rowflex"><button id="example" class="small">Exemplo do rack</button><button id="clear" class="danger small">Novo projeto</button></div>
+<label class="project-input">Nome do projeto<input id="projectName" maxlength="100" placeholder="Ex.: Armário, estante, bancada..."></label>
+<div class="actions"><button class="primary" id="calc">Calcular plano de corte</button></div><p id="msg" role="status" aria-live="polite" class="muted">Preencha as medidas e as peças do seu projeto.</p></section></aside>
 <div class="results">
 <section class="panel" id="result"><div class="subhead"><div><div class="eyebrow">03 · Resultado</div><h2>Aproveitamento e sobras</h2></div><button id="print" class="no-print" disabled>Imprimir chapa / PDF</button></div>
-<div id="resultbody"><p class="muted">Informe as peças e calcule para ver o plano.</p></div>
+<div id="projectTitle" class="project-title hidden"></div><div id="resultbody"><p class="muted">Informe as peças e calcule para ver o plano.</p></div>
 </section>
 <section class="panel" id="cutsPanel"><div class="eyebrow">04 · Fabricação</div><h2>Faixas e sequência de corte</h2><div id="cutbody"><p class="muted">A sequência será gerada junto com o plano.</p></div></section>
 <section class="panel" id="tablesPanel"><div class="eyebrow">05 · Conferência</div><h2>Posições e sobras por chapa</h2><div id="tablesbody"><p class="muted">As dimensões acabadas são mostradas sem descontar a largura da serra das peças.</p></div></section>
@@ -127,7 +161,7 @@ function optimize(config,pieces){
 <script id="ui">
 "use strict";
 const $=id=>document.getElementById(id), num=(v,d=2)=>v.toLocaleString("pt-BR",{maximumFractionDigits:d});
-let unit="mm",config=null,plans=null,plan=null,sheetIndex=0,step=0,selected=null,serial=0,dirty=false;
+let unit="mm",config=null,plans=null,plan=null,sheetIndex=0,step=0,selected=null,serial=0,dirty=false,zoom=1;
 const storageKey="portal-frete-plano-corte-v1";
 const defaults=[["A · Tampo/base",500,360,2],["B · Laterais",320,360,2],["C · Divisória",320,220,1],["D · Prateleiras",275,220,3],["E · Travessas",470,50,2],["F · Fundo falso",470,320,1]];
 const goalNames={large:"Maior sobra inteira",waste:"Menor desperdício",cuts:"Menos cortes"};
@@ -140,17 +174,23 @@ function aText(a){return num(a/AREA,6)+" m²"}
 function pct(n,d){return num(d?n/d*100:0,2)+"%"}
 function inputValue(n){return String(Number(n.toFixed(3))).replace(".",",")}
 function value(mm){return inputValue(mm/(unit==="cm"?10:1))}
-function labels(){document.querySelectorAll(".u").forEach(el=>el.textContent="("+unit+")")}
+function labels(){document.querySelectorAll(".u").forEach(el=>el.textContent="("+unit+")");$("unit").value=unit;$("pieceUnit").value=unit}
+function syncProject(){const name=$("projectName").value.trim();$("projectTitle").textContent=name;$("projectTitle").classList.toggle("hidden",!name);document.title=(name?name+" | ":"")+"Plano de Corte | Portal Frete"}
 function addRow(row){
-  serial++;const n=serial,div=document.createElement("div");div.className="part-row";
-  div.innerHTML='<label class="name">Nome da peça<input class="pname" maxlength="60" value="'+esc(row[0])+'" placeholder="Peça '+n+'"></label><button type="button" class="remove danger" aria-label="Remover peça">×</button><label>Comp. <span class="u">('+unit+')</span><input class="pw" inputmode="decimal" value="'+esc(row[1])+'"></label><label>Largura <span class="u">('+unit+')</span><input class="ph" inputmode="decimal" value="'+esc(row[2])+'"></label><label>Qtd.<input class="pq" type="number" min="1" max="300" step="1" value="'+esc(row[3])+'"></label>';
-  div.querySelector(".remove").addEventListener("click",()=>{div.remove();changed()});$("rows").append(div);
+  serial++;const n=serial,div=document.createElement("tr");div.className="part-row";
+  const cell=(cls,val,label,extra="")=>'<td><input class="'+cls+'" aria-label="'+label+' da linha '+n+'" value="'+esc(val??"")+'" '+extra+'></td>';
+  div.innerHTML=cell("pname",row[0],"Nome",'maxlength="60" placeholder="Peça"')+
+    cell("pw",row[1],"Comprimento",'inputmode="decimal" placeholder="0"')+
+    cell("ph",row[2],"Largura",'inputmode="decimal" placeholder="0"')+
+    cell("pq",row[3],"Quantidade",'inputmode="numeric" placeholder="1"')+
+    '<td><button type="button" class="remove danger" aria-label="Remover linha '+n+'">×</button></td>';
+  div.querySelector(".remove").addEventListener("click",()=>{div.remove();if(!$("rows").children.length)addRow(["","","",1]);changed()});$("rows").append(div);return div;
 }
 function inputRows(){return Array.from($("rows").children).map(r=>[r.querySelector(".pname").value,r.querySelector(".pw").value,r.querySelector(".ph").value,r.querySelector(".pq").value])}
-function save(){try{localStorage.setItem(storageKey,JSON.stringify({unit,sw:$("sw").value,sh:$("sh").value,th:$("th").value,kerf:$("kerf").value,goal:$("goal").value,rotate:$("rotate").checked,rows:inputRows()}))}catch(e){}}
+function save(){try{localStorage.setItem(storageKey,JSON.stringify({unit,sw:$("sw").value,sh:$("sh").value,th:$("th").value,kerf:$("kerf").value,goal:$("goal").value,rotate:$("rotate").checked,projectName:$("projectName").value,rows:inputRows()}))}catch(e){}}
 function changed(){dirty=true;save();$("msg").className="muted";$("msg").textContent="Dados alterados. Calcule novamente para atualizar o plano.";$("print").disabled=true;if(plans){$("resultbody").innerHTML='<div class="note">O plano anterior foi ocultado porque as medidas mudaram. Clique em Calcular.</div>';$("cutbody").innerHTML="";$("tablesbody").innerHTML="";plans=null;plan=null}}
-function loadExample(){ $("sw").value=value(2750);$("sh").value=value(1850);$("th").value=value(15);$("kerf").value=value(2.5);$("goal").value="large";$("rotate").checked=true;$("rows").innerHTML="";defaults.forEach(r=>addRow([r[0],value(r[1]),value(r[2]),r[3]]));changed();calculate()}
-function restore(){try{const s=JSON.parse(localStorage.getItem(storageKey));if(!s||!Array.isArray(s.rows)||s.rows.length>300)return false;unit=s.unit==="cm"?"cm":"mm";$("unit").value=unit;for(const k of ["sw","sh","th","kerf"])$(k).value=s[k];$("goal").value=goalNames[s.goal]?s.goal:"large";$("rotate").checked=!!s.rotate;s.rows.forEach(addRow);labels();return true}catch(e){return false}}
+function loadExample(){ $("projectName").value="Exemplo · Mini rack";syncProject();$("sw").value=value(2750);$("sh").value=value(1850);$("th").value=value(15);$("kerf").value=value(2.5);$("goal").value="large";$("rotate").checked=true;$("rows").innerHTML="";defaults.forEach(r=>addRow([r[0],value(r[1]),value(r[2]),r[3]]));changed();calculate()}
+function restore(){try{const s=JSON.parse(localStorage.getItem(storageKey));if(!s||!Array.isArray(s.rows)||s.rows.length>300)return false;unit=s.unit==="cm"?"cm":"mm";$("unit").value=unit;for(const k of ["sw","sh","th","kerf"])$(k).value=s[k];$("goal").value=goalNames[s.goal]?s.goal:"large";$("rotate").checked=!!s.rotate;$("projectName").value=typeof s.projectName==="string"?s.projectName.slice(0,100):"";s.rows.forEach(addRow);if(!$("rows").children.length)addRow(["","","",1]);labels();syncProject();return true}catch(e){return false}}
 function parse(){
   const w=toInternal($("sw").value),h=toInternal($("sh").value),k=toInternal($("kerf").value),th=toInternal($("th").value),rotate=$("rotate").checked;
   if(![w,h,th].every(v=>Number.isSafeInteger(v)&&v>0&&v<=10000*SCALE)||!Number.isSafeInteger(k)||k<0||k>=Math.min(w,h))throw Error("Confira as medidas da chapa, espessura e largura da serra. Use números positivos (serra pode ser 0 apenas para simulação).");
@@ -177,24 +217,32 @@ function diagram(sh){
     const x=m+r.x*s,y=m+r.y*s,rw=r.w*s,rh=r.h*s;
     let c=svg("title",{},esc(label+" · "+dimension(r.w,r.h)+" · X "+dim(r.x)+" / Y "+dim(r.y)));
     c+=svg("rect",{x,y,width:rw,height:rh,fill,stroke,"stroke-width":.6});
-    if(rw>30&&rh>16){const name=kind==="P"?r.id:"S"+(index+1);c+=svg("text",{x:x+rw/2,y:y+rh/2-(rh>40?3:0),"text-anchor":"middle","font-size":Math.min(12,rw/3),"font-weight":700,fill:"#18354b"},esc(name));if(rw>85&&rh>40)c+=svg("text",{x:x+rw/2,y:y+rh/2+12,"text-anchor":"middle","font-size":10,fill:"#18354b"},esc(dimension(r.w,r.h)))}
+    {
+      const name=kind==="P"?r.label:"S"+(index+1),measure=dimension(r.w,r.h),vertical=rh>rw*1.35;
+      const along=vertical?rh:rw,cross=vertical?rw:rh,tx=x+rw/2,ty=y+rh/2;
+      const groupAttrs={transform:"translate("+tx+" "+ty+")"+(vertical?" rotate(-90)":"")};
+      const labelMax=Math.max(0.2,along-2.5),fs=Math.min(14,cross/2.5,labelMax/Math.max(1,measure.length*.57),labelMax/Math.max(1,name.length*.57));
+      let lines=svg("text",{x:0,y:-fs*.15,"text-anchor":"middle","font-size":fs,"font-weight":700,fill:"#17334b", "pointer-events":"none"},esc(name));
+      lines+=svg("text",{x:0,y:fs*.95,"text-anchor":"middle","font-size":fs*.9,fill:"#18354b","pointer-events":"none"},esc(measure));
+      c+=svg("g",groupAttrs,lines);
+    }
     return svg("g",{"class":"piece-svg"+(selected===id?" selected-shape":""),"data-shape":id,tabindex:"0",role:"button","aria-label":label},c)
   };
   sh.free.forEach((r,i)=>body+=item(r,"S",i));sh.pieces.forEach((r,i)=>body+=item(r,"P",i));
   sh.cuts.forEach(c=>{const r=c.loss;body+=svg("rect",{x:m+r.x*s,y:m+r.y*s,width:Math.max(c.axis==="V"?.7:0,r.w*s),height:Math.max(c.axis==="H"?.7:0,r.h*s),fill:"#b33c30","pointer-events":"none"})});
   body+=svg("text",{x:m+ww/2,y:m-12,"text-anchor":"middle","font-size":12,"font-weight":700,fill:"#203b50"},esc(dim(w)+" "+unit));
   body+=svg("text",{x:16,y:m+hh/2,transform:"rotate(-90 16 "+(m+hh/2)+")","text-anchor":"middle","font-size":12,"font-weight":700,fill:"#203b50"},esc(dim(h)+" "+unit));
-  return svg("svg",{viewBox:"0 0 "+(ww+2*m)+" "+(hh+2*m),role:"img","aria-label":"Mapa proporcional da chapa"},body)
+  return svg("svg",{viewBox:"0 0 "+(ww+2*m)+" "+(hh+2*m),role:"img","aria-label":"Mapa proporcional da chapa","class":zoom>1?"zoomed":"",style:zoom>1?"width:"+(zoom*100)+"%;":""},body)
 }
 function render(){
-  const sh=plan.sheets[sheetIndex],n=plan.sheets.length,nParts=sum(plan.sheets,s=>s.pieces.length),used=pct(plan.actual,plan.total);
+  syncProject();const sh=plan.sheets[sheetIndex],n=plan.sheets.length,nParts=sum(plan.sheets,s=>s.pieces.length),used=pct(plan.actual,plan.total);
   const metrics=[["Chapas necessárias",n,"Área total: "+aText(plan.total),""],["Área das peças",aText(plan.actual),used,"use"],["Perda da serra",aText(plan.kerf),pct(plan.kerf,plan.total)+" · "+plan.cuts+" cortes","loss"],["Sobra sólida",aText(plan.left),pct(plan.left,plan.total),"left"]];
   let comp=Object.keys(plans).map(g=>'<button class="compare-card '+($("goal").value===g?"selected":"")+'" data-goal="'+g+'"><b>'+goalNames[g]+'</b><span>'+plans[g].sheets.length+' chapa(s) · '+plans[g].cuts+' cortes</span><span>Maior sobra: '+aText(plans[g].largest)+'</span><span>Serra: '+aText(plans[g].kerf)+'</span></button>').join("");
   const tabs=plan.sheets.map((_,i)=>'<button data-sheet="'+i+'" class="'+(i===sheetIndex?"active":"")+'">Chapa '+(i+1)+'</button>').join("");
-  $("resultbody").innerHTML='<p class="muted">'+esc(dimension(config.w,config.h))+' · espessura '+dim(config.th)+' '+unit+' · serra '+dim(config.k)+' '+unit+' · '+nParts+' peças</p><div class="summary">'+metrics.map(m=>'<div class="stat '+m[3]+'"><span class="muted">'+m[0]+'</span><strong>'+m[1]+'</strong><span class="muted">'+m[2]+'</span></div>').join("")+'</div><div class="bar" role="img" aria-label="Distribuição da área"><span style="width:'+(plan.actual/plan.total*100)+'%;background:#6ca7cd"></span><span style="width:'+(plan.kerf/plan.total*100)+'%;background:#b33c30"></span><span style="width:'+(plan.left/plan.total*100)+'%;background:#75ae88"></span></div><div class="legend"><span><i style="background:#cce8fa"></i>Peças</span><span><i style="background:#d1ebd9"></i>Sobras</span><span><i style="background:#b33c30"></i>Serra</span></div><div class="comparison no-print">'+comp+'</div><div class="sheet-tabs no-print">'+tabs+'</div><div class="diagram-area"><div class="diagram" id="mainmap">'+diagram(sh)+'</div><div class="side" id="detail"></div></div><div class="note">Todas as opções priorizam o menor número de chapas encontrado. Cada linha vermelha representa a perda da serra. A escala visual das linhas pode ser ampliada para leitura. Se houver refilo de bordas, reduza as medidas úteis da chapa antes de calcular.</div>';
+  $("resultbody").innerHTML='<p class="muted">'+esc(dimension(config.w,config.h))+' · espessura '+dim(config.th)+' '+unit+' · serra '+dim(config.k)+' '+unit+' · '+nParts+' peças</p><div class="summary">'+metrics.map(m=>'<div class="stat '+m[3]+'"><span class="muted">'+m[0]+'</span><strong>'+m[1]+'</strong><span class="muted">'+m[2]+'</span></div>').join("")+'</div><div class="bar" role="img" aria-label="Distribuição da área"><span style="width:'+(plan.actual/plan.total*100)+'%;background:#6ca7cd"></span><span style="width:'+(plan.kerf/plan.total*100)+'%;background:#b33c30"></span><span style="width:'+(plan.left/plan.total*100)+'%;background:#75ae88"></span></div><div class="legend"><span><i style="background:#cce8fa"></i>Peças</span><span><i style="background:#d1ebd9"></i>Sobras</span><span><i style="background:#b33c30"></i>Serra</span></div><div class="comparison no-print">'+comp+'</div><div class="sheet-tabs no-print">'+tabs+'</div><div class="zoomrow no-print"><span class="muted">Nome e medidas em cada peça. Toque para ampliar os detalhes.</span><label>Zoom <select id="mapZoom" aria-label="Zoom do desenho"><option value="1">Normal</option><option value="2">2×</option><option value="4">4×</option></select></label></div><div class="diagram-area"><div class="diagram" id="mainmap">'+diagram(sh)+'</div><div class="side" id="detail"></div></div><div class="note">Todas as opções priorizam o menor número de chapas encontrado. Cada linha vermelha representa a perda da serra. A escala visual das linhas pode ser ampliada para leitura. Se houver refilo de bordas, reduza as medidas úteis da chapa antes de calcular.</div>';
   document.querySelectorAll("[data-goal]").forEach(el=>el.onclick=()=>choose(el.dataset.goal));
   document.querySelectorAll("[data-sheet]").forEach(el=>el.onclick=()=>{sheetIndex=Number(el.dataset.sheet);step=0;selected=null;render()});
-  wireMap();detail();renderCuts();renderTables()
+  $("mapZoom").value=String(zoom);$("mapZoom").onchange=()=>{zoom=Number($("mapZoom").value);$("mainmap").innerHTML=diagram(plan.sheets[sheetIndex]);wireMap()};wireMap();detail();renderCuts();renderTables()
 }
 function wireMap(){document.querySelectorAll("[data-shape]").forEach(el=>{let fn=()=>{selected=el.dataset.shape;$("mainmap").innerHTML=diagram(plan.sheets[sheetIndex]);wireMap();detail()};el.onclick=fn;el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();fn()}}})}
 function detail(){
@@ -224,12 +272,35 @@ function renderTables(){
  $("tablesbody").innerHTML='<p class="muted">Chapa '+(sheetIndex+1)+' · Coordenadas X/Y em '+unit+', origem no canto superior esquerdo. As dimensões refletem a orientação no plano.</p><h3>Peças acabadas</h3><div class="tablewrap"><table><thead><tr><th>Código</th><th>Peça</th><th>Dimensões</th><th>X</th><th>Y</th><th>Girada</th></tr></thead><tbody>'+pr+'</tbody></table></div><h3>Sobras sólidas</h3><div class="tablewrap"><table><thead><tr><th>ID</th><th>Dimensões</th><th>X</th><th>Y</th><th>Área</th></tr></thead><tbody>'+sr+'</tbody></table></div><p class="muted">Sobras muito estreitas podem não ser reutilizáveis com segurança. Verifique a largura mínima de trabalho do seu equipamento.</p>'
 }
 $("unit").onchange=()=>{const next=$("unit").value;if(next===unit)return;const fields=[$("sw"),$("sh"),$("th"),$("kerf"),...document.querySelectorAll(".pw,.ph")];const vals=fields.map(f=>toInternal(f.value));unit=next;fields.forEach((f,i)=>{if(Number.isFinite(vals[i]))f.value=inputValue(vals[i]/SCALE/(unit==="cm"?10:1))});labels();save();if(plans&&!dirty)render()};
+$("pieceUnit").onchange=()=>{$("unit").value=$("pieceUnit").value;$("unit").onchange()};
 $("goal").onchange=()=>{if(plans)choose($("goal").value);else changed()};
 $("rotate").onchange=changed;
 ["sw","sh","th","kerf"].forEach(id=>$(id).addEventListener("input",changed));
 $("rows").addEventListener("input",changed);
+$("projectName").addEventListener("input",()=>{syncProject();save()});
+$("rows").addEventListener("paste",e=>{
+  const target=e.target;if(!target.matches(".pname,.pw,.ph,.pq"))return;
+  const raw=e.clipboardData?.getData("text/plain")||"";
+  if(!raw.includes("\t")&&!raw.includes("\n"))return;
+  let matrix=raw.trimEnd().split(/\r?\n/).map(line=>line.split("\t"));
+  if(matrix[0]?.[0]?.trim().toLowerCase()==="nome"&&matrix[0].length===4)matrix.shift();
+  if(!matrix.length)return;
+  const startRow=Array.from($("rows").children).indexOf(target.closest("tr")),startCol=Array.from(target.closest("tr").querySelectorAll("input")).indexOf(target);
+  if(matrix.some(r=>r.length+startCol>4)||startRow+matrix.length>300){e.preventDefault();$("msg").className="error";$("msg").textContent="Cole no máximo as quatro colunas: Nome, Comp., Larg. e Qtd.";return}
+  e.preventDefault();matrix.forEach((values,i)=>{
+    while($("rows").children.length<=startRow+i)addRow(["","","",1]);
+    const cells=$("rows").children[startRow+i].querySelectorAll("input");
+    values.forEach((v,j)=>cells[startCol+j].value=v.trim().slice(0,startCol+j===0?60:30));
+  });changed()
+});
+$("rows").addEventListener("keydown",e=>{
+  if(e.key!=="Enter"||!e.target.matches(".pname,.pw,.ph,.pq"))return;
+  e.preventDefault();const tr=e.target.closest("tr"),col=Array.from(tr.querySelectorAll("input")).indexOf(e.target);
+  if(!tr.nextElementSibling){addRow(["","","",1]);changed()}
+  tr.nextElementSibling.querySelectorAll("input")[col].focus()
+});
 $("add").onclick=()=>{addRow(["","","",1]);changed()};
-$("clear").onclick=()=>{$("rows").innerHTML="";addRow(["","","",1]);changed()};
+$("clear").onclick=()=>{$("rows").innerHTML="";$("projectName").value="";syncProject();addRow(["","","",1]);changed()};
 $("example").onclick=loadExample;$("calc").onclick=calculate;$("print").onclick=()=>window.print();
-if(restore())calculate();else loadExample();
+if(restore()){if(inputRows().some(r=>r[1]&&r[2]))calculate()}else{addRow(["","","",1]);labels();syncProject()}
 </script></body></html>

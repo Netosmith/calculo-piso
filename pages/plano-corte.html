@@ -36,9 +36,37 @@
 @media(max-width:1100px){.grid{grid-template-columns:330px minmax(0,1fr)}}
 @media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}.sheet-input .part-row input{font-size:16px;min-height:42px;padding:4px 3px}.sheet-input .part-row .remove{height:42px}.sheet-input th{font-size:11px;padding:6px 2px}.pieces-head{gap:6px}.pieces-head .unit-inline{font-size:11px}}
 @media print{.grid{display:block}#mainmap svg.zoomed{width:100%!important;max-height:540px!important}.project-title{color:#132d43}}
+
+/* Second workspace: local image, manually calibrated dimensions. */
+.mode-nav{display:flex;gap:8px;padding:0 0 16px;flex-wrap:wrap}
+.mode-nav button{flex:1;max-width:275px;border-radius:10px;border:1px solid #c1d1de;min-height:48px}
+.mode-nav button[aria-selected="true"]{background:#153d59;color:white;border-color:#153d59}
+.image-grid{display:grid;grid-template-columns:minmax(310px,440px) minmax(0,1fr);gap:18px;align-items:start}
+.img-work{min-width:0}
+.img-work label{margin-bottom:2px}
+.img-work .fields{margin:10px 0}
+.img-work .independent{background:#edf5fa;padding:10px;border-radius:7px}
+.image-frame{background:#f4f7fa;border:1px solid var(--line);border-radius:10px;overflow:auto;min-height:80px;max-height:550px;display:block}
+.image-frame svg{width:100%;height:auto;display:block;max-height:520px}
+.image-frame svg.trace-expanded{max-width:none;max-height:none}
+.image-buttons{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.image-buttons button{font-size:13px;min-height:44px;padding:8px 10px}
+.trace-status{font-size:13px;color:var(--muted);line-height:1.5;min-height:20px}
+.trace-status.ok{color:#12684a}
+.trace-status.error{color:#95221a}
+.image-result-map{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:8px;overflow:auto;min-height:130px}
+.image-result-map svg{display:block;width:100%;height:auto;max-height:600px}
+.image-result-map svg.imzoomed{max-height:none;max-width:none}
+.image-note{margin:10px 0;border-left:4px solid #b26f20;background:#fff4de;color:#674111;padding:10px 12px;border-radius:4px;font-size:13px}
+.trace-node{cursor:grab;touch-action:none}
+.trace-node:active{cursor:grabbing}
+.img-file{font-size:13px;padding:7px;max-width:100%;min-height:45px}
+.img-title{font-weight:750;font-size:18px;color:#245777;margin:4px 0 10px;overflow-wrap:anywhere}
+@media(max-width:850px){.image-grid{grid-template-columns:minmax(0,1fr)}.mode-nav button{max-width:none}.img-work .fields input,.img-work select{font-size:16px}.image-frame{max-height:460px}}
+@media print{.mode-nav,.im-editor,.im-btns{display:none!important}.image-grid{display:block}.image-result-map svg.imzoomed{width:100%!important;max-height:600px!important}.image-result-map{overflow:visible}.hidden{display:none!important}}
 </style></head><body>
 <header><div><div class="eyebrow" style="color:#80c5ed">FERRAMENTAS · MARCENARIA</div><h1>Plano de Corte</h1><p>Otimize chapas, preserve sobras e organize cada corte.</p></div><div class="tag">Portal Frete · ferramenta independente</div></header>
-<main><div class="grid">
+<main><nav class="mode-nav no-print" role="tablist" aria-label="Modo de trabalho"><button id="modeRect" role="tab" aria-controls="rectWorkspace" aria-selected="true">01 · Convencional</button><button id="modeImage" role="tab" aria-controls="imageWorkspace" aria-selected="false">02 · Por imagem</button></nav><div id="rectWorkspace" role="tabpanel" aria-labelledby="modeRect"><div class="grid">
 <aside class="no-print">
 <section class="panel"><div class="eyebrow">01 · Matéria-prima</div><h2>Chapa e serra</h2><div class="fields"><label class="wide">Unidade de trabalho<select id="unit"><option value="mm">Milímetros (mm)</option><option value="cm">Centímetros (cm)</option></select></label>
 <label>Comprimento <span class="u">(mm)</span><input id="sw" inputmode="decimal" value="2750"></label><label>Largura <span class="u">(mm)</span><input id="sh" inputmode="decimal" value="1850"></label>
@@ -58,7 +86,48 @@
 </section>
 <section class="panel" id="cutsPanel"><div class="eyebrow">04 · Fabricação</div><h2>Faixas e sequência de corte</h2><div id="cutbody"><p class="muted">A sequência será gerada junto com o plano.</p></div></section>
 <section class="panel" id="tablesPanel"><div class="eyebrow">05 · Conferência</div><h2>Posições e sobras por chapa</h2><div id="tablesbody"><p class="muted">As dimensões acabadas são mostradas sem descontar a largura da serra das peças.</p></div></section>
-</div></div><div class="footer">Cálculos feitos neste navegador, sem enviar as medidas ao servidor. Otimização por heurísticas de cortes retos (guilhotina); não é garantia de ótimo matemático. Confirme as medidas reais, esquadro e eventual refilo antes de fabricar.</div></main>
+</div></div></div>
+<section id="imageWorkspace" class="hidden" role="tabpanel" aria-labelledby="modeImage">
+<div class="image-grid">
+<div class="img-work im-editor no-print">
+<section class="panel"><div class="eyebrow">01 · Chapa</div><h2>Material e escala</h2>
+<div class="fields">
+<label class="wide">Unidade<select id="imUnit"><option value="mm">Milímetros (mm)</option><option value="cm">Centímetros (cm)</option></select></label>
+<label>Comp. da chapa <span class="iu">(mm)</span><input id="imSW" inputmode="decimal" value="2750"></label>
+<label>Larg. da chapa <span class="iu">(mm)</span><input id="imSH" inputmode="decimal" value="1850"></label>
+<label>Espessura da chapa <span class="iu">(mm)</span><input id="imTH" inputmode="decimal" value="15"></label>
+<label>Largura da serra <span class="iu">(mm)</span><input id="imK" inputmode="decimal" value="2,5"></label>
+</div></section>
+<section class="panel"><div class="eyebrow">02 · Desenho da peça</div><h2>Carregar imagem</h2>
+<label>Arquivo da imagem<input class="img-file" id="imFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<p class="muted">JPG, PNG ou WebP, até 12 MB. A imagem fica somente neste navegador.</p>
+<div class="image-frame" id="imTrace"><p class="muted" style="margin:15px">Nenhuma imagem selecionada.</p></div>
+<div class="image-buttons">
+<button id="imAuto" disabled>Detectar contorno</button><button id="imManual" disabled>Marcar manualmente</button><button id="imRect" disabled>Usar retângulo</button>
+<button id="imUndo" disabled>Desfazer ponto</button><button id="imConfirm" class="primary" disabled>Confirmar contorno</button></div>
+<label class="piece-rotate"><input id="imTraceZoom" type="checkbox"> Ampliar imagem para marcar detalhes</label>
+<p class="trace-status" id="imTraceStatus" role="status" aria-live="polite">Importe uma imagem para iniciar.</p>
+<div class="image-note">O contorno sugerido precisa ser conferido. Arraste os pontos para corrigir ou marque manualmente tocando na borda da peça. O formato da foto não substitui um desenho técnico.</div>
+<div class="fields">
+<label class="wide">Nome da peça<input id="imName" placeholder="Ex.: Lateral curva" maxlength="60"></label>
+<label>Medida horizontal total <span class="iu">(mm)</span><input id="imPW" inputmode="decimal" placeholder="Ex.: 527"></label>
+<label>Medida vertical total <span class="iu">(mm)</span><input id="imPH" inputmode="decimal" placeholder="Ex.: 755,5"></label>
+<label>Quantidade<input id="imQty" inputmode="numeric" value="1"></label>
+<label>Folga de recorte por lado <span class="iu">(mm)</span><input id="imMargin" inputmode="decimal" value="5"></label>
+</div>
+<p class="muted">Informe a largura e a altura totais do contorno marcado, não as margens da imagem. A folga é material adicional ao redor da peça.</p>
+<label class="piece-rotate"><input id="imRotate" type="checkbox" checked> Permitir girar em 90°</label>
+<label>Prioridade<select id="imGoal"><option value="large">Maior sobra inteira</option><option value="waste">Menor desperdício</option><option value="cuts">Menos cortes retos</option></select></label>
+<label class="project-input">Nome do projeto<input id="imProject" maxlength="100" placeholder="Ex.: Cadeira, painel, suporte..."></label>
+<div class="actions"><button id="imCalc" class="primary">Calcular plano por imagem</button></div>
+<p id="imMsg" class="muted" role="status" aria-live="polite">Após confirmar o contorno, informe as medidas.</p>
+</section></div>
+<div class="img-work">
+<section class="panel"><div class="subhead"><div><div class="eyebrow">03 · Mapa da chapa</div><h2>Imagem sobreposta e recortes</h2></div><button id="imPrint" class="no-print" disabled>Imprimir chapa / PDF</button></div>
+<div id="imResult"><p class="muted">O plano aparecerá aqui, com a imagem dimensionada e o contorno demarcado.</p></div></section>
+<section class="panel"><div class="eyebrow">04 · Sequência</div><h2>Cortes retos para separar as peças</h2><div id="imCuts"><p class="muted">As faixas de corte serão geradas pelo mesmo otimizador do modo convencional.</p></div></section>
+<section class="panel"><div class="eyebrow">05 · Conferência</div><h2>Posições e sobras da chapa</h2><div id="imTables"><p class="muted">Confira a peça, o bloco reservado e as sobras externas antes de cortar.</p></div></section>
+</div></div></section><div class="footer">Cálculos feitos neste navegador, sem enviar as medidas ao servidor. Otimização por heurísticas de cortes retos (guilhotina); não é garantia de ótimo matemático. Confirme as medidas reais, esquadro e eventual refilo antes de fabricar.</div></main>
 <script id="engine">
 "use strict";
 const SCALE=100, AREA=SCALE*SCALE*1000000;
@@ -303,4 +372,216 @@ $("add").onclick=()=>{addRow(["","","",1]);changed()};
 $("clear").onclick=()=>{$("rows").innerHTML="";$("projectName").value="";syncProject();addRow(["","","",1]);changed()};
 $("example").onclick=loadExample;$("calc").onclick=calculate;$("print").onclick=()=>window.print();
 if(restore()){if(inputRows().some(r=>r[1]&&r[2]))calculate()}else{addRow(["","","",1]);labels();syncProject()}
+</script>
+<script id="contourEngine">
+"use strict";
+// Largest closed or solid dark component, using an exterior flood fill and boundary tracing.
+function polygonArea(points){let a=0;for(let i=0;i<points.length;i++){const p=points[i],q=points[(i+1)%points.length];a+=p[0]*q[1]-q[0]*p[1]}return a/2}
+function polygonBounds(points){const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);let x=Math.min(...xs),y=Math.min(...ys);return{x,y,w:Math.max(...xs)-x,h:Math.max(...ys)-y}}
+function simplePolygon(points){
+  if(points.length<3||Math.abs(polygonArea(points))<1)return false;
+  function cross(a,b,c){return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])}
+  function inBox(a,b,c){return Math.min(a[0],b[0])-1e-6<=c[0]&&c[0]<=Math.max(a[0],b[0])+1e-6&&Math.min(a[1],b[1])-1e-6<=c[1]&&c[1]<=Math.max(a[1],b[1])+1e-6}
+  function intersects(a,b,c,d){let x=cross(a,b,c),y=cross(a,b,d),z=cross(c,d,a),w=cross(c,d,b);return(x*y<0&&z*w<0)||Math.abs(x)<1e-6&&inBox(a,b,c)||Math.abs(y)<1e-6&&inBox(a,b,d)||Math.abs(z)<1e-6&&inBox(c,d,a)||Math.abs(w)<1e-6&&inBox(c,d,b)}
+  for(let i=0;i<points.length;i++){let a=points[i],b=points[(i+1)%points.length];if(Math.hypot(a[0]-b[0],a[1]-b[1])<.01)return false;for(let j=i+2;j<points.length;j++){if(i===0&&j===points.length-1)continue;if(intersects(a,b,points[j],points[(j+1)%points.length]))return false}}
+  return true
+}
+function simplifyLine(points,eps){
+  if(points.length<=2)return points;const a=points[0],b=points.at(-1),dx=b[0]-a[0],dy=b[1]-a[1],d=dx*dx+dy*dy;let max=0,index=0;
+  for(let i=1;i<points.length-1;i++){const p=points[i],t=d?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/d)):0,dist=Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy);if(dist>max){max=dist;index=i}}
+  if(max<=eps)return[a,b];return simplifyLine(points.slice(0,index+1),eps).slice(0,-1).concat(simplifyLine(points.slice(index),eps))
+}
+function simplifyClosed(points,eps){
+ if(points.length<4)return points;const a=points[0];let far=1,best=0;for(let i=1;i<points.length;i++){let d=(points[i][0]-a[0])**2+(points[i][1]-a[1])**2;if(d>best){best=d;far=i}}
+ return simplifyLine(points.slice(0,far+1),eps).slice(0,-1).concat(simplifyLine(points.slice(far).concat([points[0]]),eps).slice(0,-1))
+}
+function detectOutline(data,W,H){
+ const n=W*H,raw=new Uint8Array(n);let transparency=0;
+ for(let i=0;i<n;i++)if(data[i*4+3]<25)transparency++;
+ const transparent=transparency>n*.025;
+ for(let i=0;i<n;i++){const k=i*4,gray=.2126*data[k]+.7152*data[k+1]+.0722*data[k+2];raw[i]=transparent?(data[k+3]>128?1:0):(data[k+3]>128&&gray<130?1:0)}
+ // One-pixel closing support for thin anti-aliased lines.
+ const mask=new Uint8Array(n);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){let i=y*W+x;if(raw[i]||(x&&raw[i-1])||(x+1<W&&raw[i+1])||(y&&raw[i-W])||(y+1<H&&raw[i+W]))mask[i]=1}
+ const visited=new Uint8Array(n),q=new Int32Array(n),comps=[];
+ for(let start=0;start<n;start++){
+  if(!mask[start]||visited[start])continue;let head=0,tail=1;q[0]=start;visited[start]=1;let xmin=W,ymin=H,xmax=0,ymax=0;
+  while(head<tail){const i=q[head++],x=i%W,y=(i/W)|0;xmin=Math.min(xmin,x);xmax=Math.max(xmax,x);ymin=Math.min(ymin,y);ymax=Math.max(ymax,y);
+   const neigh=[x>0?i-1:-1,x+1<W?i+1:-1,y>0?i-W:-1,y+1<H?i+W:-1];
+   for(const ni of neigh)if(ni>=0&&mask[ni]&&!visited[ni]){visited[ni]=1;q[tail++]=ni}
+  }
+  if(tail>=12&&xmax-xmin>8&&ymax-ymin>8)comps.push({pixels:q.slice(0,tail),xmin,ymin,xmax,ymax})
+ }
+ comps.sort((a,b)=>b.pixels.length-a.pixels.length);
+ let best=null;
+ for(const c of comps.slice(0,20)){
+  const bw=c.xmax-c.xmin+3,bh=c.ymax-c.ymin+3,ox=c.xmin-1,oy=c.ymin-1;
+  if(bw*bh<n*.009)continue;
+  const local=new Uint8Array(bw*bh);
+  for(const p of c.pixels){let x=p%W-ox,y=((p/W)|0)-oy;local[y*bw+x]=1}
+  const queue=new Int32Array(local.length);let head=0,tail=1;queue[0]=0;local[0]=2;
+  while(head<tail){const p=queue[head++],x=p%bw,y=(p/bw)|0;for(const ni of [x?p-1:-1,x+1<bw?p+1:-1,y?p-bw:-1,y+1<bh?p+bw:-1])if(ni>=0&&!local[ni]){local[ni]=2;queue[tail++]=ni}}
+  let enclosed=0,solid=0;for(let j=0;j<local.length;j++){if(local[j]===0)enclosed++;if(local[j]!==2)solid++}
+  if(solid<n*.008||(!transparent&&enclosed<solid*.15&&c.pixels.length/(bw*bh)<.25))continue;
+  if(!best||solid>best.solid)best={local,bw,bh,ox,oy,solid};
+ }
+ if(!best)return null;
+ const {local,bw,bh,ox,oy}=best,edges=new Map(),stride=bw+1;
+ const solid=(x,y)=>x>=0&&x<bw&&y>=0&&y<bh&&local[y*bw+x]!==2;
+ function add(x,y,xx,yy){let a=y*stride+x,b=yy*stride+xx;if(!edges.has(a))edges.set(a,[]);edges.get(a).push(b)}
+ for(let y=0;y<bh;y++)for(let x=0;x<bw;x++)if(solid(x,y)){
+  if(!solid(x,y-1))add(x,y,x+1,y);if(!solid(x+1,y))add(x+1,y,x+1,y+1);
+  if(!solid(x,y+1))add(x+1,y+1,x,y+1);if(!solid(x-1,y))add(x,y+1,x,y);
+ }
+ let outer=null,outerArea=0;
+ while(edges.size){const start=edges.keys().next().value;let p=start,loop=[],guard=0;
+  do{loop.push([p%stride+ox,((p/stride)|0)+oy]);const v=edges.get(p);if(!v||!v.length)break;const next=v.pop();if(!v.length)edges.delete(p);p=next;guard++}while(p!==start&&guard<4*bw*bh);
+  if(p===start&&loop.length>=3){let a=Math.abs(polygonArea(loop));if(a>outerArea){outerArea=a;outer=loop}}
+ }
+ if(!outer)return null;
+ let points;for(const eps of [1.4,2.4,4,6,9,14]){points=simplifyClosed(outer,eps).map(p=>[Math.max(0,Math.min(W,p[0])),Math.max(0,Math.min(H,p[1]))]);if(points.length<=260&&simplePolygon(points))return points}
+ return null
+}
+</script>
+<script id="imageUi">
+"use strict";
+(function(){
+ const get=id=>document.getElementById(id), altUnit=()=>get("imUnit").value, unitFactor=()=>altUnit()==="cm"?10:1;
+ let mode="rect", image=null, points=[], confirmed=false,drawing=false,drag=null,ignoreClick=false,imPlans=null,imPlan=null,imConfig=null,imSheet=0,imStep=0,imZoom=1,loadSerial=0,previousUnit="mm";
+ const fields=["imSW","imSH","imTH","imK","imPW","imPH","imMargin"];
+ function imdim(n){return num(n/SCALE/unitFactor(),altUnit()==="cm"?3:2)}
+ function imSize(w,h){return imdim(w)+" × "+imdim(h)+" "+altUnit()}
+ function integer(v){return Math.round(readDecimal(v)*SCALE*unitFactor())}
+ function status(msg,type=""){get("imTraceStatus").className="trace-status "+type;get("imTraceStatus").textContent=msg}
+ function resetResults(msg="Dados alterados. Calcule novamente."){
+   imPlans=imPlan=null;get("imPrint").disabled=true;
+   get("imMsg").className="muted";get("imMsg").textContent=msg;
+   get("imResult").innerHTML='<p class="muted">Confirme as medidas e calcule para visualizar a nova posição.</p>';get("imCuts").innerHTML="";get("imTables").innerHTML="";
+ }
+ function switchMode(next){
+   mode=next;let isImage=mode==="image";
+   get("rectWorkspace").classList.toggle("hidden",isImage);get("imageWorkspace").classList.toggle("hidden",!isImage);
+   get("modeRect").setAttribute("aria-selected",String(!isImage));get("modeImage").setAttribute("aria-selected",String(isImage));
+   if(isImage)document.title=(get("imProject").value.trim()?get("imProject").value.trim()+" | ":"")+"Plano por imagem | Portal Frete";else syncProject()
+ }
+ get("modeImage").onclick=()=>switchMode("image");get("modeRect").onclick=()=>switchMode("rect");
+ function refreshButtons(){for(const k of ["imAuto","imManual","imRect"])get(k).disabled=!image;get("imUndo").disabled=!image||!points.length;get("imConfirm").disabled=!image||points.length<3}
+ function svgImage(x,y,w,h){return svg("image",{x,y,width:w,height:h,href:image.url,preserveAspectRatio:"none"})}
+ function traceRender(){
+  if(!image)return;const expanded=get("imTraceZoom").checked;
+  const w=image.w,h=image.h;
+  let body=svgImage(0,0,w,h);
+  if(points.length){
+   const str=points.map(p=>p.join(",")).join(" ");
+   const attrs={points:str,fill:confirmed||!drawing?"#f34a3922":"none",stroke:confirmed?"#b52121":"#ef4b28","stroke-width":Math.max(2,w/350),"stroke-linejoin":"round","vector-effect":"non-scaling-stroke","pointer-events":"none"};
+   body+=svg(drawing&&!confirmed?"polyline":"polygon",attrs);
+   const radius=Math.max(3,w/150);if(!confirmed||drawing){points.forEach((p,i)=>body+=svg("circle",{cx:p[0],cy:p[1],r:radius,fill:i===0?"#14628e":"#fff",stroke:"#b42822","stroke-width":1.5,"data-node":i,"class":"trace-node","vector-effect":"non-scaling-stroke"}))}
+  }
+  get("imTrace").innerHTML=svg("svg",{id:"traceSvg",viewBox:"0 0 "+w+" "+h,style:expanded?"width:200%;":"",class:expanded?"trace-expanded":"","aria-label":"Imagem e contorno de referência"},body);
+  const el=get("traceSvg");
+  function pos(e){const p=el.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const b=p.matrixTransform(el.getScreenCTM().inverse());return[Math.max(0,Math.min(w,b.x)),Math.max(0,Math.min(h,b.y))]}
+  el.addEventListener("click",e=>{if(ignoreClick){ignoreClick=false;return}if(drag!==null||!drawing||confirmed||e.target.hasAttribute("data-node"))return;if(points.length>=260){status("Limite de 260 pontos. Confirme o contorno ou desfaça um ponto.","error");return}points.push(pos(e));traceRender();refreshButtons();status(points.length+" pontos marcados. Toque em Confirmar contorno quando terminar.");resetResults()});
+  el.addEventListener("pointerdown",e=>{if(!e.target.hasAttribute("data-node")||confirmed)return;drag=Number(e.target.getAttribute("data-node"));ignoreClick=true;el.setPointerCapture(e.pointerId);e.preventDefault()});
+  el.addEventListener("pointermove",e=>{if(drag===null)return;points[drag]=pos(e);const circle=el.querySelector('[data-node="'+drag+'"]');if(circle){circle.setAttribute("cx",points[drag][0]);circle.setAttribute("cy",points[drag][1])}const line=el.querySelector("polygon,polyline");if(line)line.setAttribute("points",points.map(p=>p.join(",")).join(" "))});
+  const finish=()=>{if(drag===null)return;drag=null;traceRender();status("Ponto corrigido. Confirme o contorno.");resetResults()};
+  el.addEventListener("pointerup",finish);el.addEventListener("pointercancel",finish);
+ }
+ function autoTrace(){
+  if(!image)return;
+  status("Analisando o desenho...");
+  try{
+   const factor=Math.min(1,900/Math.max(image.w,image.h)),w=Math.max(1,Math.round(image.w*factor)),h=Math.max(1,Math.round(image.h*factor));
+   const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(image.element,0,0,w,h);
+   const result=detectOutline(ctx.getImageData(0,0,w,h).data,w,h);
+   if(!result)throw Error("Não encontrei um contorno fechado confiável. Use a marcação manual ou retângulo.");
+   points=result.map(p=>[p[0]*image.w/w,p[1]*image.h/h]);confirmed=false;drawing=false;ignoreClick=false;traceRender();refreshButtons();status("Contorno sugerido. Confira a linha vermelha, corrija se precisar e confirme.","ok");resetResults()
+  }catch(e){status(e.message||"Não foi possível detectar. Marque manualmente.","error")}
+ }
+ get("imFile").onchange=()=>{
+   const file=get("imFile").files[0];if(!file)return;
+   const ticket=++loadSerial;
+   if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>12*1024*1024){status("Escolha um JPG, PNG ou WebP de até 12 MB.","error");get("imFile").value="";return}
+   const url=URL.createObjectURL(file),element=new Image();
+   element.onload=()=>{if(ticket!==loadSerial){URL.revokeObjectURL(url);return}if(!element.naturalWidth||!element.naturalHeight||element.naturalWidth*element.naturalHeight>25000000){status("Imagem grande demais. Reduza a resolução e tente novamente.","error");URL.revokeObjectURL(url);return}
+    if(image)URL.revokeObjectURL(image.url);image={url,element,w:element.naturalWidth,h:element.naturalHeight};points=[];confirmed=false;drawing=false;drag=null;ignoreClick=false;traceRender();refreshButtons();resetResults("Imagem carregada. Confirme o contorno e informe as medidas.");autoTrace()
+   };
+   element.onerror=()=>{URL.revokeObjectURL(url);if(ticket===loadSerial)status("Não consegui abrir essa imagem. Verifique o formato.","error")};element.src=url;
+ };
+ get("imAuto").onclick=autoTrace;
+ get("imManual").onclick=()=>{if(!image)return;points=[];confirmed=false;drawing=true;ignoreClick=false;traceRender();refreshButtons();resetResults();status("Toque sucessivamente na borda real da peça. Use mais pontos nas curvas.")};
+ get("imRect").onclick=()=>{if(!image)return;points=[[0,0],[image.w,0],[image.w,image.h],[0,image.h]];drawing=false;confirmed=false;traceRender();refreshButtons();resetResults();status("Retângulo da imagem inteira. Se houver margens ou cotas externas, marque o contorno manual.")};
+ get("imUndo").onclick=()=>{if(!image||!points.length)return;points.pop();confirmed=false;drawing=true;traceRender();refreshButtons();resetResults();status("Ponto removido. Ajuste ou confirme a marcação.")};
+ get("imConfirm").onclick=()=>{if(!simplePolygon(points)){status("O contorno tem cruzamentos, pontos repetidos ou área nula. Corrija a marcação.","error");return}confirmed=true;drawing=false;traceRender();resetResults("Contorno confirmado. Preencha as dimensões totais e calcule.");status("Contorno confirmado. A escala será definida pelas medidas informadas.","ok")};
+ get("imTraceZoom").onchange=traceRender;
+ get("imUnit").onchange=()=>{const next=altUnit();if(next===previousUnit)return;for(const f of fields){const v=readDecimal(get(f).value);if(Number.isFinite(v))get(f).value=inputValue(v*(previousUnit==="cm"?10:1)/(next==="cm"?10:1))}previousUnit=next;document.querySelectorAll(".iu").forEach(e=>e.textContent="("+next+")");if(imPlan)renderResults()};
+ for(const f of fields.concat(["imQty","imName"]))get(f).addEventListener("input",()=>{if(imPlan)resetResults()});
+ get("imRotate").onchange=()=>{if(imPlan)resetResults()};
+ get("imProject").oninput=()=>{if(mode==="image")document.title=(get("imProject").value.trim()?get("imProject").value.trim()+" | ":"")+"Plano por imagem | Portal Frete";if(imPlan)get("imProjectResult").textContent=get("imProject").value.trim()||"Projeto sem nome"};
+ get("imGoal").onchange=()=>{if(imPlans){imPlan=imPlans[get("imGoal").value];imSheet=0;imStep=0;renderResults()}};
+ get("imCalc").onclick=()=>{
+  try{
+   if(!image||!confirmed||!simplePolygon(points))throw Error("Carregue a imagem e confirme o contorno.");
+   const w=integer(get("imSW").value),h=integer(get("imSH").value),th=integer(get("imTH").value),k=integer(get("imK").value),pw=integer(get("imPW").value),ph=integer(get("imPH").value),margin=integer(get("imMargin").value),qty=Number(get("imQty").value);
+   if(![w,h,th,pw,ph].every(v=>Number.isSafeInteger(v)&&v>0&&v<=10000*SCALE)||!Number.isSafeInteger(k)||k<0||k>=Math.min(w,h)||!Number.isSafeInteger(margin)||margin<0||margin>=Math.min(w,h)/2)throw Error("Confira as medidas, espessura, folga e largura da serra.");
+   if(!Number.isInteger(qty)||qty<1||qty>100)throw Error("Informe de 1 a 100 peças por imagem.");
+   const bound=polygonBounds(points),shapeArea=Math.abs(polygonArea(points))/(bound.w*bound.h)*pw*ph;
+   if(!bound.w||!bound.h||shapeArea<=0||shapeArea>pw*ph+1)throw Error("Contorno inválido.");
+   const bw=pw+2*margin,bh=ph+2*margin,cfg={w,h,th,k,rotate:get("imRotate").checked};
+   const name=get("imName").value.trim()||"Peça da imagem";
+   const parts=Array.from({length:qty},(_,i)=>({w:bw,h:bh,id:"P"+(i+1),label:name+(qty>1?" #"+(i+1):"")}));
+   if(!orient(parts[0],cfg.rotate).some(([a,b])=>split(rect(0,0,w,h),a,b,k,"V")))throw Error("A peça, incluindo a folga, não cabe na chapa.");
+   imConfig={...cfg,pw,ph,margin,bw,bh,qty,bound,shapeArea,name,points:points.map(p=>p.slice())};imPlans=optimize(cfg,parts);imPlan=imPlans[get("imGoal").value];imSheet=0;imStep=0;imZoom=1;renderResults();
+   get("imMsg").className="ok";get("imMsg").textContent=qty+" peça(s) posicionada(s). Confira o contorno e a escala antes de fabricar.";get("imPrint").disabled=false
+  }catch(e){resetResults();get("imMsg").className="error";get("imMsg").textContent=e.message}
+ };
+ function imageMap(sh){
+  const c=imConfig,s=Math.min(900/c.w,620/c.h),m=34,ww=c.w*s,hh=c.h*s;
+  let body=svg("rect",{x:m,y:m,width:ww,height:hh,fill:"#fff",stroke:"#132d43","stroke-width":1.5});
+  sh.free.forEach((p,i)=>{const x=m+p.x*s,y=m+p.y*s,w=p.w*s,h=p.h*s;body+=svg("rect",{x,y,width:w,height:h,fill:"#d1ebd9",stroke:"#6da17d","stroke-width":.6});
+   if(w>12&&h>12){const d=imSize(p.w,p.h),fs=Math.min(12,w/Math.max(d.length*.6,3),h/2.4);body+=svg("text",{x:x+w/2,y:y+h/2-fs*.15,"text-anchor":"middle","font-size":fs,"font-weight":700,fill:"#174e36"},"S"+(i+1));body+=svg("text",{x:x+w/2,y:y+h/2+fs*.9,"text-anchor":"middle","font-size":fs*.85,fill:"#174e36"},esc(d))}});
+  sh.pieces.forEach(p=>{
+   const x=m+p.x*s,y=m+p.y*s,rw=p.w*s,rh=p.h*s,locW=c.bw*s,locH=c.bh*s,margin=c.margin*s,pw=c.pw*s,ph=c.ph*s;
+   body+=svg("rect",{x,y,width:rw,height:rh,fill:"#cce8fa",stroke:"#365b81","stroke-width":.8,"stroke-dasharray":"3 2"});
+   const tr=p.rot?"translate("+(x+locH)+" "+y+") rotate(90)":"translate("+x+" "+y+")";
+   let inner=svg("rect",{x:margin,y:margin,width:pw,height:ph,fill:"white",stroke:"none"});
+   const b=c.bound,poly=c.points.map(q=>q.join(",")).join(" ");
+   const picture=svgImage(0,0,image.w,image.h)+svg("polygon",{points:poly,fill:"#c2493410",stroke:"#d21d25","stroke-width":1.8,"stroke-linejoin":"round","vector-effect":"non-scaling-stroke","pointer-events":"none"});
+   inner+=svg("svg",{x:margin,y:margin,width:pw,height:ph,viewBox:b.x+" "+b.y+" "+b.w+" "+b.h,preserveAspectRatio:"none",overflow:"hidden"},picture);
+   inner+=svg("title",{},esc(p.id+" · "+p.label+" · peça "+imSize(c.pw,c.ph)+" · bloco "+imSize(c.bw,c.bh)));
+   body+=svg("g",{transform:tr},inner);
+   // Label on the image, with translucent white background.
+   const label=p.id+" · "+p.label,dimLabel=imSize(c.pw,c.ph),fs=Math.min(13,rw/Math.max(label.length*.58,5),rw/Math.max(dimLabel.length*.58,5),rh/3.4);
+   if(fs>0){const bw=Math.min(rw,Math.max(label.length,dimLabel.length)*fs*.65+4);body+=svg("rect",{x:x+rw/2-bw/2,y:y+rh/2-fs*1.25,width:bw,height:fs*2.5,rx:2,fill:"#ffffffdd"});body+=svg("text",{x:x+rw/2,y:y+rh/2-fs*.14,"text-anchor":"middle","font-size":fs,"font-weight":700,fill:"#17334b"},esc(label));body+=svg("text",{x:x+rw/2,y:y+rh/2+fs*.9,"text-anchor":"middle","font-size":fs*.9,fill:"#17334b"},esc(dimLabel))}
+  });
+  sh.cuts.forEach(r=>{const b=r.loss;body+=svg("rect",{x:m+b.x*s,y:m+b.y*s,width:Math.max(r.axis==="V"?.8:0,b.w*s),height:Math.max(r.axis==="H"?.8:0,b.h*s),fill:"#c67b29","pointer-events":"none"})});
+  body+=svg("text",{x:m+ww/2,y:m-12,"text-anchor":"middle","font-size":12,"font-weight":700,fill:"#203b50"},esc(imdim(c.w)+" "+altUnit()));
+  body+=svg("text",{x:16,y:m+hh/2,transform:"rotate(-90 16 "+(m+hh/2)+")","text-anchor":"middle","font-size":12,"font-weight":700,fill:"#203b50"},esc(imdim(c.h)+" "+altUnit()));
+  return svg("svg",{viewBox:"0 0 "+(ww+2*m)+" "+(hh+2*m),role:"img","aria-label":"Chapa com imagens sobrepostas e contornos de corte",class:imZoom>1?"imzoomed":"",style:imZoom>1?"width:"+(imZoom*100)+"%":""},body)
+ }
+ function renderResults(){
+  const c=imConfig,p=imPlan,sh=p.sheets[imSheet],shape=c.shapeArea*c.qty,inner=p.actual-shape,ratio=(c.pw/c.ph)/(c.bound.w/c.bound.h),aspectWarn=Math.abs(Math.log(ratio))>.07;
+  const metrics=[["Chapas necessárias",p.sheets.length,"Área total: "+aText(p.total),""],["Blocos reservados",aText(p.actual),pct(p.actual,p.total),"use"],["Serra: cortes retos",aText(p.kerf),pct(p.kerf,p.total)+" · "+p.cuts+" cortes","loss"],["Sobras externas",aText(p.left),pct(p.left,p.total),"left"]];
+  const tabs=p.sheets.map((_,i)=>'<button class="'+(i===imSheet?"active":"")+'" data-imsheet="'+i+'">Chapa '+(i+1)+'</button>').join("");
+  const best=sh.free.slice().sort((a,b)=>area(b)-area(a))[0];
+  get("imResult").innerHTML='<div class="img-title" id="imProjectResult">'+esc(get("imProject").value.trim()||"Projeto sem nome")+'</div><p class="muted">'+esc(c.name)+' · '+imSize(c.pw,c.ph)+' · '+c.qty+' un. · bloco com folga: '+imSize(c.bw,c.bh)+' · chapa '+imSize(c.w,c.h)+' · espessura '+imdim(c.th)+' '+altUnit()+'</p><div class="summary">'+metrics.map(m=>'<div class="stat '+m[3]+'"><span class="muted">'+m[0]+'</span><strong>'+m[1]+'</strong><span class="muted">'+m[2]+'</span></div>').join("")+'</div><div class="bar"><span style="width:'+(p.actual/p.total*100)+'%;background:#6ca7cd"></span><span style="width:'+(p.kerf/p.total*100)+'%;background:#c67b29"></span><span style="width:'+(p.left/p.total*100)+'%;background:#75ae88"></span></div><div class="legend"><span><i style="background:#cce8fa"></i>Bloco reservado</span><span><i style="background:#d1ebd9"></i>Sobra externa</span><span><i style="background:#c67b29"></i>Corte reto</span><span><i style="background:#d21d25"></i>Contorno a recortar</span></div><div class="sheet-tabs no-print">'+tabs+'</div><div class="zoomrow no-print"><span class="muted">Imagem ajustada às dimensões de referência.</span><label>Zoom <select id="imMapZoom"><option value="1">Normal</option><option value="2">2×</option><option value="4">4×</option></select></label></div><div class="image-result-map" id="imMap">'+imageMap(sh)+'</div><div class="summary"><div class="stat use"><span class="muted">Área aproximada dos contornos</span><strong>'+aText(shape)+'</strong></div><div class="stat"><span class="muted">Retalhos dentro dos blocos*</span><strong>'+aText(Math.max(0,inner))+'</strong></div><div class="stat left"><span class="muted">Maior sobra externa da chapa</span><strong style="font-size:18px">'+(best?imSize(best.w,best.h):"Nenhuma")+'</strong></div></div>'+(aspectWarn?'<div class="image-note">A proporção informada difere da proporção do contorno na imagem. A referência foi redimensionada nos dois eixos. Verifique as dimensões totais e a geometria.</div>':'')+'<div class="image-note">*O cálculo posiciona blocos retangulares com folga, sem encaixar formas curvas umas nas outras. O vermelho é o contorno nominal para conferência e recorte, não um percurso CNC compensado. A área interna é aproximada e não inclui a perda da ferramenta no recorte. Para curvas, valide o desenho em CAD/CAM e use ferramenta adequada.</div>';
+  document.querySelectorAll("[data-imsheet]").forEach(el=>el.onclick=()=>{imSheet=Number(el.dataset.imsheet);imStep=0;renderResults()});
+  get("imMapZoom").value=String(imZoom);get("imMapZoom").onchange=()=>{imZoom=Number(get("imMapZoom").value);get("imMap").innerHTML=imageMap(imPlan.sheets[imSheet])};renderImCuts();renderImTables()
+ }
+ function renderImCuts(){
+  const sh=imPlan.sheets[imSheet];if(!sh.cuts.length){get("imCuts").textContent="Não há cortes retos para separar esta chapa.";return}
+  imStep=Math.max(0,Math.min(imStep,sh.cuts.length-1));const c=sh.cuts[imStep],p=c.parent,s=Math.min(300/p.w,180/p.h),w=p.w*s,h=p.h*s,m=24;
+  const rr=(r,color)=>svg("rect",{x:m+(r.x-p.x)*s,y:m+(r.y-p.y)*s,width:r.w*s,height:r.h*s,fill:color,stroke:"#617b8e","stroke-width":.7});
+  let inner=rr(c.first,"#cce8fa");if(positive(c.other))inner+=rr(c.other,"#d1ebd9");let l=c.loss;inner+=svg("rect",{x:m+(l.x-p.x)*s,y:m+(l.y-p.y)*s,width:Math.max(l.w*s,c.axis==="V"?1:0),height:Math.max(l.h*s,c.axis==="H"?1:0),fill:"#c67b29"});
+  const rows=sh.cuts.map((r,i)=>'<tr data-imstep="'+i+'" class="'+(i===imStep?"selected":"")+'"><td><button class="small">'+(i+1)+'</button></td><td>'+(r.axis==="V"?"Vertical":"Horizontal")+'</td><td>'+imSize(r.parent.w,r.parent.h)+'</td><td>'+imdim(r.size)+' '+altUnit()+'</td><td>'+imdim(r.length)+' '+altUnit()+'</td></tr>').join("");
+  get("imCuts").innerHTML='<p class="muted">Chapa '+(imSheet+1)+' · Estes cortes separam os blocos retangulares. Depois, recorte os contornos marcados.</p><div class="cut-grid"><div class="diagram">'+svg("svg",{viewBox:"0 0 "+(w+2*m)+" "+(h+2*m),role:"img","aria-label":"Faixa do corte "+(imStep+1)},inner)+'</div><div class="stepinfo"><div class="subhead"><h3>Corte '+(imStep+1)+' de '+sh.cuts.length+'</h3><div class="rowflex no-print"><button id="imPrev" '+(imStep===0?"disabled":"")+'>‹</button><button id="imNext" '+(imStep===sh.cuts.length-1?"disabled":"")+'>›</button></div></div><b>'+(c.axis==="V"?"Vertical":"Horizontal")+' a '+imdim(c.size)+' '+altUnit()+'</b><p>Bloco inicial: '+imSize(p.w,p.h)+'<br>Origem: X '+imdim(p.x)+' / Y '+imdim(p.y)+' '+altUnit()+'<br>Primeira faixa: '+imSize(c.first.w,c.first.h)+'<br>Segunda faixa: '+(positive(c.other)?imSize(c.other.w,c.other.h):"Sem sobra")+'</p></div></div><div class="tablewrap cut-list"><table><thead><tr><th>#</th><th>Direção</th><th>Bloco</th><th>Posição</th><th>Comprimento</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  get("imPrev").onclick=()=>{imStep--;renderImCuts()};get("imNext").onclick=()=>{imStep++;renderImCuts()};document.querySelectorAll("[data-imstep]").forEach(el=>el.onclick=()=>{imStep=Number(el.dataset.imstep);renderImCuts()})
+ }
+ function renderImTables(){
+  const sh=imPlan.sheets[imSheet],c=imConfig;
+  const rows=sh.pieces.map(p=>'<tr><td>'+esc(p.id)+'</td><td>'+esc(p.label)+'</td><td>'+imSize(p.w,p.h)+'</td><td>'+imdim(p.x)+'</td><td>'+imdim(p.y)+'</td><td>'+(p.rot?"Sim":"Não")+'</td></tr>').join("");
+  const sr=sh.free.map((r,i)=>'<tr><td>S'+(i+1)+'</td><td>'+imSize(r.w,r.h)+'</td><td>'+imdim(r.x)+'</td><td>'+imdim(r.y)+'</td><td>'+aText(area(r))+'</td></tr>').join("");
+  get("imTables").innerHTML='<p class="muted">Chapa '+(imSheet+1)+' · Coordenadas do bloco em '+altUnit()+' a partir do canto superior esquerdo. Medida final da imagem: '+imSize(c.pw,c.ph)+'; folga por lado: '+imdim(c.margin)+' '+altUnit()+'.</p><h3>Blocos das peças</h3><div class="tablewrap"><table><thead><tr><th>Código</th><th>Nome</th><th>Bloco</th><th>X</th><th>Y</th><th>Girada</th></tr></thead><tbody>'+rows+'</tbody></table></div><h3>Sobras externas</h3><div class="tablewrap"><table><thead><tr><th>ID</th><th>Dimensões</th><th>X</th><th>Y</th><th>Área</th></tr></thead><tbody>'+sr+'</tbody></table></div>'
+ }
+ get("imPrint").onclick=()=>window.print();
+})();
 </script></body></html>

@@ -218,7 +218,7 @@ function diagram(sh){
     let c=svg("title",{},esc(label+" · "+dimension(r.w,r.h)+" · X "+dim(r.x)+" / Y "+dim(r.y)));
     c+=svg("rect",{x,y,width:rw,height:rh,fill,stroke,"stroke-width":.6});
     {
-      const name=kind==="P"?r.label:"S"+(index+1),measure=dimension(r.w,r.h),vertical=rh>rw*1.35;
+      const name=kind==="P"?r.id+" · "+r.label:"S"+(index+1),measure=dimension(r.w,r.h),vertical=rh>rw*1.35;
       const along=vertical?rh:rw,cross=vertical?rw:rh,tx=x+rw/2,ty=y+rh/2;
       const groupAttrs={transform:"translate("+tx+" "+ty+")"+(vertical?" rotate(-90)":"")};
       const labelMax=Math.max(0.2,along-2.5),fs=Math.min(14,cross/2.5,labelMax/Math.max(1,measure.length*.57),labelMax/Math.max(1,name.length*.57));
@@ -247,7 +247,7 @@ function render(){
 function wireMap(){document.querySelectorAll("[data-shape]").forEach(el=>{let fn=()=>{selected=el.dataset.shape;$("mainmap").innerHTML=diagram(plan.sheets[sheetIndex]);wireMap();detail()};el.onclick=fn;el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();fn()}}})}
 function detail(){
   const sh=plan.sheets[sheetIndex],best=sh.free.slice().sort((a,b)=>area(b)-area(a))[0],p=selected?(selected.startsWith("S")?sh.free[+selected.slice(1)]:sh.pieces.find(r=>r.id===selected)):null;
-  $("detail").innerHTML='<h3>Chapa '+(sheetIndex+1)+'</h3><dl><dt>Peças nesta chapa</dt><dd>'+sh.pieces.length+' · '+aText(sum(sh.pieces,area))+'</dd><dt>Sobras nesta chapa</dt><dd>'+aText(sum(sh.free,area))+' · '+pct(sum(sh.free,area),config.w*config.h)+'</dd><dt>Maior sobra inteira</dt><dd>'+(best?esc(dimension(best.w,best.h)):"Nenhuma")+'</dd><dt>Cortes nesta chapa</dt><dd>'+sh.cuts.length+' · '+aText(sum(sh.cuts,c=>area(c.loss)))+'</dd></dl>'+(p?'<hr><h3>'+esc(p.label||"Sobra "+(+selected.slice(1)+1))+'</h3><dl><dt>Dimensões</dt><dd>'+esc(dimension(p.w,p.h))+'</dd><dt>Posição a partir do canto superior esquerdo</dt><dd>X '+dim(p.x)+' · Y '+dim(p.y)+' '+unit+'</dd><dt>Área</dt><dd>'+aText(area(p))+'</dd></dl>':'<p class="muted">Toque em uma peça ou sobra para ver sua posição e medidas.</p>');
+  $("detail").innerHTML='<h3>Chapa '+(sheetIndex+1)+'</h3><dl><dt>Peças nesta chapa</dt><dd>'+sh.pieces.length+' · '+aText(sum(sh.pieces,area))+'</dd><dt>Sobras nesta chapa</dt><dd>'+aText(sum(sh.free,area))+' · '+pct(sum(sh.free,area),config.w*config.h)+'</dd><dt>Maior sobra inteira</dt><dd>'+(best?esc(dimension(best.w,best.h)):"Nenhuma")+'</dd><dt>Cortes nesta chapa</dt><dd>'+sh.cuts.length+' · '+aText(sum(sh.cuts,c=>area(c.loss)))+'</dd></dl>'+(p?'<hr><h3>'+esc(p.label?(p.id+" · "+p.label):"S"+(+selected.slice(1)+1)+" · Sobra")+'</h3><dl><dt>Dimensões</dt><dd>'+esc(dimension(p.w,p.h))+'</dd><dt>Posição a partir do canto superior esquerdo</dt><dd>X '+dim(p.x)+' · Y '+dim(p.y)+' '+unit+'</dd><dt>Área</dt><dd>'+aText(area(p))+'</dd></dl>':'<p class="muted">Toque em uma peça ou sobra para ver sua posição e medidas.</p>');
 }
 function cutDiagram(c){
  const p=c.parent,s=Math.min(300/p.w,180/p.h),w=p.w*s,h=p.h*s,m=24;

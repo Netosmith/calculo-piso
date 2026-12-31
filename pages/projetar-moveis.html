@@ -961,7 +961,7 @@ syncForm();render();
  function side(key){choose('side',key);openPanel('left',true);if(!mobile())document.querySelector('.ui-left-scroll').scrollTop=0}
  $('uiMetal').onclick=()=>side('metal');$('uiModules').onclick=()=>side('modules');$('uiSettings').onclick=()=>side('settings');
  $('uiProperties').onclick=()=>{openPanel('right',true);document.querySelector('.ui-right-scroll').scrollTop=0};
- $('uiHole').onclick=()=>{openPanel('right',false);const p=$('hdPanel');if(p.classList.contains('hidden')||!$('vpPanel').classList.contains('hidden')||!$('skControls').classList.contains('hidden')){$('uiProperties').click();return}p.scrollIntoView({behavior:'smooth',block:'start'})};
+ $('uiHole').onclick=()=>{openPanel('right',false);const p=$('hdPanel');if(p.classList.contains('hidden')||!$('vpPanel').classList.contains('hidden')||!$('skControls').classList.contains('hidden')){$('uiProperties').click();$('vpState').textContent='Selecione uma peça de madeira e encerre a prévia antes de abrir a furação.';return}p.scrollIntoView({behavior:'smooth',block:'start'})};
  const fab=$('fabPanel');
  function openFab(){fab.classList.add('ui-open');fab.setAttribute('aria-hidden','false');$('fabClose').focus()}
  function closeFab(){fab.classList.remove('ui-open');fab.setAttribute('aria-hidden','true');$('fabOpen').focus()}
@@ -979,7 +979,7 @@ syncForm();render();
  let active=false;
  const context=()=>{const next=!$('vpPanel').classList.contains('hidden')||!$('skControls').classList.contains('hidden');if(next&&!active){openPanel('right',false);document.querySelector('.ui-right-scroll').scrollTop=0}active=next};
  const observer=new MutationObserver(context);for(const id of ['vpPanel','skControls'])observer.observe($(id),{attributes:true,attributeFilter:['class']});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&fab.classList.contains('ui-open')&&!$('manualDlg').open){e.stopPropagation();closeFab()}},true);
+ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('manualDlg').open||$('projectsDlg').open){e.stopPropagation();return}if(fab.classList.contains('ui-open')){e.stopPropagation();closeFab()}},true);
  updatePanels();context();
 })();
 

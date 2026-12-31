@@ -45,7 +45,7 @@ test("Sintaxe, cabeçalhos e cache",()=>{
  }
  assert.match(html,/aria-sort="none"/);
  assert.match(html,/<th>Ações<\/th>/);
- assert.match(html,/estadias\.js\?v=20261231-session-recovery-1/);
+ assert.match(html,/estadias\.js\?v=20261231-session-recovery-2-32871a/);
  assert.match(js,/ordenarFiltrados\(\);paginaAtual=1;renderTudo\(\)/);
 });
 test("Cliente, origem, destino e responsável em ordem alfabética com acentos",()=>{
